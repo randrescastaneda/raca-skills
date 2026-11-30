@@ -15,6 +15,7 @@ My own agent skills, written for my work and my ideas. This repo is
 | Skill | What it does |
 |---|---|
 | `raca-explain` | Explains the last step in plain words, asks what was unclear, and learns style rules from the answers. |
+| `raca-new-skill` | Creates or changes a raca- skill in this repo: sets the name and place, uses the agent's own skill creator, then checks and installs it. |
 
 ## Install
 
@@ -34,6 +35,12 @@ This links each skill into:
 | GitHub Copilot | reads `~/.claude/skills` and `~/.agents/skills` |
 
 After `git pull`, every agent has the new version at once.
+
+## Check
+
+```bash
+./check.sh   # tests the naming and structure rules in AGENTS.md
+```
 
 ## Before going public
 

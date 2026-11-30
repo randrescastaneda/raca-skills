@@ -1,10 +1,39 @@
 # raca-skills: rules for agents
 
-This repo holds one person's private agent skills.
+This repo holds one person's private agent skills. This file is the one
+place where the rules live. Claude Code reads it through `CLAUDE.md`.
 
-- Every skill lives in `skills/raca-<name>/` and starts with `raca-`.
-- The folder name and the `name:` in `SKILL.md` must be identical.
-- Do not copy skills into agent folders. Run `./install.sh`, which links them.
-- Add each new skill to the table in `README.md`.
-- The repo is private. Do not make it public, and do not push to any other remote.
-- Commits use the GitHub private email already set in this repo's git config. Do not change it.
+## Rules
+
+1. Every skill lives in `skills/raca-<name>/SKILL.md` and starts with `raca-`.
+   The folder name and the `name:` in `SKILL.md` must be identical.
+2. Skills are written in English.
+3. The `description:` says what the skill does, when to use it, and when not
+   to. Maximum 60 words. It decides when agents trigger the skill.
+4. A skill meant to run only when the owner types its name gets
+   `disable-model-invocation: true`.
+5. Keep `SKILL.md` short (200 lines or fewer). Put long material in a
+   `references/` folder next to it.
+6. No secrets, passwords, personal paths or work email in any skill. The repo
+   may become public.
+7. Add each new skill to the table in `README.md`.
+8. Never copy skills into agent folders. `./install.sh` links them.
+9. The repo is private. Do not make it public, and do not push to any other
+   remote. Commits use the GitHub private email already set in this repo's
+   git config. Do not change it.
+
+## Checking
+
+Run `./check.sh` after any change to `skills/` or `README.md`. It tests
+rules 1, 3, 5, 6 and 7. Fix every FAIL before you commit.
+
+## Creating or changing a skill
+
+Use the `raca-new-skill` skill. It sets the location and the name, hands the
+writing to the agent's own skill creator, then runs `./check.sh` and
+`./install.sh`.
+
+## Adding a rule
+
+Add a rule only after something goes wrong. If the rule can be tested by a
+script, add the test to `check.sh` as well.
