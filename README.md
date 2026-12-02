@@ -15,7 +15,7 @@ My own agent skills, written for my work and my ideas. This repo is
 | Skill | What it does |
 |---|---|
 | `raca-explain` | Explains the last step in plain words, asks what was unclear, and learns style rules from the answers. |
-| `raca-code-story` | Reads code in any language and explains it as a story, line by line (what and why, with cross-references). Prints in the console, or adds the same explanations as comments. |
+| `raca-code-story` | Explains code (R, Python, Stata, Quarto) as a short, clear story in three levels: a one-screen first read, then deeper only where asked. Can add the story as comments to a copy, with a safety check. |
 | `raca-new-skill` | Creates or changes a raca- skill in this repo: sets the name and place, uses the agent's own skill creator, then checks and installs it. |
 
 ## Install
