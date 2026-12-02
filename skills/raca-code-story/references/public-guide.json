@@ -1,0 +1,265 @@
+{
+  "title": "Code Story",
+  "category": "Code reading",
+  "summary": "Understand an unfamiliar script one stage at a time.",
+  "intro": "Start with a one-screen tour of what a script does and why. Open a stage or a line when you want more detail. You can also ask for a verified commented copy.",
+  "activation": "Type raca-code-story to invoke this skill. It reads the source without running the code.",
+  "options": {
+    "current-file": "Read the file in view",
+    "first-read": "Level 1 · first read",
+    "folder": "Map a folder",
+    "deeper-stage": "Level 2 · by stage",
+    "deeper-lines": "Level 2 · by line range",
+    "chunk": "Level 2 · by named chunk",
+    "zoom": "Level 3 · zoom in",
+    "next": "Continue at the same level",
+    "map": "Return to the stage map",
+    "document": "Read runnable document chunks",
+    "disabled-chunk": "Read a switched-off chunk by request",
+    "notebook": "Read notebook code cells",
+    "cell-script": "Read a script with cell or document markers",
+    "language": "Explain idioms across languages",
+    "outside-data": "Explicitly permit reading a data file",
+    "save": "Save a standalone explanation",
+    "comment-copy": "Mode 2 · commented copy",
+    "comment-range": "Mode 2 · detailed comments in a range",
+    "comment-document": "Mode 2 · document comments",
+    "replace": "Mode 2 · replace original with approval",
+    "existing-comments": "Handle existing Code Story comments",
+    "checker-limits": "Report comment-check limits",
+    "range-first-read": "Start with a line range",
+    "document-options": "Explain settings that change execution",
+    "foreign-chunk": "Read a chunk in another language",
+    "inline-code": "Read inline code that does work",
+    "comment-format-limits": "Handle a format without Mode 2",
+    "comment-depth-limit": "Handle a Level 3 comment request"
+  },
+  "examples": [
+    {
+      "title": "Read a script in one screen",
+      "prompt": "raca-code-story analysis/poverty.R",
+      "result": "The story names the script’s purpose, follows one made-up case through each stage, and points out the lines that carry the logic.",
+      "sample": "poverty.R · R · 42 lines · 3 stages\n\nFind who falls below the line\nCompare each household’s income with its poverty line. In this made-up example, a household earning 60 against a line of 100 is counted as poor.\n\nTry: deeper on 2 · zoom on line 7 · map",
+      "covers": [
+        "first-read"
+      ]
+    },
+    {
+      "title": "Use the open file",
+      "prompt": "raca-code-story this file",
+      "result": "The agent uses the current file when it can identify it. If the target is unclear, it asks you to name the file.",
+      "covers": [
+        "current-file"
+      ]
+    },
+    {
+      "title": "Find your way around a folder",
+      "prompt": "raca-code-story analysis/",
+      "result": "The agent gives one line per code file, showing what each makes and what it needs. Choose one file to begin.",
+      "covers": [
+        "folder"
+      ]
+    },
+    {
+      "title": "Open a stage",
+      "prompt": "deeper on 2",
+      "result": "The agent breaks stage 2 into small blocks of lines and follows the same made-up case.",
+      "covers": [
+        "deeper-stage"
+      ]
+    },
+    {
+      "title": "Open a range",
+      "prompt": "deeper on lines 6-8",
+      "result": "The agent explains the selected lines at Level 2, including the job each block does.",
+      "covers": [
+        "deeper-lines"
+      ]
+    },
+    {
+      "title": "Open a named chunk",
+      "prompt": "deeper on chunk setup",
+      "result": "In a document story, the agent locates the setup chunk and explains it using file line numbers.",
+      "covers": [
+        "chunk"
+      ]
+    },
+    {
+      "title": "See what one line does by hand",
+      "prompt": "zoom on line 7",
+      "result": "Level 3 unpacks the line, works through the example by hand where useful, and names what can break.",
+      "covers": [
+        "zoom"
+      ]
+    },
+    {
+      "title": "Keep your place",
+      "prompt": "next",
+      "result": "The agent continues to the next stage at the current level of detail.",
+      "covers": [
+        "next"
+      ]
+    },
+    {
+      "title": "Get the stage list back",
+      "prompt": "map",
+      "result": "The agent shows the Level 1 stage list again so you can choose your next stop.",
+      "covers": [
+        "map"
+      ]
+    },
+    {
+      "title": "Read a Quarto or R Markdown report",
+      "prompt": "raca-code-story reports/poverty.qmd",
+      "result": "The agent reads the document for context, explains runnable chunks, and lists what it skipped. This also works for .Rmd reports.",
+      "covers": [
+        "document"
+      ]
+    },
+    {
+      "title": "Ask about a disabled chunk",
+      "prompt": "Explain the switched-off download chunk too.",
+      "result": "The agent explains the disabled chunk by request without executing it.",
+      "covers": [
+        "disabled-chunk"
+      ]
+    },
+    {
+      "title": "Read a notebook",
+      "prompt": "raca-code-story research.ipynb. Then explain code cell 3 in more detail.",
+      "result": "The agent locates code by cell and line number inside the cell. You can save a separate story for notebooks.",
+      "covers": [
+        "notebook"
+      ]
+    },
+    {
+      "title": "Read a script with notebook cells",
+      "prompt": "raca-code-story analysis/cells.py. It uses # %% sections.",
+      "result": "The agent treats cell markers and prose as document structure and explains the executable code.",
+      "covers": [
+        "cell-script"
+      ]
+    },
+    {
+      "title": "Bridge from R to Python or Stata",
+      "prompt": "raca-code-story analysis/weights.do. Explain Stata idioms using R equivalents where helpful.",
+      "result": "The agent defines unfamiliar idioms as they appear. A follow-up on a Stata missing value can show why a comparison behaves differently than in R. The same approach applies to Python.",
+      "covers": [
+        "language"
+      ]
+    },
+    {
+      "title": "Give permission to inspect input data",
+      "prompt": "raca-code-story analysis/poverty.R. You may open data/sample.csv to identify the input columns.",
+      "result": "The agent can read the named data file for context and still leave the script unexecuted.",
+      "covers": [
+        "outside-data"
+      ]
+    },
+    {
+      "title": "Save the explanation",
+      "prompt": "Save this story as a Markdown file.",
+      "result": "The agent can save a separate story and give you its path. The default local folder is _code-story/ unless you’ve chosen another.",
+      "covers": [
+        "save"
+      ]
+    },
+    {
+      "title": "Put the story into a copy",
+      "prompt": "raca-code-story analysis/poverty.R, mode 2.",
+      "result": "The copy gets a short map, stage comments, and KEY comments. The agent checks that the source lines are preserved and reports the result.",
+      "covers": [
+        "comment-copy"
+      ]
+    },
+    {
+      "title": "Add detailed comments to one range",
+      "prompt": "raca-code-story analysis/poverty.R, mode 2 at level 2 for lines 40-60.",
+      "result": "The agent adds short comments above the beats in that range and checks the copy.",
+      "covers": [
+        "comment-range"
+      ]
+    },
+    {
+      "title": "Comment a Quarto report",
+      "prompt": "raca-code-story reports/poverty.qmd, mode 2.",
+      "result": "Comments go inside supported runnable chunks, below chunk options. The agent checks that the prose, frontmatter, fences, and other blocks match the source.",
+      "covers": [
+        "comment-document"
+      ]
+    },
+    {
+      "title": "Request a change to the original",
+      "prompt": "Replace poverty.qmd with the verified commented copy.",
+      "result": "The agent explains the effect on rendering, cached results, and Git, then waits for your approval. After approval, it checks the copy, keeps a backup, replaces the source, and checks again.",
+      "covers": [
+        "replace"
+      ]
+    },
+    {
+      "title": "Avoid stacking two comment maps",
+      "prompt": "raca-code-story analysis/poverty.R, mode 2. The file already has a CODE STORY map.",
+      "result": "The agent asks before adding more comments to a file that already has this skill’s annotations.",
+      "covers": [
+        "existing-comments"
+      ]
+    },
+    {
+      "title": "Know what the checker could verify",
+      "prompt": "Before you report success, tell me exactly what checked out for the commented R copy.",
+      "result": "The agent reports the check and any skipped parser comparison. If the checker cannot handle the extension or fails to pass, the agent reports that outcome. Level 3 remains available as a separate explanation.",
+      "covers": [
+        "checker-limits"
+      ]
+    },
+    {
+      "title": "Start with a selected part of a file",
+      "prompt": "raca-code-story analysis/poverty.R, lines 20-45.",
+      "result": "The agent reads the full file for context and starts with a short story of the range you selected.",
+      "covers": [
+        "range-first-read"
+      ]
+    },
+    {
+      "title": "Read context that changes how a report runs",
+      "prompt": "raca-code-story reports/poverty.qmd. Explain how the survey_year parameter and freeze setting affect the estimates.",
+      "result": "The story mentions where the year comes from. If freeze can preserve older results, it flags that in Worth checking.",
+      "covers": [
+        "document-options"
+      ]
+    },
+    {
+      "title": "Follow a SQL chunk in a Quarto report",
+      "prompt": "raca-code-story reports/poverty.qmd. Then go deeper on chunk pool_households.",
+      "result": "If that SQL chunk runs, the story names its language and explains what it contributes to the report.",
+      "covers": [
+        "foreign-chunk"
+      ]
+    },
+    {
+      "title": "Find a calculation inside the prose",
+      "prompt": "raca-code-story reports/poverty.qmd. Explain the inline calculation that divides two totals.",
+      "result": "The agent explains inline code that calculates a result. It counts inline code that only prints an existing value in the header.",
+      "covers": [
+        "inline-code"
+      ]
+    },
+    {
+      "title": "Ask for notebook comments",
+      "prompt": "raca-code-story research.ipynb, mode 2.",
+      "result": "The agent offers a standalone explanation because Mode 2 is unavailable for notebooks. The checker also reports unsupported file extensions.",
+      "covers": [
+        "comment-format-limits"
+      ]
+    },
+    {
+      "title": "Keep a line-level explanation separate",
+      "prompt": "Put the Level 3 explanation of line 7 directly into the script.",
+      "result": "Level 3 stays in the explanation. Use Mode 2 at Level 1 or ask for Level 2 comments in a selected range.",
+      "covers": [
+        "comment-depth-limit"
+      ]
+    }
+  ],
+  "sourceRevision": "69ca82fd6c7c91e748654e8ec2f0a1683c0b4356fc5c5476a57b6a51ce7a6655"
+}

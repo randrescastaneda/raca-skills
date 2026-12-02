@@ -1,0 +1,102 @@
+{
+  "title": "Explain",
+  "category": "Clarity",
+  "summary": "Get unstuck when an agent’s last answer moves too fast.",
+  "intro": "Ask the agent to explain what happened, why it mattered, and what you need to do. You get a short answer and one question about what made the original hard to follow.",
+  "activation": "Type raca-explain or tell your agent that you’re lost or confused.",
+  "options": {
+    "last-step": "Explain the last step",
+    "specific-result": "Explain one part or result",
+    "explicit-code": "Show code on request",
+    "term": "Unfamiliar term",
+    "why": "Unclear reason",
+    "length": "Too much at once",
+    "other": "Other feedback",
+    "skip": "Skip the feedback",
+    "learning": "Learn a recurring preference",
+    "merge": "Keep the learned rules manageable"
+  },
+  "examples": [
+    {
+      "title": "Get the short version",
+      "prompt": "raca-explain",
+      "result": "The agent explains its last step in eight lines or fewer and asks what made the original hard to follow.",
+      "covers": [
+        "last-step"
+      ]
+    },
+    {
+      "title": "Focus on the reason",
+      "prompt": "I’m confused about why the join changed the row count.",
+      "result": "The agent focuses on that result. It might explain that a household appeared twice in the lookup table, so the join produced two rows for that household.",
+      "covers": [
+        "specific-result"
+      ]
+    },
+    {
+      "title": "Ask for a small code example",
+      "prompt": "raca-explain the join. Show me a tiny R example too.",
+      "result": "The agent can use a two-table example because you asked for code.",
+      "covers": [
+        "explicit-code"
+      ]
+    },
+    {
+      "title": "Name the unfamiliar term",
+      "prompt": "A term I didn’t know. What does cardinality mean?",
+      "result": "The agent records the answer as feedback about an unfamiliar term.",
+      "covers": [
+        "term"
+      ]
+    },
+    {
+      "title": "Say what was missing",
+      "prompt": "I didn’t see why we had to check for duplicates first.",
+      "result": "The agent records feedback about the missing reason.",
+      "covers": [
+        "why"
+      ]
+    },
+    {
+      "title": "Say when it was too much",
+      "prompt": "Too much at once. I lost track when we moved from the join to the weights.",
+      "result": "The agent records where the explanation became hard to follow.",
+      "covers": [
+        "length"
+      ]
+    },
+    {
+      "title": "Give different feedback",
+      "prompt": "Something else. I understood the words but couldn’t tell which table had extra rows.",
+      "result": "The agent records your reason in your own terms.",
+      "covers": [
+        "other"
+      ]
+    },
+    {
+      "title": "Move on",
+      "prompt": "Let’s go back to the survey weights.",
+      "result": "The agent logs the feedback as skipped and handles your new request.",
+      "covers": [
+        "skip"
+      ]
+    },
+    {
+      "title": "Turn repeated feedback into a preference",
+      "prompt": "I got lost again because the answer didn’t say why the check mattered.",
+      "result": "If at least three unused answers point to the same specific problem, the agent can add a general rule to ~/.agents/my-style.md. It records feedback in ~/.agents/style-log.md and reports what it saved or if writing failed.",
+      "covers": [
+        "learning"
+      ]
+    },
+    {
+      "title": "Make room for another learned rule",
+      "prompt": "The answer again omitted what I should do next.",
+      "result": "If this recurring feedback warrants a new rule and there are already 15 learned rules, the agent merges the two closest learned rules first. Rules you wrote yourself stay intact.",
+      "covers": [
+        "merge"
+      ]
+    }
+  ],
+  "sourceRevision": "f1ad8bf12b903e40de2d9bb84371613d43ab2d38deb4090eca269f6211229425"
+}

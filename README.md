@@ -47,3 +47,36 @@ After `git pull`, every agent has the new version at once.
 
 - Add a LICENSE.
 - Read every skill for personal paths or private details.
+
+## Public skill catalog
+
+The [skill catalog](https://randrescastaneda.github.io/raca-skills/) documents
+the collection with copyable examples. GitHub Actions builds it on pull
+requests and publishes it to GitHub Pages on pushes to `main`.
+
+For each new or changed skill:
+
+1. Create or update `skills/raca-<name>/references/public-guide.json`. Use an
+   existing guide for the shape. List each supported mode, trigger, argument,
+   and meaningful branch in `options`.
+2. Add at least one example for every option. Give each example a prompt,
+   the expected result, and the corresponding option IDs in `covers`.
+   Use fictional inputs and public-safe details.
+3. Review the guide against `SKILL.md` and its supporting files, then run:
+
+   ```bash
+   python3 site/build.py --review raca-<name>
+   bash check.sh
+   python3 site/build.py
+   ```
+
+The build discovers guides automatically. It fails if a guide is missing,
+an option has no example, or the source changes after the recorded review.
+Reviewers should compare the option list to the skill because the build
+checks the declared options. The Pages artifact includes the rendered
+guides and site assets. Skill instructions and reference files stay in
+the private repository.
+
+To preview from the repository root, run `python3 -m http.server 8000 --directory dist`.
+For initial deployment, set **Settings → Pages → Build and deployment →
+Source** to **GitHub Actions**, then run **Skill catalog** from **Actions**.

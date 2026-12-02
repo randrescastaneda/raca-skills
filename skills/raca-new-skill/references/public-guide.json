@@ -1,0 +1,84 @@
+{
+  "title": "New Skill",
+  "category": "Skill building",
+  "summary": "Turn a task you keep repeating into a reusable agent skill.",
+  "intro": "Agree on the job, name, and trigger. The agent writes the skill in the collection, checks it, and links it into your installed agents.",
+  "activation": "Ask to create or edit a raca- skill while working with the collection.",
+  "options": {
+    "automatic": "Create with a task-based trigger",
+    "manual": "Create with an explicit trigger",
+    "edit": "Improve a skill in place",
+    "similar": "Resolve overlap with a similar skill",
+    "creator": "Use the agent’s skill creator",
+    "fallback": "Draft when no creator is available",
+    "finish": "Check and link the new skill",
+    "commit": "Authorize a commit or push"
+  },
+  "examples": [
+    {
+      "title": "Automate an audit you repeat",
+      "prompt": "Let’s create a new skill called raca-survey-audit. Use it when I ask to audit a survey merge. It should report duplicate keys and unmatched households.",
+      "result": "The agent confirms the job, name, and task-based trigger before writing.",
+      "covers": [
+        "automatic"
+      ]
+    },
+    {
+      "title": "Keep a skill on demand",
+      "prompt": "Let’s create raca-draft-review for reviewing policy briefs. Run it only when I type its name.",
+      "result": "The agent proposes an explicit-only trigger and uses disable-model-invocation: true once you agree.",
+      "covers": [
+        "manual"
+      ]
+    },
+    {
+      "title": "Refine an existing skill",
+      "prompt": "Improve raca-explain. The example is sometimes longer than the explanation itself. Keep the skill name.",
+      "result": "The agent confirms the issue, then updates the existing skill folder with the same name.",
+      "covers": [
+        "edit"
+      ]
+    },
+    {
+      "title": "Check for overlap",
+      "prompt": "Create raca-clarify to explain an agent’s last answer in plain language.",
+      "result": "The agent finds the overlap with raca-explain and asks whether to change that skill.",
+      "covers": [
+        "similar"
+      ]
+    },
+    {
+      "title": "Use the creator available in your agent",
+      "prompt": "In Codex, create the agreed raca-survey-audit skill.",
+      "result": "Codex uses its skill creator to write in the collection. Claude Code uses its own skill creator when available.",
+      "covers": [
+        "creator"
+      ]
+    },
+    {
+      "title": "Write the draft without a creator",
+      "prompt": "Create the agreed skill in this agent.",
+      "result": "If the agent has no skill creator, it drafts the skill directly and follows the collection’s naming, location, and structure rules.",
+      "covers": [
+        "fallback"
+      ]
+    },
+    {
+      "title": "Make the skill available locally",
+      "prompt": "Finish setting up raca-survey-audit and show me how to try it.",
+      "result": "The agent adds it to the README, runs the repository checks, installs the links, and gives you a prompt to try.",
+      "covers": [
+        "finish"
+      ]
+    },
+    {
+      "title": "Save and sync your change",
+      "prompt": "Commit and push the raca-survey-audit changes. Use a short commit message.",
+      "result": "The agent has explicit authorization to commit and push the skill changes.",
+      "covers": [
+        "commit"
+      ]
+    }
+  ],
+  "sourceRevision": "3d2210529265fc018d6d7dfc66a397b1b284b9cb98b9475a6e5a625068bb3858"
+}
