@@ -15,8 +15,8 @@ My own agent skills, written for my work and my ideas. This repo is
 | Skill | What it does |
 |---|---|
 | `raca-explain` | Explains the last step in plain words, asks what was unclear, and learns style rules from the answers. |
-| `raca-code-story` | Explains code (R, Python, Stata, Quarto) as a short, clear story in three levels: a one-screen first read, then deeper only where asked. Can add the story as comments to a copy, with a safety check. |
-| `raca-review-loop` | Reviews a document, plan or strategy (one file, several files or a folder) in rounds against criteria agreed first. Fresh reviewers on different models revise working copies; a report lists every change with its reason and a recommendation. |
+| `raca-code-story` | Explains code (R, Python, Stata, Quarto) as a short, clear story in three levels: a one-screen first read, then deeper only where asked. Can add the story as comments to a copy, with a safety check. Runs only when you type its name (`/raca-code-story` in Claude Code). |
+| `raca-review-loop` | Reviews a document, plan or strategy (one file, several files or a folder) in rounds against criteria agreed first. Fresh reviewers on different models revise working copies; a report lists every change with its reason and a recommendation. Runs only when you type its name (`/raca-review-loop` in Claude Code). |
 | `raca-new-skill` | Creates or changes a raca- skill in this repo: sets the name and place, uses the agent's own skill creator, then checks and installs it. |
 
 ## Install
@@ -62,7 +62,9 @@ For each new or changed skill:
    and meaningful branch in `options`.
 2. Add at least one example for every option. Give each example a prompt,
    the expected result, and the corresponding option IDs in `covers`.
-   Use fictional inputs and public-safe details.
+   Use fictional inputs and public-safe details. For a skill that runs only
+   when typed, start every prompt with `/raca-<name>` and put a short
+   follow-up in the example's `then` field.
 3. Review the guide against `SKILL.md` and its supporting files, then run:
 
    ```bash

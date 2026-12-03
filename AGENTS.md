@@ -11,7 +11,9 @@ place where the rules live. Claude Code reads it through `CLAUDE.md`.
 3. The `description:` says what the skill does, when to use it, and when not
    to. Maximum 60 words. It decides when agents trigger the skill.
 4. A skill meant to run only when the owner types its name gets
-   `disable-model-invocation: true`.
+   `disable-model-invocation: true` (Claude Code) and `agents/openai.yaml`
+   with `allow_implicit_invocation: false` under `policy:` (Codex). Every
+   example prompt in its public guide starts with `/raca-<name>`.
 5. Keep `SKILL.md` short (200 lines or fewer). Put long material in a
    `references/` folder next to it.
 6. No secrets, passwords, personal paths or work email in any skill. The repo
@@ -25,7 +27,7 @@ place where the rules live. Claude Code reads it through `CLAUDE.md`.
 ## Checking
 
 Run `./check.sh` after any change to `skills/` or `README.md`. It tests
-rules 1, 3, 5, 6 and 7. Fix every FAIL before you commit.
+rules 1, 3, 4, 5, 6 and 7. Fix every FAIL before you commit.
 
 ## Creating or changing a skill
 

@@ -55,6 +55,24 @@ for d in "$REPO"/skills/*/; do
 
   grep -qE "^\| *\`$n\` *\|" "$REPO/README.md" || fail "$n: no row in the README skills table"
 
+  # Rule 4: a skill that runs only when typed needs the Codex setting too,
+  # and every example in its public guide must start it by name.
+  if [ "$(field "$f" disable-model-invocation)" = "true" ]; then
+    grep -qE '^[[:space:]]+allow_implicit_invocation:[[:space:]]*false' "$d/agents/openai.yaml" 2>/dev/null ||
+      fail "$n: runs only when typed, so agents/openai.yaml needs allow_implicit_invocation: false"
+    guide="$d/references/public-guide.json"
+    if [ -f "$guide" ]; then
+      bad="$(python3 -c '
+import json, sys
+run = "/" + sys.argv[2]
+for e in json.load(open(sys.argv[1], encoding="utf-8"))["examples"]:
+    if e["prompt"] != run and not e["prompt"].startswith(run + " "):
+        print("    " + e["title"])
+' "$guide" "$n" 2>&1)" || bad="    could not read the guide: $bad"
+      [ -z "$bad" ] || fail "$n: these guide examples do not start with /$n:"$'\n'"$bad"
+    fi
+  fi
+
   hits="$(grep -rnIE '/Users/|@worldbank\.org|gh[pousr]_[A-Za-z0-9]{20,}|(api[_-]?key|password|secret)[[:space:]]*[:=][[:space:]]*[^[:space:]]' "$d" | head -3)"
   [ -z "$hits" ] || fail "$n: private detail found (personal path, work email, or secret):"$'\n'"$hits"
 done

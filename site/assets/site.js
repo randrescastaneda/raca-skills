@@ -2,7 +2,7 @@
 
 const demos = {
   overview: {
-    prompt: "raca-code-story poverty.R",
+    prompt: "/raca-code-story poverty.R",
     title: "Find who falls below the line",
     output: "The script compares each household’s income with the poverty line, then adds survey weights to estimate the poverty rate."
   },

@@ -80,6 +80,8 @@ def read_guide(folder, review=False):
         require_text(example, ("title", "prompt", "result"), context)
         if "sample" in example:
             require_text(example, ("sample",), context)
+        if "then" in example:
+            require_text(example, ("then",), context)
         keys = example.get("covers")
         if not isinstance(keys, list) or not keys or any(
             not isinstance(key, str) or key not in options for key in keys
@@ -145,7 +147,8 @@ def skill_card(guide):
     search = " ".join(
         [slug, guide["title"], guide["category"], guide["summary"], guide["intro"],
          *guide["options"].values(),
-         *(example[field] for example in guide["examples"] for field in ("title", "prompt", "result"))]
+         *(example[field] for example in guide["examples"] for field in ("title", "prompt", "result")),
+         *(example.get("then", "") for example in guide["examples"])]
     )
     return f"""
         <article class="card" data-skill data-category="{category}" data-search="{escape(search)}">
@@ -182,7 +185,7 @@ def home_page(guides):
                 <button type="button" aria-pressed="false" data-demo="zoom">Zoom in</button>
               </div>
               <div class="demo-pane" aria-live="polite">
-                <code data-demo-prompt>raca-code-story poverty.R</code>
+                <code data-demo-prompt>/raca-code-story poverty.R</code>
                 <strong data-demo-title>Find who falls below the line</strong>
                 <p data-demo-output>The script compares each household’s income with the poverty line, then adds survey weights to estimate the poverty rate.</p>
               </div>
@@ -215,18 +218,28 @@ def skill_page(guide):
             f'<details><summary>See a sample excerpt</summary><pre>{escape(sample)}</pre></details>'
             if sample else ""
         )
+        follow_up = (
+            f'<p>Then, in the same conversation, type:</p><div class="command"><pre><code>{escape(example["then"])}</code></pre><button type="button" data-copy hidden>Copy</button></div>'
+            if example.get("then") else ""
+        )
         for key in example["covers"]:
             first_id.setdefault(key, index)
         snippets.append(f"""
         <article class="example" id="example-{index}">
           <p class="category">{escape(" / ".join(options[key] for key in example["covers"]))}</p>
           <h3>{escape(example["title"])}</h3>
-          <div class="command"><pre><code>{escape(example["prompt"])}</code></pre><button type="button" data-copy hidden>Copy</button></div>
+          <div class="command"><pre><code>{escape(example["prompt"])}</code></pre><button type="button" data-copy hidden>Copy</button></div>{follow_up}
           <p>{escape(example["result"])}</p>{details}
         </article>""")
     for key, name in options.items():
         option_links.append(f'<li><a href="#example-{first_id[key]}">{escape(name)}</a></li>')
     title = escape(guide["title"])
+    if all(example["prompt"].startswith("/" + guide["slug"]) for example in guide["examples"]):
+        usage = "Every prompt below starts the skill by its name, as typed in Claude Code."
+        if any(example.get("then") for example in guide["examples"]):
+            usage += " A follow-up under a prompt is typed later in the same conversation."
+    else:
+        usage = "Some prompts continue a conversation you’ve already started."
     content = f"""
         <section class="guide-hero">
           <div class="wrap">
@@ -241,7 +254,7 @@ def skill_page(guide):
           <aside class="guide-index"><h2>Options</h2><ul>{"".join(option_links)}</ul></aside>
           <section class="examples" aria-label="{title} examples">
             <h2>Try these prompts</h2>
-            <p>Use these with the skill installed in your agent. Some prompts continue a conversation you’ve already started.</p>
+            <p>Use these with the skill installed in your agent. {usage}</p>
             {"".join(snippets)}
           </section>
         </div>

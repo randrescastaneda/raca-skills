@@ -2,8 +2,8 @@
   "title": "Review Loop",
   "category": "Review",
   "summary": "Improve a document, plan or strategy, or a set of related files, through rounds of review against criteria you set.",
-  "intro": "Agree on what the review should check, then let fresh reviewers on different models revise working copies round after round. Review one file, several related files, or a whole folder. You get a report of every change, its reason, and whether to accept it. Your originals stay untouched until you choose.",
-  "activation": "Type raca-review-loop, optionally followed by a file, several files or a folder, and an effort level.",
+  "intro": "Agree on what the review should check, then let fresh reviewers on different models revise working copies round after round. Review one file, several related files, or a whole folder. You get a report of every change, its reason, and whether to accept it. Your originals stay untouched until you choose. You always start it yourself, by name.",
+  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-review-loop in Claude Code or $raca-review-loop in Codex, then a file, several files or a folder, and an effort level if you like.",
   "options": {
     "interview": "Agree on criteria through a short interview",
     "vague": "Turn vague wishes into checkable criteria",
@@ -27,7 +27,7 @@
   "examples": [
     {
       "title": "Start with the criteria",
-      "prompt": "raca-review-loop drafts/water-policy-note.md",
+      "prompt": "/raca-review-loop drafts/water-policy-note.md",
       "result": "The agent asks who reads the note, what stage it is at, what must not change and what worries you, two questions at a time. It then proposes three to six ranked criteria written as yes/no questions.",
       "covers": [
         "interview"
@@ -35,7 +35,7 @@
     },
     {
       "title": "Sharpen a vague wish",
-      "prompt": "I just want the strategy to be clearer and more convincing.",
+      "prompt": "/raca-review-loop strategy.md — I just want it to be clearer and more convincing.",
       "result": "The agent rewrites each wish as a question a reviewer can check, such as “Is every claim in the summary backed by evidence in the body?”, and shows you the rewrite before using it.",
       "covers": [
         "vague"
@@ -43,7 +43,7 @@
     },
     {
       "title": "Review a blog series as one",
-      "prompt": "raca-review-loop posts/part-1.md posts/part-2.md posts/part-3.md",
+      "prompt": "/raca-review-loop posts/part-1.md posts/part-2.md posts/part-3.md",
       "result": "The agent lists the three posts with their word counts and waits for your confirmation. Every reviewer reads all three in each round, and each finding names its file.",
       "covers": [
         "several-files"
@@ -51,7 +51,7 @@
     },
     {
       "title": "Review a whole folder",
-      "prompt": "raca-review-loop reports/2027-strategy/",
+      "prompt": "/raca-review-loop reports/2027-strategy/",
       "result": "The agent lists the text files in the folder, leaves out hidden files, data, images and build output, and shows the set with a word count before it starts. Over about 30,000 words, context files included, it warns about time and cost and offers to narrow the set.",
       "covers": [
         "folder"
@@ -59,7 +59,7 @@
     },
     {
       "title": "Keep a background file read-only",
-      "prompt": "Review the three chapters. The style guide in the same folder is only for reference.",
+      "prompt": "/raca-review-loop chapters/ — review the three chapters. The style guide in the same folder is only for reference.",
       "result": "The chapters are marked edit and the style guide context. Reviewers read the style guide but never change it, and any change to it is undone.",
       "covers": [
         "context"
@@ -67,7 +67,7 @@
     },
     {
       "title": "Check the series hangs together",
-      "prompt": "The posts are read in order. I worry they repeat each other.",
+      "prompt": "/raca-review-loop posts/ — the posts are read in order. I worry they repeat each other.",
       "result": "The agent adds whole-set criteria, such as “Does any post repeat what an earlier one already says?”, next to criteria that apply to each post. Text moves between files only if you allow it.",
       "covers": [
         "whole-set"
@@ -75,7 +75,7 @@
     },
     {
       "title": "Reuse earlier criteria",
-      "prompt": "raca-review-loop plans/2027-workplan.md — use the criteria from last month’s review.",
+      "prompt": "/raca-review-loop plans/2027-workplan.md — use the criteria from last month’s review.",
       "result": "The agent offers the saved criteria file and skips the interview once you confirm.",
       "covers": [
         "reuse"
@@ -83,7 +83,7 @@
     },
     {
       "title": "Quick pass on a near-final memo",
-      "prompt": "raca-review-loop memo.md light",
+      "prompt": "/raca-review-loop memo.md light",
       "result": "Up to two rounds. Reviewers fix only major problems and list the minor ones.",
       "covers": [
         "light"
@@ -91,7 +91,7 @@
     },
     {
       "title": "Default review of a plan",
-      "prompt": "raca-review-loop research-plan.md",
+      "prompt": "/raca-review-loop research-plan.md",
       "result": "Up to four rounds. In Claude Code, reviewer models alternate. The loop stops early when a round finds no major problem.",
       "covers": [
         "standard"
@@ -99,7 +99,7 @@
     },
     {
       "title": "Thorough review of a proposal",
-      "prompt": "raca-review-loop grant-proposal.md deep",
+      "prompt": "/raca-review-loop grant-proposal.md deep",
       "result": "Up to six rounds, fixing major and minor problems. After each round the agent reports one line, such as “Round 2: 3 major and 5 minor fixed; 1 change restored because it changed a number.”",
       "covers": [
         "deep"
@@ -107,7 +107,7 @@
     },
     {
       "title": "Review a Word document",
-      "prompt": "raca-review-loop concept-note.docx",
+      "prompt": "/raca-review-loop concept-note.docx",
       "result": "The agent converts the file to Markdown first and tells you the report and the revised version will be in Markdown.",
       "covers": [
         "convert"
@@ -115,47 +115,47 @@
     },
     {
       "title": "Use it in another agent",
-      "prompt": "raca-review-loop strategy.md (in an agent that cannot start helper agents)",
-      "result": "The agent runs each round itself from the files only and states in the report that the rounds were not independent.",
+      "prompt": "/raca-review-loop strategy.md",
+      "result": "In an agent that cannot start helper agents, it runs each round itself from the files only and states in the report that the rounds were not independent.",
       "covers": [
         "no-helpers"
       ]
     },
     {
       "title": "Pick reviewers in another agent",
-      "prompt": "raca-review-loop strategy.md (in a coding agent with helper agents, other than Claude Code)",
-      "result": "The agent checks whether it can see the available models and choose one for a helper. If it can, it picks a strong one, different from the previous round’s when possible. If not, reviewers run on its own model.",
+      "prompt": "/raca-review-loop proposal.md",
+      "result": "In a coding agent with helpers other than Claude Code, it checks whether it can see the available models and choose one for a helper. If it can, it picks a strong one, different from the previous round’s when possible. If not, reviewers run on its own model.",
       "covers": [
         "other-agents"
       ]
     },
     {
       "title": "When a reviewer fails",
-      "prompt": "The round 2 reviewer stopped with an error.",
-      "result": "The agent throws away any half-done edit and starts a replacement on a different model. If that fails too, it tries once more on its own model, then stops the review. The report says what happened.",
+      "prompt": "/raca-review-loop grant-proposal.md — what happens if a reviewer fails?",
+      "result": "If a reviewer stops with an error, the agent throws away any half-done edit and starts a replacement on a different model. If that fails too, it tries once more on its own model, then stops the review. The report says what happened.",
       "covers": [
         "failed-reviewer"
       ]
     },
     {
       "title": "Set your own finish line",
-      "prompt": "Good enough also means the memo fits in two pages.",
-      "result": "The agent adds this to the finish line. Reviewers treat it as a major problem until it is met, within the round limit of your effort level.",
+      "prompt": "/raca-review-loop memo.md — good enough also means it fits in two pages.",
+      "result": "The agent adds your condition to the finish line. Reviewers treat it as a major problem until it is met, within the round limit of your effort level.",
       "covers": [
         "finish-line"
       ]
     },
     {
       "title": "Decide about notes left for you",
-      "prompt": "A reviewer found a figure with no source and left a note in the text.",
-      "result": "The report lists the note with its file and place. When you choose which changes to apply, the agent asks whether to keep or remove such notes in the final files.",
+      "prompt": "/raca-review-loop concept-note.md — flag any figure that has no source.",
+      "result": "If a figure has no source, a reviewer leaves it for you, sometimes as a note in the text. The report lists it with its file and place. If there are notes, the agent asks whether to keep or remove them in the final files.",
       "covers": [
         "author-notes"
       ]
     },
     {
       "title": "Read the report",
-      "prompt": "The rounds are done. What changed?",
+      "prompt": "/raca-review-loop research-plan.md — when the rounds end, tell me what changed.",
       "result": "A short summary in chat and a full report file. Changes to meaning or numbers come first. Every change has a before-and-after quote, its reason, and one label: Strongly recommend, Recommend, Your call or Do not accept.",
       "covers": [
         "report"
@@ -163,12 +163,12 @@
     },
     {
       "title": "Keep only what you accept",
-      "prompt": "Apply everything except the Do not accept items.",
+      "prompt": "/raca-review-loop research-plan.md — when the rounds end, apply everything except the Do not accept items.",
       "result": "The agent builds the reviewed files from the items you accepted. It offers to replace your originals (recommended only when git can bring the old versions back), to put -reviewed copies next to them, or to leave them in the review folder.",
       "covers": [
         "apply"
       ]
     }
   ],
-  "sourceRevision": "fbeaad1dac65f2291e0b547bdacdd21ade9d61d0b55f339a38076e9ee23377f7"
+  "sourceRevision": "10f4339861ad234d7cfce75d8711956583f1c79bbb8b96fffcba38a632959153"
 }

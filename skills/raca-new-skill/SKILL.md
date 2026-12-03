@@ -48,8 +48,9 @@ Give the creator these limits. They win over its own defaults:
 - The folder name and `name:` are exactly the name I approved.
 - Keep it light. Skip evaluation runs, benchmarks and description tuning
   unless I ask for them. A small skill needs a draft and one example run.
-- Create only `SKILL.md`, plus `references/` files if really needed. Do not
-  make a packaged `.skill` file.
+- Create only `SKILL.md`, plus `references/` files if really needed, and
+  `agents/openai.yaml` for a skill that runs only when typed (rule 4 in
+  `AGENTS.md`). Do not make a packaged `.skill` file.
 
 ## Step 4: Finish
 

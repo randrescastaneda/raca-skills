@@ -26,7 +26,7 @@
     {
       "title": "Keep a skill on demand",
       "prompt": "Let’s create raca-draft-review for reviewing policy briefs. Run it only when I type its name.",
-      "result": "The agent proposes an explicit-only trigger and uses disable-model-invocation: true once you agree.",
+      "result": "The agent proposes an explicit-only trigger. Once you agree, it uses disable-model-invocation: true, adds the matching Codex setting, and writes examples that start the skill by name.",
       "covers": [
         "manual"
       ]
@@ -80,5 +80,5 @@
       ]
     }
   ],
-  "sourceRevision": "3d2210529265fc018d6d7dfc66a397b1b284b9cb98b9475a6e5a625068bb3858"
+  "sourceRevision": "dac032c07b988730fce902d06db2d32214d98f51407f965784cc6259c820df76"
 }
