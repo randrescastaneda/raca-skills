@@ -12,7 +12,8 @@ Before labeling, check each change item yourself against `criteria.md` and
 - Does it respect every guardrail?
 
 Mark the item **confirmed** if all three hold without doubt. Mark it
-**judgment call** if a reasonable author could disagree.
+**judgment call** if a reasonable author could disagree. Mark it
+**failed** if any of the three clearly does not hold.
 
 ## The four labels
 
@@ -21,7 +22,7 @@ Mark the item **confirmed** if all three hold without doubt. Mark it
 | **Strongly recommend** | Confirmed, fixes a major problem, meaning unchanged. |
 | **Recommend** | Confirmed, fixes a minor problem, meaning unchanged. |
 | **Your call** | Judgment call; or it changes tone or voice; or it trades one criterion against another; or it ping-ponged. |
-| **Do not accept** | It changes meaning, a number or a claim without support; breaks a guardrail; or its evidence does not hold up. |
+| **Do not accept** | Failed, always, even if another label also fits. This includes a change to meaning, a number or a claim without support, a broken guardrail, or evidence that does not hold up. |
 
 If a change mixes a good fix with a bad side effect, split it into two
 items when you can. If you cannot, label it Your call and explain.
@@ -38,7 +39,8 @@ items when you can. If you cannot, label it Your call and explain.
 - Changes: <a> Strongly recommend, <b> Recommend, <c> Your call,
   <d> Do not accept.
 - Per file: <path>: <number of changes>; one line per edit file.
-- Left for you: <number> problems marked "Needs author".
+- Left for you: <number> problems marked "Needs author" (at light effort,
+  plus <number> minor problems not fixed).
 - Final version: <path of working/>
 
 ## Look at these first
@@ -57,12 +59,14 @@ edit file, in set.md order. Under each heading, items in table order:
 - Before: "<shortest quote that shows the change>"
 - After: "<same>"
 - Why: <the problem, in one or two sentences, tied to the criterion>
-- Check: <confirmed | judgment call>, and why if a judgment call.
+- Check: <confirmed | judgment call | failed>, and why if not confirmed.
 
 ## Left for you
-Problems the reviewers could not fix without new facts or without touching
-a context file. File, where, what is missing, and which criterion it
-affects.
+Every problem marked "Needs author", such as one the reviewers could not fix
+without new facts or without touching a context file. File, where, what is
+missing, and which criterion it affects. List every `[NEEDS AUTHOR ...]`
+note too, with its file and place. At light effort, also list here, once
+each, the minor problems the reviewers named but did not fix.
 
 ## Restored during the rounds
 Changes the coordinator undid between rounds, and why (guardrail broken,
@@ -70,8 +74,9 @@ lost text, ping-pong, a context file changed, a file added or removed).
 
 ## Notes on the process
 Anything that limits trust in the result: rounds not independent, a model
-unavailable, a converted file format, the round cap reached before the
-finish line, files left out of the set.
+unavailable, a reviewer that failed (and the model that replaced it), files
+or parts a reviewer did not read, a converted file format, the round cap
+reached before the finish line, files left out of the set.
 ```
 
 Keep quotes short: the changed sentence, not the paragraph. Number items

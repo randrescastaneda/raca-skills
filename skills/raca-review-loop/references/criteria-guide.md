@@ -19,7 +19,8 @@ I suggest and what you propose.
    numbers, voice, length range, scope, sections. In a loop this matters
    most, because each round pushes a little further.
 5. **Has a finish line.** Say what "good enough" means, so the loop knows
-   when to stop. By default: no criterion has a major problem.
+   when to stop. By default: no criterion has a major problem. Reviewers
+   treat an unmet condition you add as a major problem.
 6. **Fits the stage.** Early draft: argument, logic, structure. Middle:
    evidence, completeness, order. Near final: precision, consistency,
    wording. Polishing sentences in a draft whose argument may change
@@ -107,8 +108,8 @@ Offer these and let me pick:
 - Keep my voice: change wording only where a criterion requires it.
 - Keep length within ±10% (or a range I give).
 - Do not add or remove sections.
-- Only for sets: text may move between files. Off unless I turn it on,
-  because a move is where drift hides best.
+- Only for a set with several edit files: text may move between files.
+  Off unless I turn it on, because a move is where drift hides best.
 
 These always apply, even if I do not pick them:
 - Do not add facts, sources or claims. Missing evidence is flagged for me.

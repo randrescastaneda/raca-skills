@@ -17,6 +17,10 @@
     "deep": "Deep effort: up to six rounds",
     "convert": "Review a Word or PDF file",
     "no-helpers": "Run in an agent without helper agents",
+    "other-agents": "Choose reviewer models in other coding agents",
+    "failed-reviewer": "Replace a reviewer that fails",
+    "finish-line": "Add your own finish line",
+    "author-notes": "Keep or remove notes left for you",
     "report": "Get a labeled report of every change",
     "apply": "Apply only the changes you accept, in the way you choose"
   },
@@ -48,7 +52,7 @@
     {
       "title": "Review a whole folder",
       "prompt": "raca-review-loop reports/2027-strategy/",
-      "result": "The agent lists the text files in the folder, leaves out hidden files, data, images and build output, and shows the set with a word count before it starts. Over about 30,000 words, it warns about time and cost and offers to narrow the set.",
+      "result": "The agent lists the text files in the folder, leaves out hidden files, data, images and build output, and shows the set with a word count before it starts. Over about 30,000 words, context files included, it warns about time and cost and offers to narrow the set.",
       "covers": [
         "folder"
       ]
@@ -88,7 +92,7 @@
     {
       "title": "Default review of a plan",
       "prompt": "raca-review-loop research-plan.md",
-      "result": "Up to four rounds, alternating reviewer models. The loop stops early when a round finds no major problem.",
+      "result": "Up to four rounds. In Claude Code, reviewer models alternate. The loop stops early when a round finds no major problem.",
       "covers": [
         "standard"
       ]
@@ -118,6 +122,38 @@
       ]
     },
     {
+      "title": "Pick reviewers in another agent",
+      "prompt": "raca-review-loop strategy.md (in a coding agent with helper agents, other than Claude Code)",
+      "result": "The agent checks whether it can see the available models and choose one for a helper. If it can, it picks a strong one, different from the previous round’s when possible. If not, reviewers run on its own model.",
+      "covers": [
+        "other-agents"
+      ]
+    },
+    {
+      "title": "When a reviewer fails",
+      "prompt": "The round 2 reviewer stopped with an error.",
+      "result": "The agent throws away any half-done edit and starts a replacement on a different model. If that fails too, it tries once more on its own model, then stops the review. The report says what happened.",
+      "covers": [
+        "failed-reviewer"
+      ]
+    },
+    {
+      "title": "Set your own finish line",
+      "prompt": "Good enough also means the memo fits in two pages.",
+      "result": "The agent adds this to the finish line. Reviewers treat it as a major problem until it is met, within the round limit of your effort level.",
+      "covers": [
+        "finish-line"
+      ]
+    },
+    {
+      "title": "Decide about notes left for you",
+      "prompt": "A reviewer found a figure with no source and left a note in the text.",
+      "result": "The report lists the note with its file and place. When you choose which changes to apply, the agent asks whether to keep or remove such notes in the final files.",
+      "covers": [
+        "author-notes"
+      ]
+    },
+    {
       "title": "Read the report",
       "prompt": "The rounds are done. What changed?",
       "result": "A short summary in chat and a full report file. Changes to meaning or numbers come first. Every change has a before-and-after quote, its reason, and one label: Strongly recommend, Recommend, Your call or Do not accept.",
@@ -134,5 +170,5 @@
       ]
     }
   ],
-  "sourceRevision": "e7d3bdca8014795c4fa68cf8c6d2f6d3411d1256a9e0e1e23eddd673d26ad481"
+  "sourceRevision": "fbeaad1dac65f2291e0b547bdacdd21ade9d61d0b55f339a38076e9ee23377f7"
 }
