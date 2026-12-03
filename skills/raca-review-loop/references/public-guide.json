@@ -1,0 +1,102 @@
+{
+  "title": "Review Loop",
+  "category": "Review",
+  "summary": "Improve a document, plan or strategy through rounds of review against criteria you set.",
+  "intro": "Agree on what the review should check, then let fresh reviewers on different models revise a working copy round after round. You get a report of every change, its reason, and whether to accept it. Your original stays untouched.",
+  "activation": "Type raca-review-loop, optionally followed by a file and an effort level.",
+  "options": {
+    "interview": "Agree on criteria through a short interview",
+    "vague": "Turn vague wishes into checkable criteria",
+    "reuse": "Reuse criteria from an earlier review",
+    "light": "Light effort: two rounds, major problems only",
+    "standard": "Standard effort: up to four rounds",
+    "deep": "Deep effort: up to six rounds",
+    "convert": "Review a Word or PDF file",
+    "no-helpers": "Run in an agent without helper agents",
+    "report": "Get a labeled report of every change",
+    "apply": "Apply only the changes you accept"
+  },
+  "examples": [
+    {
+      "title": "Start with the criteria",
+      "prompt": "raca-review-loop drafts/water-policy-note.md",
+      "result": "The agent asks who reads the note, what stage it is at, what must not change and what worries you, two questions at a time. It then proposes three to six ranked criteria written as yes/no questions.",
+      "covers": [
+        "interview"
+      ]
+    },
+    {
+      "title": "Sharpen a vague wish",
+      "prompt": "I just want the strategy to be clearer and more convincing.",
+      "result": "The agent rewrites each wish as a question a reviewer can check, such as “Is every claim in the summary backed by evidence in the body?”, and shows you the rewrite before using it.",
+      "covers": [
+        "vague"
+      ]
+    },
+    {
+      "title": "Reuse earlier criteria",
+      "prompt": "raca-review-loop plans/2027-workplan.md — use the criteria from last month’s review.",
+      "result": "The agent offers the saved criteria file and skips the interview once you confirm.",
+      "covers": [
+        "reuse"
+      ]
+    },
+    {
+      "title": "Quick pass on a near-final memo",
+      "prompt": "raca-review-loop memo.md light",
+      "result": "Up to two rounds. Reviewers fix only major problems and list the minor ones.",
+      "covers": [
+        "light"
+      ]
+    },
+    {
+      "title": "Default review of a plan",
+      "prompt": "raca-review-loop research-plan.md",
+      "result": "Up to four rounds, alternating reviewer models. The loop stops early when a round finds no major problem.",
+      "covers": [
+        "standard"
+      ]
+    },
+    {
+      "title": "Thorough review of a proposal",
+      "prompt": "raca-review-loop grant-proposal.md deep",
+      "result": "Up to six rounds, fixing major and minor problems. After each round the agent reports one line, such as “Round 2: 3 major and 5 minor fixed; 1 change restored because it changed a number.”",
+      "covers": [
+        "deep"
+      ]
+    },
+    {
+      "title": "Review a Word document",
+      "prompt": "raca-review-loop concept-note.docx",
+      "result": "The agent converts the file to Markdown first and tells you the report and the revised version will be in Markdown.",
+      "covers": [
+        "convert"
+      ]
+    },
+    {
+      "title": "Use it in another agent",
+      "prompt": "raca-review-loop strategy.md (in an agent that cannot start helper agents)",
+      "result": "The agent runs each round itself from the files only and states in the report that the rounds were not independent.",
+      "covers": [
+        "no-helpers"
+      ]
+    },
+    {
+      "title": "Read the report",
+      "prompt": "The rounds are done. What changed?",
+      "result": "A short summary in chat and a full report file. Changes to meaning or numbers come first. Every change has a before-and-after quote, its reason, and one label: Strongly recommend, Recommend, Your call or Do not accept.",
+      "covers": [
+        "report"
+      ]
+    },
+    {
+      "title": "Keep only what you accept",
+      "prompt": "Apply everything except the Do not accept items.",
+      "result": "The agent writes a new reviewed file next to your original and leaves the original unchanged.",
+      "covers": [
+        "apply"
+      ]
+    }
+  ],
+  "sourceRevision": "766fe4568573b1364c761c881428163ce83bfc64af9a9c852d2a15776f0455fe"
+}
