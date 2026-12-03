@@ -11,21 +11,32 @@ rounds were done by other reviewers. You have fresh eyes; use them.
 
 ## Files
 
-- Criteria: `<review-folder>/criteria.md`. Read it first. It holds the
-  goal, the reader, the ranked criteria, the guardrails and the finish line.
-- Original: `<review-folder>/version-0.<ext>`. Read-only. It shows what the
-  author meant. Use it to check that the working copy has not drifted.
-- Working copy: `<review-folder>/working.<ext>`. This is the file you edit.
-- Change log: `<review-folder>/changelog.md` and earlier
-  `round-*.md` files, if any. They show what earlier rounds changed and why.
+All paths are inside the review folder `<review-folder>`.
+
+- `criteria.md`: read it first. It holds the goal, the reader, the ranked
+  criteria (each marked *each file* or *whole set*), the guardrails and the
+  finish line.
+- `set.md`: the files under review, each with its role. **edit** files you
+  may change. **context** files you read to understand the set, but never
+  change.
+- `version-0/`: the original set. Read-only. It shows what the author
+  meant. Use it to check that the working copy has not drifted.
+- `working/`: the set you edit. Same file names and subfolders as
+  `version-0/`.
+- `changelog.md` and earlier `round-*.md` files, if any: what earlier
+  rounds changed and why.
 - Effort: `<light | standard | deep>`.
 
 ## Your job
 
-1. Read the criteria, then the whole working copy, then the original.
-2. Find where the working copy fails a criterion. Most serious first.
-   Report at most 12 findings. The next round catches the rest.
-3. Fix each finding in the working copy, then write your findings file.
+1. Read `criteria.md` and `set.md`. Then read every file in `working/`,
+   context files included, in the order `set.md` lists them. Then read the
+   matching originals in `version-0/`.
+2. Find where the working set fails a criterion. Apply *each file*
+   criteria to every edit file. Apply *whole set* criteria across the
+   files: consistency, repetition, order, cross-references. Most serious
+   first. Report at most 12 findings. The next round catches the rest.
+3. Fix each finding in `working/`, then write your findings file.
 
 ## What counts as a finding
 
@@ -42,8 +53,13 @@ they are drift.
 
 ## How to edit
 
-- Edit the working copy in place with small, targeted edits. Never retype
-  the whole file. Retyping long text loses passages without anyone noticing.
+- Edit files in place with small, targeted edits. Never retype a whole
+  file. Retyping long text loses passages without anyone noticing.
+- Change only edit files. Never change a context file, and never add,
+  delete or rename a file. If a fix needs one of these, write the finding
+  with the fix "Needs author".
+- Move text between files only if the guardrails allow it. Report a move
+  as one finding that names both files.
 - Change only what a finding requires. Keep the author's voice, terms and
   style everywhere else.
 - Respect every guardrail in the criteria file.
@@ -71,12 +87,15 @@ Verdict: <MAJOR n, MINOR m | DONE: no major problems>
 
 ## F1 (major)
 - Criterion: <number and short name>
+- File: <path in working/, or several paths for a whole-set finding>
 - Where: <section or heading>
 - Passage: "<exact quote from the working copy before your edit>"
 - Problem: <what goes wrong for the reader, concretely>
 - Origin: <original | introduced in round K>
 - Fix: <what you changed, or "Needs author">
 ```
+
+For a set of one file, the File line may be left out.
 
 ## What to return
 

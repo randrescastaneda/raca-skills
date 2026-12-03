@@ -1,8 +1,8 @@
 ---
 name: raca-review-loop
-description: Review a document, plan, strategy or proposal in repeated rounds against criteria we agree on first. Fresh reviewers on strong models revise a working copy until no major problems remain. A report then lists every change with its reason and a recommendation. Use only when I type raca-review-loop. Not for code (use /code-review) or quick proofreading.
+description: Review a document, plan, strategy or proposal (one file, several files or a folder) in rounds against criteria we agree on first. Fresh reviewers on strong models revise working copies until no major problem remains. A report lists every change with its reason and a recommendation. Use only when I type raca-review-loop. Not for code (use /code-review).
 disable-model-invocation: true
-argument-hint: "[file] [light|standard|deep]"
+argument-hint: "[file | files | folder] [light|standard|deep]"
 ---
 
 # Review loop
@@ -21,7 +21,7 @@ Three things make this work, and every step below protects one of them:
   The loop stops when a round finds no *major* problem, not when it finds
   nothing.
 - **No drift.** Small changes pile up over rounds until the text stops
-  saying what I meant. The original and the guardrails guard against it.
+  saying what I meant. The originals and the guardrails guard against it.
 
 ## Before you start
 
@@ -31,24 +31,48 @@ whole conversation. If this session is not on Sonnet, say once: "Tip: pick
 Sonnet in the model menu before typing raca-review-loop; it costs less."
 Then go on with the current model.
 
-## Step 1: Set up the review folder
+## Step 1: Build the review set
 
-1. Find the object: a file, a few files, or pasted text. If it is unclear,
-   ask once. Read all of it.
-2. Make a review folder named `review-<short-name>-<YYYYMMDD>`. Put it where
-   my own instructions say temporary work goes. If they say nothing, ask
-   me once. Never put it inside a git repository. Tell me its full path.
-3. Save the object there as `version-0.<ext>` (the original) and as
-   `working.<ext>` (the copy reviewers edit). Never edit my original file.
-4. Text formats (`.md`, `.qmd`, `.txt`, `.tex`) work as they are. For
-   `.docx` or `.pdf`, convert to Markdown first and tell me the review and
-   the final version will be in Markdown.
+What you review is always a **set**: the files reviewed together. One file
+is a set of one. Working this way keeps every later step the same, whether
+I give you one file, a list or a folder.
+
+1. Find the files:
+   - **One file or a list of files:** use them as given.
+   - **A folder:** list its files, subfolders included. Leave out hidden
+     files and folders, build output (`_site`, `dist`, `.quarto`,
+     `node_modules`), data, images and other files that are not text.
+   - **Pasted text:** save it as `pasted.md` and treat it as one file.
+   If it is unclear what I mean, ask once.
+2. Give each file a role:
+   - **edit:** reviewers may change it.
+   - **context:** reviewers read it to understand the set but never change
+     it. This is the default for code, data, settings files, and anything I
+     call notes, a guide or background.
+3. For a single file, confirm it in one line and go on. For a list or a
+   folder, show me the set, one line per file (path, role, words) plus the
+   total, and wait for my confirmation. If the edit files pass about 30,000
+   words (around 60 pages), warn me: every reviewer reads the whole set in
+   every round, so time and cost grow fast. Offer to narrow the set or to
+   use light effort.
+4. Make a review folder named `review-<short-name>-<YYYYMMDD>`. Put it where
+   my own instructions say temporary work goes. If they say nothing, ask me
+   once. Never put it inside a git repository. Tell me its full path.
+5. Copy the set into it twice as a **mirror** (same file names and
+   subfolders, relative to the folder that holds all the files):
+   - `version-0/`: the original set. Nobody edits it.
+   - `working/`: the copy reviewers edit.
+   Write `set.md`: one line per file with its original path, its path in
+   the mirror, and its role. Every later step reads the set from there.
+6. Text formats (`.md`, `.qmd`, `.txt`, `.tex`, `.json`, `.yaml`) work as
+   they are. Convert `.docx` or `.pdf` to Markdown first and tell me the
+   review and the final version will be in Markdown.
 
 ## Step 2: Agree the criteria
 
 Read `references/criteria-guide.md` first. It has the six tests for good
-criteria, the interview, menus by type of object, and the criteria file
-template.
+criteria, menus by type of object (including whole sets), the guardrail
+menu, and the criteria file template.
 
 1. Skip any question my request already answers. Ask the rest at most two
    at a time:
@@ -56,6 +80,9 @@ template.
    - What stage is it at: early draft, middle, or near final?
    - What must not change? (These become the guardrails.)
    - What worries you most about it?
+   - Only for a set with several edit files: are they read together (a
+     series, chapters, a skill) or separately (independent pieces)? Only
+     sets read together get whole-set criteria.
 2. Ask the effort level, unless I gave it:
 
    | Effort | Most rounds | Reviewers fix |
@@ -65,9 +92,10 @@ template.
    | deep | 6 | major and minor |
 
 3. Draft `criteria.md` from the template: goal, reader, 3 to 6 ranked
-   criteria written as yes/no questions, guardrails, finish line, effort.
-   Rewrite vague wishes ("make it clearer") as checkable questions and show
-   me the rewrite.
+   criteria written as yes/no questions, each marked **each file** or
+   **whole set**, then guardrails, finish line and effort. Rewrite vague
+   wishes ("make it clearer") as checkable questions and show me the
+   rewrite.
 4. Show me the draft and wait for my approval. Save it in the review folder.
    If I already have a criteria file from an earlier review, offer to reuse
    it and skip the interview.
@@ -79,23 +107,27 @@ the last version.
 
 For round N:
 1. Start one **fresh** reviewer with the brief in
-   `references/reviewer-brief.md`, filled with the paths and the round
-   number. In Claude Code, pass the model on each dispatch, alternating:
-   round 1 `opus`, round 2 `fable`, round 3 `opus`, and so on. Different
-   models miss different things, and a model tends to agree with itself.
-   In an agent that cannot choose a model per helper, use whatever helper
-   it has. If it has no helpers at all, run the round yourself from the
-   files only, and say in the report that the rounds were not independent.
-2. When the reviewer returns, save the working copy as `version-N.<ext>`.
-3. **Check the round** before the next one. Compare `version-N` with
-   `version-(N-1)`:
+   `references/reviewer-brief.md`, filled with the paths, the round number
+   and the effort. In Claude Code, pass the model on each dispatch,
+   alternating: round 1 `opus`, round 2 `fable`, round 3 `opus`, and so on.
+   Different models miss different things, and a model tends to agree with
+   itself. In an agent that cannot choose a model per helper, use whatever
+   helper it has. If it has no helpers at all, run the round yourself from
+   the files only, and say in the report that the rounds were not
+   independent.
+2. **Check the round** before the next one. Compare `working/` with
+   `version-(N-1)/` file by file (for example with `diff -r`):
    - Did any guardrail break (a number, a conclusion, the length range,
      a section removed)?
-   - Did text disappear that no finding explains?
+   - Did a context file change, or did a file appear, disappear or get
+     renamed?
+   - Did text disappear that no finding explains? Search the whole set
+     before calling it lost: it may have moved to another file. A move is
+     fine only if the guardrails allow moves.
    - Did the reviewer undo a change from an earlier round (ping-pong)?
    - Does every change trace to a finding with a quoted passage?
-   Restore the working copy wherever a check fails, and write what you
-   restored and why.
+3. Restore `working/` wherever a check fails, and note what you restored
+   and why. Then copy `working/` to `version-N/`.
 4. Add one block to `changelog.md`: round, model, number of major and minor
    findings, changes kept, changes restored.
 5. Tell me one line: "Round 2 (Fable): 3 major and 5 minor fixed; 1 change
@@ -113,9 +145,9 @@ Stop when the first of these happens:
 Read `references/report-template.md`. It has the report layout and the
 rules for the four labels.
 
-1. Compare `version-0` with the final working copy. Group the differences
+1. Compare `version-0/` with `working/` file by file. Group the differences
    into change items: one item is one coherent change, even if several
-   rounds touched it.
+   rounds touched it. A passage moved between files is one item.
 2. **Check each item a second time**, against the criteria and the
    original: is the problem real, and does the new text still say what the
    original meant? Mark it *confirmed* or *judgment call*.
@@ -126,21 +158,30 @@ rules for the four labels.
    claims go first, whatever their label.
 5. In chat, show only a short summary: rounds run and why they stopped, the
    count for each label, the three most important changes, problems left
-   for me, and the paths to `report.md` and the final version.
+   for me, and the paths to `report.md` and `working/`.
 
 ## Step 5: Apply what I accept
 
 1. Ask which changes to apply: all labeled Strongly recommend and Recommend;
    all except Do not accept; a list of item numbers; or none.
-2. Write the result next to my original as `<name>-reviewed.<ext>`. Replace
-   my original only if I say so.
-3. Offer to save `criteria.md` next to the object, so a later review can
-   reuse it.
-4. Tell me when I can delete the review folder.
+2. Build `reviewed/` in the review folder. If I accept everything, copy
+   `working/`. Otherwise start from `version-0/` and apply the accepted
+   items one by one.
+3. Offer three ways to deliver it: replace my originals; put copies next to
+   them with `-reviewed` before the extension; or leave them in the review
+   folder. Recommend replacing only if every original is in a git
+   repository with no unsaved changes to those files (check with
+   `git status`), because then git can bring the old versions back.
+   Otherwise recommend the `-reviewed` copies.
+4. Offer to save `criteria.md` next to the set, so a later review can reuse
+   it.
+5. Tell me when I can delete the review folder.
 
 ## Rules for the whole run
 
-- My original file never changes unless I say so.
+- My original files never change unless I choose that in Step 5.
+- Reviewers never change context files, and never add, delete or rename
+  files.
 - Reviewers add no new facts, numbers, sources or claims. Missing evidence
   becomes a problem for me to fix, not an invented fix.
 - At most two questions per message.

@@ -1,12 +1,16 @@
 {
   "title": "Review Loop",
   "category": "Review",
-  "summary": "Improve a document, plan or strategy through rounds of review against criteria you set.",
-  "intro": "Agree on what the review should check, then let fresh reviewers on different models revise a working copy round after round. You get a report of every change, its reason, and whether to accept it. Your original stays untouched.",
-  "activation": "Type raca-review-loop, optionally followed by a file and an effort level.",
+  "summary": "Improve a document, plan or strategy, or a set of related files, through rounds of review against criteria you set.",
+  "intro": "Agree on what the review should check, then let fresh reviewers on different models revise working copies round after round. Review one file, several related files, or a whole folder. You get a report of every change, its reason, and whether to accept it. Your originals stay untouched until you choose.",
+  "activation": "Type raca-review-loop, optionally followed by a file, several files or a folder, and an effort level.",
   "options": {
     "interview": "Agree on criteria through a short interview",
     "vague": "Turn vague wishes into checkable criteria",
+    "several-files": "Review several related files together",
+    "folder": "Review a whole folder",
+    "context": "Mark files as context only",
+    "whole-set": "Criteria for the whole set",
     "reuse": "Reuse criteria from an earlier review",
     "light": "Light effort: two rounds, major problems only",
     "standard": "Standard effort: up to four rounds",
@@ -14,7 +18,7 @@
     "convert": "Review a Word or PDF file",
     "no-helpers": "Run in an agent without helper agents",
     "report": "Get a labeled report of every change",
-    "apply": "Apply only the changes you accept"
+    "apply": "Apply only the changes you accept, in the way you choose"
   },
   "examples": [
     {
@@ -31,6 +35,38 @@
       "result": "The agent rewrites each wish as a question a reviewer can check, such as “Is every claim in the summary backed by evidence in the body?”, and shows you the rewrite before using it.",
       "covers": [
         "vague"
+      ]
+    },
+    {
+      "title": "Review a blog series as one",
+      "prompt": "raca-review-loop posts/part-1.md posts/part-2.md posts/part-3.md",
+      "result": "The agent lists the three posts with their word counts and waits for your confirmation. Every reviewer reads all three in each round, and each finding names its file.",
+      "covers": [
+        "several-files"
+      ]
+    },
+    {
+      "title": "Review a whole folder",
+      "prompt": "raca-review-loop reports/2027-strategy/",
+      "result": "The agent lists the text files in the folder, leaves out hidden files, data, images and build output, and shows the set with a word count before it starts. Over about 30,000 words, it warns about time and cost and offers to narrow the set.",
+      "covers": [
+        "folder"
+      ]
+    },
+    {
+      "title": "Keep a background file read-only",
+      "prompt": "Review the three chapters. The style guide in the same folder is only for reference.",
+      "result": "The chapters are marked edit and the style guide context. Reviewers read the style guide but never change it, and any change to it is undone.",
+      "covers": [
+        "context"
+      ]
+    },
+    {
+      "title": "Check the series hangs together",
+      "prompt": "The posts are read in order. I worry they repeat each other.",
+      "result": "The agent adds whole-set criteria, such as “Does any post repeat what an earlier one already says?”, next to criteria that apply to each post. Text moves between files only if you allow it.",
+      "covers": [
+        "whole-set"
       ]
     },
     {
@@ -92,11 +128,11 @@
     {
       "title": "Keep only what you accept",
       "prompt": "Apply everything except the Do not accept items.",
-      "result": "The agent writes a new reviewed file next to your original and leaves the original unchanged.",
+      "result": "The agent builds the reviewed files from the items you accepted. It offers to replace your originals (recommended only when git can bring the old versions back), to put -reviewed copies next to them, or to leave them in the review folder.",
       "covers": [
         "apply"
       ]
     }
   ],
-  "sourceRevision": "766fe4568573b1364c761c881428163ce83bfc64af9a9c852d2a15776f0455fe"
+  "sourceRevision": "e7d3bdca8014795c4fa68cf8c6d2f6d3411d1256a9e0e1e23eddd673d26ad481"
 }

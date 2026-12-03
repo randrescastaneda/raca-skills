@@ -85,6 +85,20 @@ the object. Mix menus when the object mixes types.
 - Does the reader know exactly what to do next and by when?
 - Is the tone right for this reader and this relationship?
 
+**Whole set (several files read together: a series, chapters, a skill)**
+
+Mark these *whole set*. Combine them with *each file* criteria from the
+menus above. A set of files read separately (independent pieces) gets only
+*each file* criteria.
+- Do all files use the same terms, names and numbers for the same things?
+- Does any file repeat what another already says, without a reason?
+- Does the order build: does each part rely only on what came before it?
+- Can each part stand alone for a reader who lands on it directly?
+  (For a series. For a skill or a manual, ask instead: does each file say
+  when to read the others?)
+- Are cross-references between files correct: names, paths, section titles?
+- Does each file have a clear job that no other file does?
+
 ## Guardrail menu
 
 Offer these and let me pick:
@@ -93,18 +107,21 @@ Offer these and let me pick:
 - Keep my voice: change wording only where a criterion requires it.
 - Keep length within ±10% (or a range I give).
 - Do not add or remove sections.
+- Only for sets: text may move between files. Off unless I turn it on,
+  because a move is where drift hides best.
+
+These always apply, even if I do not pick them:
 - Do not add facts, sources or claims. Missing evidence is flagged for me.
 - Stay in scope: do not extend the topic.
-
-The last two guardrails always apply, even if I do not pick them.
+- Do not change context files, and do not add, delete or rename files.
 
 ## Template for criteria.md
 
 ```markdown
 # Review criteria: <object name>
 
-Object: <file or description>
-Type: <paper | plan | strategy | proposal | slides | email | other>
+Set: <one file | n files, see set.md> (<read together | read separately>)
+Type: <paper | plan | strategy | proposal | slides | email | series | skill | other>
 Stage: <early | middle | near final>
 Effort: <light | standard | deep>
 
@@ -112,14 +129,16 @@ Effort: <light | standard | deep>
 <Who reads it, and what they should do or believe after.>
 
 ## Criteria (ranked; rank 1 wins conflicts)
-1. <Yes/no question>
-2. <Yes/no question>
-3. <Yes/no question>
+1. <Yes/no question> (each file)
+2. <Yes/no question> (whole set)
+3. <Yes/no question> (each file)
 
 ## Guardrails (must not change)
 - <...>
+- Text may move between files: <no | yes>
 - Do not add facts, sources or claims. Flag missing evidence instead.
 - Stay in scope.
+- Do not change context files; do not add, delete or rename files.
 
 ## Finish line
 No criterion has a major problem.

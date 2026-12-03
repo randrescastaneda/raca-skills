@@ -5,7 +5,7 @@ Read this before writing `report.md`. It has the label rules and the layout.
 ## The second check
 
 Before labeling, check each change item yourself against `criteria.md` and
-`version-0`:
+`version-0/`:
 - Is the problem the reviewer named real? Read the quoted passage in the
   original.
 - Does the new text still say what the original meant?
@@ -32,43 +32,49 @@ items when you can. If you cannot, label it Your call and explain.
 # Review report: <object name>
 
 ## Summary
-- Object: <path of the original>
+- Set: <one file: its path | n files (k edit, m context), see set.md>
 - Criteria: <path of criteria.md> (<number> criteria, effort <level>)
 - Rounds: <n> (<model per round>). Stopped because <reason>.
 - Changes: <a> Strongly recommend, <b> Recommend, <c> Your call,
   <d> Do not accept.
+- Per file: <path>: <number of changes>; one line per edit file.
 - Left for you: <number> problems marked "Needs author".
-- Final version: <path of working copy>
+- Final version: <path of working/>
 
 ## Look at these first
 Changes to meaning, numbers or claims, whatever their label. One line each,
 with the item number. Write "None" if there are none.
 
 ## All changes
-| # | Where | What changed | Criterion | Round | Check | Label |
-|---|---|---|---|---|---|---|
+| # | File | Where | What changed | Criterion | Round | Check | Label |
+|---|---|---|---|---|---|---|---|
 
-Then, for each item, in table order:
+Then the details, grouped: first "### Whole set" for items that span
+files (moves, consistency fixes), then one "### <file path>" heading per
+edit file, in set.md order. Under each heading, items in table order:
 
-### <#>. <short title> — <Label>
+#### <#>. <short title> — <Label>
 - Before: "<shortest quote that shows the change>"
 - After: "<same>"
 - Why: <the problem, in one or two sentences, tied to the criterion>
 - Check: <confirmed | judgment call>, and why if a judgment call.
 
 ## Left for you
-Problems the reviewers could not fix without new facts. Where, what is
-missing, and which criterion it affects.
+Problems the reviewers could not fix without new facts or without touching
+a context file. File, where, what is missing, and which criterion it
+affects.
 
 ## Restored during the rounds
 Changes the coordinator undid between rounds, and why (guardrail broken,
-lost text, ping-pong).
+lost text, ping-pong, a context file changed, a file added or removed).
 
 ## Notes on the process
 Anything that limits trust in the result: rounds not independent, a model
 unavailable, a converted file format, the round cap reached before the
-finish line.
+finish line, files left out of the set.
 ```
 
-Keep quotes short: the changed sentence, not the paragraph. Order items by
-label (Strongly recommend first), then by position in the object.
+Keep quotes short: the changed sentence, not the paragraph. Number items
+by label (Strongly recommend first), then by file in set.md order, then by
+position in the file. For a set of one file, leave out the File column, the
+Per file line and the per-file headings.
