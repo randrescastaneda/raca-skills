@@ -36,7 +36,9 @@ This links each skill into:
 | Posit Assistant | `~/.posit/assistant/skills` |
 | GitHub Copilot | reads `~/.claude/skills` and `~/.agents/skills` |
 
-After `git pull`, every agent has the new version at once.
+After `git pull`, every agent has the new version of each linked skill at
+once. If the pull brings a newly added skill, run `./install.sh` again to
+link it.
 
 ## Check
 
