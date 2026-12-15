@@ -22,67 +22,79 @@
   },
   "examples": [
     {
-      "title": "Check the project you are in",
+      "title": "Review the project you are in",
       "prompt": "/raca-process-review",
-      "result": "The agent reads the roadmap, counts files, lines, agent instructions and checks, and starts three reviewers in the background. You can keep working. When they finish, a checker challenges every proposal, and you get a short summary with a link to the full report.",
+      "result": "In a survey-weighting project six months old, the agent reads the roadmap, counts the project and starts three reviewers in the background, so you can keep working. A checker then challenges every proposal. In chat you get one line of scorecard, “4 Do it, 2 Your call”, the three changes that save the most, and the path to the full report.",
+      "sample": "Scorecard: lines 18,400 → about 15,900 · agent instructions 240 → 110 · checks 11 → 7\n4 Do it · 2 Your call · 9 considered and dropped\n\n1. Simplify: two of the three review rounds AGENTS.md requires (Do it)\n   - Why it is extra: in 31 saved reviews, rounds 2 and 3 found 1 issue\n   - Saving: about 20 minutes of agent time per change\n   - Risk if wrong: low, round 1 stays\n   - Checker: confirmed · Six tests: all pass\n\n2. Remove: R/old_weights.R and its test (Do it)\n   - Evidence: no call, string or settings entry names it; replaced by\n     R/weights.R in March\n   - Checker: confirmed, searched code, tests, CI and docs",
       "covers": [
         "current",
         "report"
       ]
     },
     {
-      "title": "A project that is already lean",
+      "title": "A small paper that is already lean",
       "prompt": "/raca-process-review",
-      "result": "No suggestion passes the six tests: none has a real, recurring cost, or the saving is too small to be worth a commit. The report says “Nothing worth changing”, lists what was considered and why it was dropped, and asks you nothing.",
+      "result": "A Quarto paper with two R scripts and one short AGENTS.md. Three ideas were considered, such as merging two 10-line helpers, but none had a real cost or a saving worth a commit. The report says “Nothing worth changing”, lists the three with the test each failed, and asks you nothing.",
       "covers": [
         "nothing"
       ]
     },
     {
-      "title": "Review another project",
-      "prompt": "/raca-process-review ~/projects/household-survey-pipeline",
-      "result": "The same review, run on the folder you name. The review folder goes where your instructions put temporary work, never inside the project.",
+      "title": "Review another project by its folder",
+      "prompt": "/raca-process-review ~/projects/stata-labor-pipeline",
+      "result": "The same review on a Stata project. The reviewers find that master.do no longer runs 3 of its 14 do-files, and that two do-files build the same age groups. The review folder goes where your instructions put temporary work, never inside the project, and uncommitted files are left out.",
       "covers": [
         "folder"
       ]
     },
     {
-      "title": "Focus on the stage you are working on",
-      "prompt": "/raca-process-review R/cleaning/ I am in the data cleaning stage and suspect we have too many validation checks",
-      "result": "The agent repeats the focus in one line. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/ and pay most attention to the validation checks. Heavy parts outside the focus appear under Signs to watch. Every item must still pass the six tests, and a focused review does not reset the reminder for the next full one.",
+      "title": "Focus on the stage you are in",
+      "prompt": "/raca-process-review R/cleaning/ we are in the data cleaning stage and I suspect too many validation checks",
+      "result": "The agent repeats the focus in one line. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/. Here: merge 5 checks that test the same ID rule, and keep the one that guards against duplicate households. A heavy part outside the focus shows up under Signs to watch.",
       "covers": [
         "focus"
       ]
     },
     {
-      "title": "A project with a plan file",
+      "title": "Steer the review with a worry, not a folder",
+      "prompt": "/raca-process-review sessions feel slow and the agent keeps re-reading long instructions",
+      "result": "With no folder named, the whole project is in scope, but the reviewers weigh your worry first. The report finds AGENTS.md at 240 lines: three rules repeat the README, and one rule is for a phase finished in March. Cutting them brings the instructions every session reads to 90 lines. Every item still has to pass the six tests.",
+      "covers": [
+        "focus"
+      ]
+    },
+    {
+      "title": "Use the roadmap the project already has",
       "prompt": "/raca-process-review",
-      "result": "The agent finds docs/ROADMAP.md, checks it against the recent commits, and shows you the goal and the current phase in two lines before it goes on. Reviewers then judge each part against that plan.",
+      "result": "The agent finds docs/ROADMAP.md, checks it against the last 30 commits and shows two lines: “Goal: monthly poverty nowcasts for 12 countries. Now: phase 3 of 5, model validation.” Reviewers flag a dashboard/ folder built early for phase 5. Since the roadmap plans it, the report does not propose cutting it: it asks you whether to keep it now or rebuild it later.",
       "covers": [
         "roadmap"
       ]
     },
     {
-      "title": "A project with no roadmap",
+      "title": "Answer two questions when there is no roadmap",
       "prompt": "/raca-process-review",
-      "result": "The agent finds no plan, or one the commits contradict. It asks two questions: what the goal is, and which phase you are in and what comes next. That is the only stop before the report.",
+      "then": "The goal is a replication package for the paper. We are finishing the robustness checks; next is journal submission.",
+      "result": "The agent found no plan, so it asked what the goal is and which phase you are in. With your answer, the reviewers judge each part against submission. Scripts for an abandoned second paper become a removal item. That was the only stop before the report.",
       "covers": [
         "no-roadmap"
       ]
     },
     {
-      "title": "A very large repository",
-      "prompt": "/raca-process-review ~/projects/poverty-model",
-      "result": "The project has over 2,000 tracked files. The agent says so and offers to focus on some folders, so the report says plainly what was not read.",
+      "title": "Narrow a very large repository",
+      "prompt": "/raca-process-review ~/projects/microsimulation-model",
+      "then": "Focus on model/ and tests/.",
+      "result": "The project has over 2,000 tracked files, so the agent says so and offers to focus first. With model/ and tests/ as the area, the review stays quick, and the report's Not checked section names the folders it left out.",
       "covers": [
-        "large"
+        "large",
+        "focus"
       ]
     },
     {
-      "title": "Apply the safe items",
+      "title": "Apply only some items",
       "prompt": "/raca-process-review",
-      "then": "Apply all the Do it items.",
-      "result": "The agent makes a new branch and applies each item as its own commit, running the project's checks after each one. An item that breaks a check is dropped and reported. It shows the scorecard before and after, and the commands to merge or delete the branch. It never merges or pushes.",
+      "then": "Apply items 1, 2 and 4.",
+      "result": "The agent checks you have no unsaved work, makes the branch process-review-20261215 and applies each item as its own commit, running the tests after each. Item 4 breaks a test, so its commit is dropped and reported. You see the scorecard before and after, and the commands to merge or delete the branch. It never merges or pushes.",
       "covers": [
         "apply"
       ]
@@ -90,42 +102,50 @@
     {
       "title": "Keep a check on purpose",
       "prompt": "/raca-process-review",
-      "then": "Apply items 1 to 5. Keep item 6: that secret scan has never fired, but a leak would be costly.",
-      "result": "Items 1 to 5 are applied on the branch. Item 6 goes to the Kept list in PROCESS-REVIEW.md with your reason, so the next review does not propose it again unless something has changed.",
+      "then": "Apply items 1 to 5. Keep item 6: the secret scan has never fired, but one leaked key would cost far more than the check.",
+      "result": "Items 1 to 5 go on the branch. Item 6 goes to the Kept list in PROCESS-REVIEW.md with your reason and the date, so later reviews skip it unless something changes. If you decline the same kind of item twice, the kind itself is kept.",
       "covers": [
         "kept"
       ]
     },
     {
-      "title": "Check that past reviews were worth it",
+      "title": "A suggestion that undoes your own decision",
       "prompt": "/raca-process-review",
-      "result": "The report opens with the last review's track record, such as “9 proposed, 7 applied, 0 undone since”. If you applied less than half, or something applied was later put back, the report says the bar was too low and applies the six tests more strictly.",
+      "result": "Removing the second review round passes five tests, but you added it two weeks ago, as the commits show. Instead of proposing it, the report asks you under Questions for you whether that decision still holds. Nothing you decided recently is undone without asking.",
+      "covers": [
+        "report"
+      ]
+    },
+    {
+      "title": "See whether past reviews were worth it",
+      "prompt": "/raca-process-review",
+      "result": "The report opens with the last review's track record: “9 proposed, 7 applied, 2 undone since”. The deleted check_ids.R came back after a duplicate-ID bug. Because something applied was undone, the report says the bar was too low and applies the six tests more strictly this time.",
       "covers": [
         "track-record"
       ]
     },
     {
-      "title": "Turn on the reminder",
+      "title": "Get reminded when the next review is due",
       "prompt": "/raca-process-review",
       "then": "Yes, install the reminder.",
-      "result": "After the first review, the agent explains the reminder: what it does, what could go wrong and how to undo it. Once you agree, each new Claude Code session in the project checks quietly, and when a review is due Claude asks once whether to run it.",
+      "result": "The agent first explains what the reminder does, what could go wrong and how to undo it. Weeks later, you open Claude Code after 27 new commits. At the end of its first reply, Claude says a process review is due and asks whether to run it. It never starts one on its own.",
       "covers": [
         "reminder"
       ]
     },
     {
-      "title": "Review less often",
+      "title": "Review a slow project less often",
       "prompt": "/raca-process-review",
-      "then": "Make the next review due after 40 commits or 60 days.",
-      "result": "The agent changes the Due after line in PROCESS-REVIEW.md. By default a review is due after 25 commits, 3000 changed lines or 30 days, whichever comes first.",
+      "then": "This project moves slowly. Make the next review due after 40 commits or 60 days.",
+      "result": "The agent changes the Due after line in PROCESS-REVIEW.md. By default a review is due after 25 commits, 3000 changed lines or 30 days, whichever comes first. A review of only one part does not reset this count.",
       "covers": [
         "limits"
       ]
     },
     {
-      "title": "Use it in Codex",
+      "title": "Use it in Codex or another agent",
       "prompt": "/raca-process-review",
-      "result": "In Codex, type $raca-process-review. The agent picks strong models for the reviewers if it can choose, and does the three reviews itself if it cannot start helpers. It then checks them in a separate pass, and the report says so, since a fresh checker is stricter. There is no session reminder: each review ends by saying when the next one is due.",
+      "result": "In Codex, type $raca-process-review. The agent picks strong models for the reviewers if it can choose. If it cannot start helpers, it does the three reviews itself, then checks them in a separate pass, and the report says “checked by the same agent”. There is no session reminder: each review ends by saying when the next one is due.",
       "covers": [
         "other-agents"
       ]
