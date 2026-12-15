@@ -1,5 +1,6 @@
 #!/bin/bash
-# Checks that every skill in skills/ follows the rules in AGENTS.md.
+# Checks that every skill in skills/ follows the rules in AGENTS.md, then
+# builds the skill catalog, which checks every public guide.
 # Exit code 0 = all good, 1 = at least one FAIL. Warnings do not fail.
 #
 # Usage: ./check.sh
@@ -81,6 +82,9 @@ done
 while IFS= read -r row; do
   [ -d "$REPO/skills/$row" ] || fail "README lists $row but skills/$row does not exist"
 done < <(grep -oE '^\| *`raca-[a-z0-9-]+`' "$REPO/README.md" | grep -oE 'raca-[a-z0-9-]+')
+
+# The skill catalog (written to dist/, which git ignores).
+out="$(python3 "$REPO/site/build.py" 2>&1)" || fail "$out"
 
 echo "Checked $COUNT skill(s): $ERR failure(s), $WARN warning(s)."
 [ "$ERR" -eq 0 ]

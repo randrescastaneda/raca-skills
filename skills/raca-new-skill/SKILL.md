@@ -55,10 +55,13 @@ Give the creator these limits. They win over its own defaults:
 ## Step 4: Finish
 
 1. Add one row to the skills table in `README.md`.
-2. Run `./check.sh` in the repo. Fix every FAIL.
-3. Run `./install.sh` so every agent sees the skill.
-4. Tell me in plain words what was created, and how to try it.
-5. Do not commit or push until I say so. When I do, suggest a short
+2. Write or update `references/public-guide.json`, as the README section
+   "Public skill catalog" says. Compare it with the skill, then run
+   `python3 site/build.py --review raca-<name>`.
+3. Run `./check.sh` in the repo. It also builds the catalog. Fix every FAIL.
+4. Run `./install.sh` so every agent sees the skill.
+5. Tell me in plain words what was created, and how to try it.
+6. Do not commit or push until I say so. When I do, suggest a short
    commit message.
 
 ## Changing an existing skill

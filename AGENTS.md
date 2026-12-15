@@ -27,7 +27,8 @@ place where the rules live. Claude Code reads it through `CLAUDE.md`.
 ## Checking
 
 Run `./check.sh` after any change to `skills/` or `README.md`. It tests
-rules 1, 3, 4, 5, 6 and 7. Fix every FAIL before you commit.
+rules 1, 3, 4, 5, 6 and 7, and builds the skill catalog from each skill's
+public guide. Fix every FAIL before you commit.
 
 ## Creating or changing a skill
 

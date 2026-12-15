@@ -66,7 +66,7 @@
     {
       "title": "Make the skill available locally",
       "prompt": "Finish setting up raca-survey-audit and show me how to try it.",
-      "result": "The agent adds it to the README, runs the repository checks, installs the links, and gives you a prompt to try.",
+      "result": "The agent adds it to the README, writes its catalog guide, runs the repository checks, installs the links, and gives you a prompt to try.",
       "covers": [
         "finish"
       ]
@@ -80,5 +80,5 @@
       ]
     }
   ],
-  "sourceRevision": "dac032c07b988730fce902d06db2d32214d98f51407f965784cc6259c820df76"
+  "sourceRevision": "f9664939726a7e67374c40a15603d3bf84eb88f052e3f44640094885d4d8babb"
 }

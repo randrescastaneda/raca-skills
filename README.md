@@ -44,7 +44,7 @@ link it.
 ## Check
 
 ```bash
-./check.sh   # tests the naming and structure rules in AGENTS.md
+./check.sh   # tests the rules in AGENTS.md and builds the catalog
 ```
 
 ## Before going public
@@ -68,20 +68,13 @@ For each new or changed skill:
    Use fictional inputs and public-safe details. For a skill that runs only
    when typed, start every prompt with `/raca-<name>` and put a short
    follow-up in the example's `then` field.
-3. Review the guide against `SKILL.md` and its supporting files, then run:
+3. Compare the guide with `SKILL.md` and its supporting files, then record
+   the review with `python3 site/build.py --review raca-<name>`.
 
-   ```bash
-   python3 site/build.py --review raca-<name>
-   bash check.sh
-   python3 site/build.py
-   ```
-
-The build discovers guides automatically. It fails if a guide is missing,
-an option has no example, or the source changes after the recorded review.
-Reviewers should compare the option list to the skill because the build
-checks the declared options. The Pages artifact includes the rendered
-guides and site assets. Skill instructions and reference files stay in
-the private repository.
+`./check.sh` builds the catalog into `dist/`. It fails if a guide is
+missing, an option has no example, or the skill changed after the recorded
+review. Only the rendered guides and site assets are published; skill
+instructions and reference files stay private.
 
 To preview from the repository root, run `python3 -m http.server 8000 --directory dist`.
 For initial deployment, set **Settings → Pages → Build and deployment →
