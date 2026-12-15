@@ -3,10 +3,11 @@
   "category": "Review",
   "summary": "Find and remove the complexity a long agent-built project has piled up: dead code, duplicates, too many rules, checks and review steps.",
   "intro": "Long projects built with AI agents grow in layers, and few layers are ever taken out. Three reviewers read the project at the same time, each looking for a different kind of excess, and a checker tries to prove each proposal wrong. Every suggestion must pass six tests, such as a real, recurring cost and a smaller project afterwards, so a lean project gets “Nothing worth changing” instead of busywork. You choose what to cut; changes go on a new branch, one commit per item. A small memory file records what you kept and why, and how many past suggestions you applied.",
-  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-process-review in Claude Code or $raca-process-review in Codex, optionally followed by a project folder.",
+  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-process-review in Claude Code or $raca-process-review in Codex, optionally followed by a project folder and a focus: the folders, stage or worry you want it to look at.",
   "options": {
     "current": "Review the project you are working in",
     "folder": "Review another project folder",
+    "focus": "Focus on one part or stage, with your own instructions",
     "roadmap": "Use the roadmap the project already has",
     "no-roadmap": "Answer two questions when there is no roadmap",
     "large": "Focus on some folders of a large project",
@@ -43,6 +44,14 @@
       "result": "The same review, run on the folder you name. The review folder goes where your instructions put temporary work, never inside the project.",
       "covers": [
         "folder"
+      ]
+    },
+    {
+      "title": "Focus on the stage you are working on",
+      "prompt": "/raca-process-review R/cleaning/ I am in the data cleaning stage and suspect we have too many validation checks",
+      "result": "The agent repeats the focus in one line. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/ and pay most attention to the validation checks. Heavy parts outside the focus appear under Signs to watch. Every item must still pass the six tests, and a focused review does not reset the reminder for the next full one.",
+      "covers": [
+        "focus"
       ]
     },
     {
@@ -116,11 +125,11 @@
     {
       "title": "Use it in Codex",
       "prompt": "/raca-process-review",
-      "result": "In Codex, type $raca-process-review. The agent picks strong models for the reviewers if it can choose, and does the three reviews itself if it cannot start helpers. There is no session reminder: each review ends by saying when the next one is due.",
+      "result": "In Codex, type $raca-process-review. The agent picks strong models for the reviewers if it can choose, and does the three reviews itself if it cannot start helpers. It then checks them in a separate pass, and the report says so, since a fresh checker is stricter. There is no session reminder: each review ends by saying when the next one is due.",
       "covers": [
         "other-agents"
       ]
     }
   ],
-  "sourceRevision": "6706cdd491c81ee7b09ff14e31fd83153ca11a5fe9f9692cb9c26ddf4bc1fa1c"
+  "sourceRevision": "c4936abd829dd35fb45ea779aac0385b178b144c4ea3053a98fbc56dd8ee59fb"
 }

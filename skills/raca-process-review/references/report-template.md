@@ -28,6 +28,8 @@ Only items that pass all six tests reach the report.
 ```markdown
 # Process review: <project>, <YYYY-MM-DD>
 
+Focus: <the area and instructions I gave, or "whole project">
+
 ## In short
 <Three to five sentences: is the project getting more complex, where most
 of the extra weight sits, and the three changes that save the most.>
@@ -58,7 +60,7 @@ it wrong. This shows the bar was applied.>
 
 ## Signs to watch
 <History signs with no concrete proposal: hot spots, fixes on fixes, the
-process share of commits.>
+process share of commits. With a focus, also heavy parts outside it.>
 
 ## Questions for you
 <From the reviewers, each with the item numbers it affects.>

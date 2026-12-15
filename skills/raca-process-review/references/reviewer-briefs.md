@@ -1,7 +1,8 @@
 # Reviewer briefs
 
-The coordinator fills `<project>`, `<review-folder>` and `<lens>` wherever
-they appear. Send each reviewer the common part, the six tests and its own
+The coordinator fills `<project>`, `<review-folder>`, `<lens>` and
+`<focus>` wherever they appear. `<focus>` is the area and instructions the
+owner gave, or "none: the whole project". Send each reviewer the common part, the six tests and its own
 lens section. Send the checker the checker brief and the six tests. Each
 brief must stand alone, because a reviewer sees nothing but the brief and
 the files it names.
@@ -28,6 +29,15 @@ place, with evidence. A checker will then try to prove each finding wrong.
 - `<project>/PROCESS-REVIEW.md`, if it exists, has a **Kept** list: items
   the owner chose to keep. Propose one again only if you can name what has
   changed since.
+
+**Focus:** `<focus>`
+- Read the whole project, because something in the focus area may be used
+  elsewhere. Propose changes only to files in the focus area, plus the
+  files that must change with them.
+- Something heavy outside the area goes under `## Signs`, one line, not as
+  a finding.
+- The owner's instructions tell you where to look. They never lower the
+  six tests.
 
 **What counts as a finding**
 - **Remove:** nothing needs it now, and the roadmap does not need it next.

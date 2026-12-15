@@ -1,8 +1,8 @@
 ---
 name: raca-process-review
-description: Review a whole project for creeping complexity, such as dead code, duplicates, too many agent rules, checks and review steps, and parts that no longer fit the roadmap. Parallel reviewers read, a checker challenges each removal, and I choose what to cut. Reminds me when the next review is due. Use only when I type raca-process-review. Not for one diff.
+description: Review a project, or the part I name, for creeping complexity: dead code, duplicates, too many agent rules, checks and review steps, and parts that no longer fit the roadmap. Parallel reviewers read, a checker challenges each removal, I choose. Reminds me when the next review is due. Use only when I type raca-process-review. Not for one diff.
 disable-model-invocation: true
-argument-hint: "[project folder]"
+argument-hint: "[project folder] [focus: folders, stage or instructions]"
 ---
 
 # Process review
@@ -38,15 +38,22 @@ Four rules guide every step:
    in Step 6 and the reminder do not. Say so in one line and go on.
 2. Review only what git tracks. Uncommitted work is still being shaped:
    leave it out and say so in one line.
-3. Read `PROCESS-REVIEW.md` at the project root, if it exists. It is the
+3. Read the **focus**: anything I typed after the name, other than the
+   project folder. Folders or files I name set the area where changes may
+   be proposed. The rest is my instructions, such as the stage I am
+   working on or what worries me. With no focus, the whole project is the
+   area. Repeat the focus to me in one line. Reviewers still read the
+   whole project, because something in my area may be used elsewhere. My
+   instructions point the reviewers; they never lower the six tests.
+4. Read `PROCESS-REVIEW.md` at the project root, if it exists. It is the
    memory between reviews: the last review's commit, the reminder limits,
    the **Kept** list and the history. Its layout is in
    `references/memory-and-reminder.md`.
-4. Make a review folder named `process-review-<project>-<YYYYMMDD>`. Put it
+5. Make a review folder named `process-review-<project>-<YYYYMMDD>`. Put it
    where my own instructions say temporary work goes. If they say nothing,
    ask me once. Never put it inside the project. Tell me its full path.
-5. If the project has more than about 2,000 tracked files or 200,000 lines,
-   say so and offer to focus on some folders.
+6. If the project has more than about 2,000 tracked files or 200,000 lines
+   and I gave no focus, say so and offer to focus on some folders.
 
 ## Step 2: Know the roadmap
 
@@ -58,8 +65,9 @@ roadmap, "not used" and "not needed yet" look the same.
    phases, milestones, todo or status. Read the last 30 commit messages:
    they show what is really happening.
 2. Write `roadmap.md` in the review folder, 10 to 20 lines: the goal, the
-   phases done, the current phase, the next phases, anything dropped, and
-   decisions I made on purpose recently. Name the source of each line.
+   phases done, the current phase, the next phases, anything dropped,
+   decisions I made on purpose recently, and the focus from Step 1. Name
+   the source of each line.
 3. If the roadmap agrees with the recent commits, show me the goal and the
    current phase in two lines and go on. If there is none, or it disagrees
    with the commits, ask me at most two questions: what is the goal, and
@@ -79,8 +87,8 @@ roadmap, "not used" and "not needed yet" look the same.
 
 Start three reviewers **at the same time**, in the background if your agent
 can. Send each the common part, the six tests and its lens from
-`references/reviewer-briefs.md`, filled with the project path and the review
-folder. Reviewers only read. Each returns its findings as its reply; save
+`references/reviewer-briefs.md`, filled with the project path, the review
+folder and the focus. Reviewers only read. Each returns its findings as its reply; save
 each reply as `findings-<lens>.md` in the review folder.
 
 | Lens | Looks at | Model in Claude Code |
@@ -91,8 +99,11 @@ each reply as `findings-<lens>.md` in the review folder.
 
 In other agents, pick a strong model for process and roadmap if you can
 choose; otherwise use your own. With no helper agents, do the three lenses
-yourself, one after another, and say so in the report. If a reviewer fails,
-start one replacement; if that fails too, go on without the lens and say so.
+yourself, one after another, and say so in the report. Then do the checker
+step below as a separate pass: re-run its searches instead of trusting the
+findings, and mark the report "checked by the same agent", since a fresh
+checker is stricter. If a reviewer fails, start one replacement; if that
+fails too, go on without the lens and say so.
 
 While they work, tell me in one line that the review is running and that I
 can keep working.
@@ -121,6 +132,8 @@ fix it if one fails:
 - Every item passed all six tests, and the report shows the results.
 - Applying all **Do it** items would raise no scorecard measure.
 - No item touches the **Kept** list or a recent decision of mine.
+- With a focus, every item changes only files in the focus area, apart
+  from the files that must change with it.
 - Nothing is there to fill space. With no items, the report says "Nothing
   worth changing", and that is the whole message.
 

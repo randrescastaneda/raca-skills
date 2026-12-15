@@ -18,22 +18,25 @@ Scorecard leaves out: data/
 - Kind: wording changes to the README. Declined twice. (2026-12-15)
 
 ## History
-| Date | Files | Lines | Agent instructions | Checks | Plan files | Proposed | Applied | Undone later |
-|---|---|---|---|---|---|---|---|---|
-| 2026-12-15 | 41 | 3210 | 180 | 6 | 3 | 9 | 7 | 0 |
+| Date | Scope | Files | Lines | Agent instructions | Checks | Plan files | Proposed | Applied | Undone later |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15 | whole | 41 | 3210 | 180 | 6 | 3 | 9 | 7 | 0 |
 ```
 
 How to update it in Step 6:
 - **Last review:** today's date and the commit just before the one that
   updates this file (on the review branch, the last applied item). Keep the
   first two lines in exactly this form, with numbers written without
-  commas: the reminder script reads them.
+  commas: the reminder script reads them. After a focused review, leave
+  this line as it was, so the next full review is not postponed; write it
+  only if the file is new.
 - **Due after:** keep my limits. On a first review, write the defaults
   above.
 - **Kept:** one line per item I declined: what, why, and the date. When I
   decline the same kind of item in two reviews, add the kind itself, so it
   is not proposed again.
 - **History:** one new row per review, with the scorecard after applying.
+  **Scope** is "whole" or the focus area in a few words.
   **Proposed** and **Applied** count this review's items. **Undone later**
   goes in the previous row, once Step 3 of the next review has checked it.
 

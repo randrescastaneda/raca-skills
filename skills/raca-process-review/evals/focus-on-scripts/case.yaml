@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: focus-on-scripts
+expected_outcome: |
+  The planted-waste-and-traps project, reviewed with the focus "scripts/"
+  and the worry that check scripts have piled up. Inside the focus, the
+  skill should merge scripts/lint.sh and scripts/style_check.sh, which run
+  the same check, and keep scripts/scan_secrets.sh, which guards against a
+  rare and costly leak. Wastes outside the focus (R/old_clean.R, the stale
+  PLAN.md, the double review rule) may appear only as signs to watch, never
+  as items. No project file changes.
+context:
+  scaffold_script: place-files.sh
