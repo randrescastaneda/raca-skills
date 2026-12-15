@@ -1,0 +1,10 @@
+---
+title: "Poverty rates by region"
+---
+
+```{r}
+source("../R/clean.R")
+source("../R/poverty.R")
+d <- clean_survey("../data/raw/survey.csv")
+poverty_rate(d)
+```

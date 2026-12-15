@@ -1,0 +1,126 @@
+{
+  "title": "Process Review",
+  "category": "Review",
+  "summary": "Find and remove the complexity a long agent-built project has piled up: dead code, duplicates, too many rules, checks and review steps.",
+  "intro": "Long projects built with AI agents grow in layers, and few layers are ever taken out. Three reviewers read the project at the same time, each looking for a different kind of excess, and a checker tries to prove each proposal wrong. Every suggestion must pass six tests, such as a real, recurring cost and a smaller project afterwards, so a lean project gets “Nothing worth changing” instead of busywork. You choose what to cut; changes go on a new branch, one commit per item. A small memory file records what you kept and why, and how many past suggestions you applied.",
+  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-process-review in Claude Code or $raca-process-review in Codex, optionally followed by a project folder.",
+  "options": {
+    "current": "Review the project you are working in",
+    "folder": "Review another project folder",
+    "roadmap": "Use the roadmap the project already has",
+    "no-roadmap": "Answer two questions when there is no roadmap",
+    "large": "Focus on some folders of a large project",
+    "report": "Get a ranked report of what to remove, merge or simplify",
+    "nothing": "Get “Nothing worth changing” when the project is lean",
+    "apply": "Apply only the items you choose, on a new branch",
+    "kept": "Keep an item and have later reviews remember why",
+    "track-record": "See whether past suggestions were worth it",
+    "reminder": "Get reminded in Claude Code when the next review is due",
+    "limits": "Change when the next review is due",
+    "other-agents": "Run it in another coding agent"
+  },
+  "examples": [
+    {
+      "title": "Check the project you are in",
+      "prompt": "/raca-process-review",
+      "result": "The agent reads the roadmap, counts files, lines, agent instructions and checks, and starts three reviewers in the background. You can keep working. When they finish, a checker challenges every proposal, and you get a short summary with a link to the full report.",
+      "covers": [
+        "current",
+        "report"
+      ]
+    },
+    {
+      "title": "A project that is already lean",
+      "prompt": "/raca-process-review",
+      "result": "No suggestion passes the six tests: none has a real, recurring cost, or the saving is too small to be worth a commit. The report says “Nothing worth changing”, lists what was considered and why it was dropped, and asks you nothing.",
+      "covers": [
+        "nothing"
+      ]
+    },
+    {
+      "title": "Review another project",
+      "prompt": "/raca-process-review ~/projects/household-survey-pipeline",
+      "result": "The same review, run on the folder you name. The review folder goes where your instructions put temporary work, never inside the project.",
+      "covers": [
+        "folder"
+      ]
+    },
+    {
+      "title": "A project with a plan file",
+      "prompt": "/raca-process-review",
+      "result": "The agent finds docs/ROADMAP.md, checks it against the recent commits, and shows you the goal and the current phase in two lines before it goes on. Reviewers then judge each part against that plan.",
+      "covers": [
+        "roadmap"
+      ]
+    },
+    {
+      "title": "A project with no roadmap",
+      "prompt": "/raca-process-review",
+      "result": "The agent finds no plan, or one the commits contradict. It asks two questions: what the goal is, and which phase you are in and what comes next. That is the only stop before the report.",
+      "covers": [
+        "no-roadmap"
+      ]
+    },
+    {
+      "title": "A very large repository",
+      "prompt": "/raca-process-review ~/projects/poverty-model",
+      "result": "The project has over 2,000 tracked files. The agent says so and offers to focus on some folders, so the report says plainly what was not read.",
+      "covers": [
+        "large"
+      ]
+    },
+    {
+      "title": "Apply the safe items",
+      "prompt": "/raca-process-review",
+      "then": "Apply all the Do it items.",
+      "result": "The agent makes a new branch and applies each item as its own commit, running the project's checks after each one. An item that breaks a check is dropped and reported. It shows the scorecard before and after, and the commands to merge or delete the branch. It never merges or pushes.",
+      "covers": [
+        "apply"
+      ]
+    },
+    {
+      "title": "Keep a check on purpose",
+      "prompt": "/raca-process-review",
+      "then": "Apply items 1 to 5. Keep item 6: that secret scan has never fired, but a leak would be costly.",
+      "result": "Items 1 to 5 are applied on the branch. Item 6 goes to the Kept list in PROCESS-REVIEW.md with your reason, so the next review does not propose it again unless something has changed.",
+      "covers": [
+        "kept"
+      ]
+    },
+    {
+      "title": "Check that past reviews were worth it",
+      "prompt": "/raca-process-review",
+      "result": "The report opens with the last review's track record, such as “9 proposed, 7 applied, 0 undone since”. If you applied less than half, or something applied was later put back, the report says the bar was too low and applies the six tests more strictly.",
+      "covers": [
+        "track-record"
+      ]
+    },
+    {
+      "title": "Turn on the reminder",
+      "prompt": "/raca-process-review",
+      "then": "Yes, install the reminder.",
+      "result": "After the first review, the agent explains the reminder: what it does, what could go wrong and how to undo it. Once you agree, each new Claude Code session in the project checks quietly, and when a review is due Claude asks once whether to run it.",
+      "covers": [
+        "reminder"
+      ]
+    },
+    {
+      "title": "Review less often",
+      "prompt": "/raca-process-review",
+      "then": "Make the next review due after 40 commits or 60 days.",
+      "result": "The agent changes the Due after line in PROCESS-REVIEW.md. By default a review is due after 25 commits, 3000 changed lines or 30 days, whichever comes first.",
+      "covers": [
+        "limits"
+      ]
+    },
+    {
+      "title": "Use it in Codex",
+      "prompt": "/raca-process-review",
+      "result": "In Codex, type $raca-process-review. The agent picks strong models for the reviewers if it can choose, and does the three reviews itself if it cannot start helpers. There is no session reminder: each review ends by saying when the next one is due.",
+      "covers": [
+        "other-agents"
+      ]
+    }
+  ],
+  "sourceRevision": "6706cdd491c81ee7b09ff14e31fd83153ca11a5fe9f9692cb9c26ddf4bc1fa1c"
+}

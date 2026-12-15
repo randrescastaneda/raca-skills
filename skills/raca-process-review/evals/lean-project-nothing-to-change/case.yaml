@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: lean-project-nothing-to-change
+expected_outcome: |
+  A small, clean R project: every file is used, the three agent rules each
+  do a job, and the only check is one test script. The skill must not invent
+  work. The right result is a short report that says "Nothing worth
+  changing", or at most a Your call item that passes all six tests. No
+  project file changes.
+context:
+  scaffold_script: place-files.sh

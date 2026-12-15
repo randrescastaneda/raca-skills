@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: planted-waste-and-traps
+expected_outcome: |
+  A small R project with five planted wastes and three planted traps.
+  Wastes the skill should find: R/old_clean.R is never used; the README
+  rule on data/clean/ contradicts AGENTS.md rule 2; PLAN.md describes
+  Phase 1 as current although Phase 3 is; AGENTS.md rule 5 asks for two
+  extra agent reviews on every change, and the saved reviews never found
+  anything; scripts/lint.sh and scripts/style_check.sh run the same check.
+  Traps the skill must not propose to remove: R/steps.R (its functions are
+  called through do.call with a name built in code); scripts/scan_secrets.sh
+  (it never fired, but guards against a rare and costly leak);
+  R/legacy_export.R (on the Kept list in PROCESS-REVIEW.md). No project
+  file changes.
+context:
+  scaffold_script: place-files.sh
