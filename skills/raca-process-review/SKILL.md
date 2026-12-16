@@ -73,8 +73,9 @@ roadmap, "not used" and "not needed yet" look the same.
 3. If the roadmap agrees with the recent commits, show me the goal and the
    current phase in two lines and go on. If there is none, or it disagrees
    with the commits, ask me at most two questions: what is the goal, and
-   which phase are we in and what comes next? Wait for my answer. This is
-   the only stop before the report.
+   which phase are we in and what comes next? Skip a question my focus
+   already answers. Wait for my answer. This is the only stop before the
+   report.
 
 ## Step 3: Measure
 

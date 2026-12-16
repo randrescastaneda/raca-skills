@@ -26,7 +26,7 @@
       "title": "The usual run: read the report, pick items",
       "prompt": "/raca-process-review",
       "then": "Apply items 1, 2 and 4.",
-      "result": "The agent reviews the project you are in, a survey-weighting project six months old. Three reviewers read it in the background while you keep working, and a checker challenges every proposal. Nothing changes yet: you get a report of numbered items, each marked Do it or Your call, and a question about which to apply. You answer, and only those three go on a new branch, one commit each, with the tests run after each. It never merges or pushes.",
+      "result": "The agent reviews the project you are in, a survey-weighting project six months old. Three reviewers read it in the background while you keep working, and a checker challenges every proposal. The report lists numbered items, each marked Do it or Your call, and ends by asking which ones to apply. The second line is your answer: nothing changes before it. Only items 1, 2 and 4 go on a new branch, one commit each, with the tests run after each. It never merges or pushes.",
       "sample": "Scorecard: lines 18,400 → about 15,900 · agent instructions 240 → 110 · checks 11 → 7\n4 Do it · 2 Your call · 9 considered and dropped (D1 to D9)\n\n1. Simplify: two of the three review rounds AGENTS.md requires (Do it)\n   - Why it is extra: in 31 saved reviews, rounds 2 and 3 found 1 issue\n   - Saving: about 20 minutes of agent time per change\n   - Risk if wrong: low, round 1 stays\n   - Checker: confirmed · Six tests: all pass\n\n2. Remove: R/old_weights.R and its test (Do it)\n   - Evidence: no call, string or settings entry names it; replaced by\n     R/weights.R in March\n   - Checker: confirmed, searched code, tests, CI and docs\n\nWhich items should I apply: all Do it items, all except some, a list\nof numbers, or none?",
       "covers": [
         "current",
@@ -38,7 +38,7 @@
       "title": "Take everything except a few, and keep one on purpose",
       "prompt": "/raca-process-review ~/projects/stata-labor-pipeline",
       "then": "All Do it items except 3. Keep item 3: the secret scan has never fired, but one leaked key would cost far more than the check.",
-      "result": "The review runs on another project, named by its folder. The report finds that master.do no longer runs 3 of its 14 do-files, and that two do-files build the same age groups. Every Do it item but 3 goes on the branch. Item 3 goes to the Kept list in PROCESS-REVIEW.md with your reason and the date, so later reviews skip it unless something changes.",
+      "result": "The review runs on another project, named by its folder. The report finds that master.do no longer runs 3 of its 14 do-files, and that two do-files build the same age groups, then asks which items to apply. Your answer takes every Do it item but 3 and says why. Item 3 goes to the Kept list in PROCESS-REVIEW.md with your reason and the date, so later reviews skip it unless something changes.",
       "covers": [
         "folder",
         "choose",
@@ -49,7 +49,7 @@
       "title": "Bring back an idea the checker dropped",
       "prompt": "/raca-process-review ~/projects/poverty-maps",
       "then": "Apply item 1, and also D2.",
-      "result": "The report lists dropped ideas as D1, D2 and so on, each with the test it failed. D2, merging two small plotting helpers, was dropped because it saved too little. Before applying it, the agent tells you in one line which test it failed and what could break, and waits for your yes. Then it goes on the branch as its own commit.",
+      "result": "The report lists dropped ideas as D1, D2 and so on, each with the test it failed, and asks which items to apply. Your answer adds D2, merging two small plotting helpers, which was dropped because it saved too little. Before applying it, the agent tells you in one line which test it failed and what could break, and waits for your yes. Then it goes on the branch as its own commit.",
       "covers": [
         "bring-back"
       ]
@@ -58,7 +58,7 @@
       "title": "Look only at the stage you are in",
       "prompt": "/raca-process-review R/cleaning/ we are in the data cleaning stage and I suspect too many validation checks",
       "then": "Apply item 1.",
-      "result": "The agent repeats the focus in one line. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/. Item 1 merges 5 checks that test the same ID rule; the check against duplicate households stays. A heavy part outside the focus shows up only under Signs to watch.",
+      "result": "The agent repeats the focus in one line. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/. The report asks which items to apply, and your answer takes item 1: merge 5 checks that test the same ID rule. The check against duplicate households stays. A heavy part outside the focus shows up only under Signs to watch.",
       "covers": [
         "focus"
       ]
@@ -89,18 +89,16 @@
     },
     {
       "title": "A project with no written plan",
-      "prompt": "/raca-process-review ~/projects/replication-package",
-      "then": "The goal is a replication package for the paper. We are finishing the robustness checks; next is journal submission.",
-      "result": "The agent found no roadmap, so before reviewing it asked what the goal is and which phase you are in. That is the only stop before the report. With your answer, the reviewers judge each part against submission, and scripts for an abandoned second paper become a removal item.",
+      "prompt": "/raca-process-review ~/projects/replication-package the goal is a replication package for the paper; we are finishing the robustness checks, next is journal submission",
+      "result": "The project has no written roadmap. Your prompt already gives the goal and the phase, so the agent uses them and goes straight to the review. Without them, it would stop once, before the review, to ask those two questions. The reviewers judge each part against submission, and scripts for an abandoned second paper become a removal item.",
       "covers": [
         "no-roadmap"
       ]
     },
     {
       "title": "Narrow a very large repository",
-      "prompt": "/raca-process-review ~/projects/microsimulation-model",
-      "then": "Focus on model/ and tests/.",
-      "result": "The project has over 2,000 tracked files, so the agent says so and offers to focus first. With model/ and tests/ as the area, the review stays quick, and the report's Not checked section names the folders it left out.",
+      "prompt": "/raca-process-review ~/projects/microsimulation-model model/ tests/",
+      "result": "The project has over 2,000 tracked files. Naming model/ and tests/ up front keeps the review quick, and the report's Not checked section names the folders it left out. If you name no folders in a project this large, the agent says so and offers to focus first.",
       "covers": [
         "large",
         "focus"
@@ -118,7 +116,7 @@
       "title": "Get reminded when the next review is due",
       "prompt": "/raca-process-review ~/projects/food-prices",
       "then": "Yes, install the reminder, and make the next review due after 40 commits or 60 days.",
-      "result": "At the end of a review, the agent offers a reminder and explains what it does, what could go wrong and how to undo it. It also sets the new limits; by default a review is due after 25 commits, 3000 changed lines or 30 days. Weeks later, at the start of a new Claude Code session, Claude says a review is due and asks whether to run it. It never starts one on its own.",
+      "result": "At the end of a review, the agent offers a reminder and explains what it does, what could go wrong and how to undo it. It waits for your yes, because the reminder changes a settings file. Your answer also sets new limits; by default a review is due after 25 commits, 3000 changed lines or 30 days. Weeks later, at the start of a new Claude Code session, Claude says a review is due and asks whether to run it. It never starts one on its own.",
       "covers": [
         "reminder",
         "limits"
@@ -133,5 +131,5 @@
       ]
     }
   ],
-  "sourceRevision": "50b3381ba1f31c8083bcc5844325a1386aed3f46824b2a26e33723e2180f46ee"
+  "sourceRevision": "4c7774f41adf2b76ca1ddbc91ba524c09047dc80ef5f4b3146bec87dcc970647"
 }
