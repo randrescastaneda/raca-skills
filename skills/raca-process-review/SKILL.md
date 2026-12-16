@@ -2,7 +2,7 @@
 name: raca-process-review
 description: Review a project, or the part I name, for creeping complexity: dead code, duplicates, too many agent rules, checks and review steps, and parts that no longer fit the roadmap. Parallel reviewers read, a checker challenges each removal, I choose. Reminds me when the next review is due. Use only when I type raca-process-review. Not for one diff.
 disable-model-invocation: true
-argument-hint: "[project folder] [focus: folders, stage or instructions]"
+argument-hint: "[project folder] [focus: folders, stage or instructions, or \"report only\"]"
 ---
 
 # Process review
@@ -44,7 +44,9 @@ Four rules guide every step:
    working on or what worries me. With no focus, the whole project is the
    area. Repeat the focus to me in one line. Reviewers still read the
    whole project, because something in my area may be used elsewhere. My
-   instructions point the reviewers; they never lower the six tests.
+   instructions point the reviewers; they never lower the six tests. If
+   they ask for a report only ("report only", "do not apply"), the review
+   ends at Step 5 without asking me to apply anything.
 4. Read `PROCESS-REVIEW.md` at the project root, if it exists. It is the
    memory between reviews: the last review's commit, the reminder limits,
    the **Kept** list and the history. Its layout is in
@@ -140,9 +142,15 @@ fix it if one fails:
 In chat, show only: the scorecard against the last review in one line; the
 track record, if any; how many items are **Do it** and **Your call**; the
 three that save the most; the reviewers' questions, two at most; and the
-path to `report.md`. Then ask which items to apply: all **Do it** items, a
-list of numbers, or none. Say that you will apply them on a new branch, one
-commit each.
+path to `report.md`. Then ask which items to apply: all **Do it** items,
+all **Do it** items except some numbers, any list of numbers, or none. Say
+that you will apply them on a new branch, one commit each, and that I may
+also bring back a dropped item by its D number. For a dropped item, first
+tell me in one line which test it failed and what could break, and apply
+it only if I confirm.
+
+In report-only mode, ask nothing. Say I can still pick items in this
+session, which starts Step 6; otherwise go on as if I chose none.
 
 ## Step 6: Apply what I choose
 
@@ -162,7 +170,8 @@ commit each.
    and the commands to merge the branch or delete it. Do not merge or push.
 
 If I chose no items, still update `PROCESS-REVIEW.md`, then ask before
-committing it.
+committing it. In report-only mode, add nothing to **Kept**: I declined
+nothing.
 
 ## Step 7: Next review
 

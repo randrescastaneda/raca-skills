@@ -12,8 +12,11 @@
     "no-roadmap": "Answer two questions when there is no roadmap",
     "large": "Focus on some folders of a large project",
     "report": "Get a ranked report of what to remove, merge or simplify",
+    "report-only": "Ask for the report only, with nothing applied",
     "nothing": "Get “Nothing worth changing” when the project is lean",
     "apply": "Apply only the items you choose, on a new branch",
+    "except": "Apply all Do it items except the ones you name",
+    "bring-back": "Bring back an item the checker dropped",
     "kept": "Keep an item and have later reviews remember why",
     "track-record": "See whether past suggestions were worth it",
     "reminder": "Get reminded in Claude Code when the next review is due",
@@ -100,6 +103,32 @@
       ]
     },
     {
+      "title": "Get the report only",
+      "prompt": "/raca-process-review report only, I want to see the options before deciding anything",
+      "result": "The review runs as usual and ends with the report. You are not asked which items to apply, and nothing is added to the Kept list, since you declined nothing. If you pick items later in the same session, the agent applies them on a new branch as usual.",
+      "covers": [
+        "report-only"
+      ]
+    },
+    {
+      "title": "Apply all but a few",
+      "prompt": "/raca-process-review",
+      "then": "All Do it items except 3 and 5.",
+      "result": "Items 1, 2 and 4 go on the new branch, one commit each. Items 3 and 5 go to the Kept list with the date, so later reviews skip them unless something changes.",
+      "covers": [
+        "except"
+      ]
+    },
+    {
+      "title": "Bring back a dropped idea",
+      "prompt": "/raca-process-review",
+      "then": "Apply item 1 and also D2.",
+      "result": "D2, merging two small plotting helpers, was dropped because it saved too little. Before applying it, the agent tells you in one line which test it failed and what could break, and asks you to confirm. With your yes, it goes on the branch as its own commit, like any other item.",
+      "covers": [
+        "bring-back"
+      ]
+    },
+    {
       "title": "Keep a check on purpose",
       "prompt": "/raca-process-review",
       "then": "Apply items 1 to 5. Keep item 6: the secret scan has never fired, but one leaked key would cost far more than the check.",
@@ -151,5 +180,5 @@
       ]
     }
   ],
-  "sourceRevision": "c4936abd829dd35fb45ea779aac0385b178b144c4ea3053a98fbc56dd8ee59fb"
+  "sourceRevision": "762c70d2f6f5a891f529549f765c805ef46bafefe46ab56be0b3e57f8d461d1c"
 }

@@ -55,8 +55,9 @@ then by saving.>
 - Changes with it: <other files that must change too>
 
 ## Considered and dropped
-<One line each: the item, and the test it failed or why the checker proved
-it wrong. This shows the bar was applied.>
+<One line each, numbered D1, D2 and so on, so the owner can bring one back:
+the item, and the test it failed or why the checker proved it wrong. This
+shows the bar was applied.>
 
 ## Signs to watch
 <History signs with no concrete proposal: hot spots, fixes on fixes, the
