@@ -100,6 +100,17 @@ For each kind of work, in this order:
 4. If every contestant passed every task of a kind, the cheapest model wins,
    but say that harder work of that kind was not tested.
 
+A contestant is a model **and** an effort. Rank them by cost the same way:
+haiku-low before haiku at default, before sonnet-low, and so on, unless
+the measured tokens say otherwise. When round 2 shows that more effort
+fixed a failure, say so: in the routing table, "step up" then means effort
+first, model second.
+
+The coordinator's own work (writing the brief, reviewing) costs the same
+for every contestant on a task, so it does not change the ranking. Report
+it once per task as an estimate, so the total cost of the brief-and-review
+pattern is visible.
+
 Give a confidence label in plain words:
 - **Good:** passed every run, including the hard task, with 2 or more runs.
 - **Some:** passed every run, but only 1 run each, or no hard task.
@@ -116,13 +127,14 @@ Give a confidence label in plain words:
 
 <Two or three sentences in plain words: what to use, and when to step up.>
 
-## Model guide for helpers
+## Routing table
 <The section to paste into AGENTS.md; see below.>
 
 ## By task
-| Task | Kind | Level | Haiku | Sonnet | Opus |
-| replay-weights-fn | R code | hard | 1 of 2 pass, 1 Fix | 2 of 2 | 2 of 2 |
-Tokens per run (average) and time under each cell.
+| Task | Kind | Level | haiku-low | sonnet-low | opus-low | round 2 |
+| replay-weights-fn | R code | hard | 1 of 2, 1 Fix | 2 of 2 | 2 of 2 | haiku default: 2 of 2 |
+Tokens per run (average) and time under each cell. Coordinator cost per
+task (brief and review), estimated, in a last column.
 
 ## What the cheaper models missed
 Per lost run: task, the failed item, the judge's evidence, and whether a
@@ -138,24 +150,26 @@ where nothing harder was tested. One or two runs can show a pattern. They
 cannot prove one.
 ```
 
-## The model guide for helpers
+## The routing table
 
-This is the main product of the test. A main session that hands parts of
-big work to helpers reads it each time it starts one, and picks the model
-for each helper. Write it so it can be pasted into AGENTS.md as is, or kept
-in MODEL-GUIDE.md with one line in AGENTS.md pointing to it:
+This is the main product of the test. raca-dispatch reads it each time it
+hands part of a task to a helper, and a row that matches the kind of work
+wins over its general scoring. Keep this exact shape, so it can be pasted
+into AGENTS.md as is, or kept in MODEL-GUIDE.md with one line in AGENTS.md
+pointing to it:
 
 ```
 ## Models for helpers
 Tested on <date> with /raca-model-fit (<size>, <runs> runs each).
-When you start a helper for part of a task, use:
 | Work | Model | Effort | Step up when |
-| Small doc edits | haiku | normal | the text needs judgement across files |
-| Shell and R checks | haiku | normal | the change touches more than 2 files |
-| Long docs from a spec | sonnet | normal | always have the result reviewed |
-Work not listed: use <the current default>.
+| Small doc edits | haiku | low | the text needs judgement across files |
+| Shell and R checks | haiku | low | the change touches more than 2 files |
+| Long docs from a spec | sonnet | low | always review; effort to default first |
+Work not listed: score it with raca-dispatch.
 Re-test when the models change or the work changes.
 ```
+
+Effort is `low`, `default` or `high`.
 
 Use only kinds of work the test covered. "Step up when" comes from where
 the smaller model started to fail; if nothing failed, use the edge of what

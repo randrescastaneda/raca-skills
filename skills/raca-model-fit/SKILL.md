@@ -1,8 +1,8 @@
 ---
 name: raca-model-fit
-description: Test which model fits which kind of task in the current project. Builds realistic test tasks, runs each on several models in separate copies, has blind judges grade them against criteria fixed in advance, and recommends the cheapest model that reliably clears the bar. Costs many tokens. Use only when I type raca-model-fit. Not for general model advice.
+description: Test which model and effort level fit each kind of work in the current project. Runs realistic tasks with detailed briefs on several models and efforts in separate copies, has blind judges grade them against fixed criteria, and writes the routing table raca-dispatch reads. Costs many tokens. Use only when I type raca-model-fit.
 disable-model-invocation: true
-argument-hint: "[light|standard|deep] [kinds of work] [models] [efforts] [manual | judge <folder>]"
+argument-hint: "[light|standard|deep] [kinds of work] [contestants like haiku-low opus] [manual | judge <folder>]"
 ---
 
 # Model fit
@@ -10,11 +10,17 @@ argument-hint: "[light|standard|deep] [kinds of work] [models] [efforts] [manual
 I am an economist, not a software engineer. Use simple words and short
 sentences, and say why before each step.
 
-I often do not know which model to use for a piece of work in a project. A
-model that is too strong wastes tokens, overthinks, and does more than I
-asked. A model that is too weak falls short. I barely use Haiku and Sonnet
-because I do not know if they are good enough. This skill gives them a fair
-test on my own project, so I can trust the answer.
+I often do not know which model and effort to use for a piece of work in a
+project. Too much wastes tokens, overthinks, and does more than I asked.
+Too little falls short. I barely use Haiku and Sonnet because I do not know
+if they are good enough. This skill gives them a fair test on my own
+project, so I can trust the answer.
+
+Two dials: the **model** decides whether a helper knows enough; the
+**effort** decides how hard it tries (more files read, more checking).
+I work with a coordinator that writes detailed briefs and reviews, and
+executors that follow them. With a detailed brief, a cheap model at low
+effort may be enough. This test finds out where that stops being true.
 
 You are the **coordinator**. You design the tasks, start the
 **contestants** (one model doing one task in one run), measure them, send
@@ -23,8 +29,8 @@ output yourself: you know which model made it.
 
 ## The rule that decides
 
-The answer is **the cheapest model that clears the bar every time it was
-tried** for that kind of work. Quality above the bar earns nothing. Extra
+The answer is **the cheapest model and effort that clear the bar every
+time they were tried** for that kind of work. Quality above the bar earns nothing. Extra
 work nobody asked for counts against a model, not for it. This rule exists
 because a judge asked "which is best?" picks the strongest, most polished
 output almost every time. It answers the wrong question. Read
@@ -38,11 +44,9 @@ Type `/raca-model-fit` (Claude Code) or `$raca-model-fit` (Codex), then:
   (4 to 5 tasks, 2 runs each; the default), `deep` (6 tasks, 3 runs each).
 - words that name kinds of work ("R data cleaning and README writing"):
   build tasks only of those kinds.
-- models to compare (`haiku sonnet opus fable`): default `haiku sonnet opus`.
-- `efforts`: compare effort levels instead of, or as well as, models,
-  written as model-effort (`efforts sonnet-low sonnet-high opus`; a model
-  alone runs at its normal effort). Use this when the worry is
-  overthinking.
+- contestants, written as model or model-effort (`haiku-low sonnet
+  opus-high`; a model alone runs at its default effort). Without this, use
+  the effort ladder in Step 2.
 - `manual`: for agents that cannot start helpers on a chosen model. Write the
   briefs and tell me how to run them by hand (`references/platforms.md`).
 - `judge <folder>`: judge and report on outputs I ran by hand.
@@ -63,6 +67,10 @@ questions at a time:
    bugs, writing docs, reviewing, data analysis), unless I named them.
 2. Which model and effort I use now, so the report can compare.
 
+If the project has a dispatch log (`.dispatch/log.tsv`, written by
+raca-dispatch), read it first. Kinds of work that failed or stepped up
+there are the ones most worth testing.
+
 ## Step 2: Design the test, and lock it
 
 Follow `references/tasks.md`. For each kind of work, design tasks at
@@ -73,6 +81,17 @@ so a known-good answer exists. Make at least one task hard enough that a
 smaller model might fail; easy tasks alone prove little. For a replay,
 check that today's project rules do not give the answer away
 (`references/platforms.md`, "Hints the contestants inherit").
+
+Choose the contestants with the **effort ladder**, unless I named them:
+- Round 1: `haiku`, `sonnet` and `opus`, each at `low` effort. Low is the
+  executor's normal setting when the brief is detailed.
+- Round 2, after round 1 is judged: every model that failed a task runs
+  that task again at its default effort. Effort goes up before the model
+  does, so this shows whether more effort is enough or a bigger model is
+  needed. Skip it when nothing failed.
+
+If a model does not accept an effort level, it runs at its default; say
+so in the plan and the report.
 
 Write `.model-fit/<date>/plan.md` with the tasks, the checklists, the
 contestants, the runs, and the cost estimate (formula in
@@ -93,8 +112,8 @@ output and judge them all again, and say so in the report.
 - Every contestant gets: the same brief, word for word; the same start;
   its own copy of the project, without git history, so it cannot look up
   a replayed answer (`references/platforms.md`, "Making the copies"); the
-  same tools; default effort unless effort is what is tested. It reads and
-  writes only inside its copy.
+  same tools; the effort the plan gives it. It reads and writes only inside
+  its copy.
 - Not a git repository: use writing and analysis tasks whose output goes in
   a file, or copy the folder per run after warning about its size.
 
@@ -117,16 +136,16 @@ outside the allowed list, size of the change, the format limits in the
 brief. Write the results in the run's `meta.json`. For code tasks, save
 the full change, new files included, to `runs/<code>/changes.diff` (in the
 copy: `git add -A`, then `git diff --cached HEAD`). Copy the contestant's
-note to `runs/<code>/note.md`. Judges read that
-file. Judges do not see the numbers for tokens and time. Efficiency is measured, never guessed.
+note to `runs/<code>/note.md`. Judges read those files. They do not see
+tokens or time. Efficiency is measured, never guessed.
 
 ## Step 6: Judge blind
 
 Follow `references/scoring.md`. Every run already has a random code,
 different on every output (`references/platforms.md`), so a judge cannot
 follow one model across tasks. The code-to-model key is in `key.json`; no
-judge reads it. Remove model names and signatures. Start **one fresh judge per output**, with only the task, its
-checklist and that one output. A judge grades against the checklist, not
+judge reads it. Remove model names and signatures. Start **one fresh
+judge per output**, with only the task, its checklist and that one output. A judge grades against the checklist, not
 against the other outputs.
 
 Then check each judge's evidence: every failed item must quote something
@@ -140,14 +159,15 @@ Write `.model-fit/<date>/report.md` from the template in
 that lost, say exactly what it missed, so I can judge whether that gap
 matters for my work. Say plainly how much one or two runs can prove.
 
-The main product is the **model guide for helpers** in the report: a short
-table, ready to paste, that tells a main session which model and effort to
-use for each kind of work when it hands parts of a task to helpers.
+The main product is the **routing table** ("Models for helpers") in the
+report: for each kind of work, the model, the effort, and when to step up.
+raca-dispatch reads it each time it hands a part of a task to a helper,
+so it must use the exact format in `references/scoring.md`.
 
 Then offer, and wait for my answer:
 1. **Spot check:** open one passed output from the cheapest passing model
    for me to read, so I can trust the verdict myself.
-2. **Keep the answer:** add the model guide to AGENTS.md, or to
+2. **Keep the answer:** add the routing table to AGENTS.md, or to
    `MODEL-GUIDE.md` with one line in AGENTS.md pointing to it, only on my
    OK.
 3. **Clean up:** give me the copies folder to delete; it is outside the

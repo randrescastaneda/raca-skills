@@ -1,0 +1,79 @@
+{
+  "title": "Dispatch",
+  "category": "Workflow",
+  "summary": "When your main session splits big work among helper agents, give each helper a tight brief and the cheapest model and effort that can do it, then step up only when the review finds a problem.",
+  "intro": "Splitting big work among helpers keeps the main session's context clean, but each helper needs a model and an effort level. This skill makes the main session the coordinator. It first checks whether a part is worth a helper at all, since every helper has a start-up cost. For each part worth dispatching, it writes a brief that leaves almost no decisions: exact files, steps, a check per step, and when to stop and report. It scores what judgement is left after the brief. What the helper must know and decide sets the model; how much work, checking and risk there is sets the effort. A tested routing table in the project, written by raca-model-fit, wins over that scoring. The coordinator reviews against the brief's checks, fixes small problems itself, and on a failure steps up one rung: more effort first, then a bigger model. Every helper's result goes into a log, so the routing can be tuned with evidence.",
+  "activation": "Runs only when you type its name, followed by the task to split, or alone to review its log. Type /raca-dispatch in Claude Code or $raca-dispatch in Codex. It is on trial: it stays typed-only until a comparison shows it saves tokens or time.",
+  "options": {
+    "auto": "Route helpers while splitting a big task",
+    "skip-small": "Do small parts without a helper",
+    "table": "Use the project's tested routing table",
+    "score": "Score parts when no table matches",
+    "fix-here": "Fix a small problem in the review",
+    "ladder": "Step up after a failure",
+    "learn": "Suggest table changes from the log",
+    "no-helpers": "Agents that cannot pick models"
+  },
+  "examples": [
+    {
+      "title": "Split a big task among helpers",
+      "prompt": "/raca-dispatch add bootstrap standard errors to the poverty functions, update the tests and the README.",
+      "result": "The main session splits the work into three parts that touch different files, writes a short brief for each with a check per step, and shows one table before starting the helpers at once. After they finish, it runs each brief's checks and reports the verdicts and the tokens used.",
+      "sample": "| Part | Model | Effort | Why |\n| boot-se function | sonnet | default | some statistical judgement left (D1 K1) |\n| tests | haiku | low | every test case is listed in the brief |\n| README example | haiku | low | exact text and place given |",
+      "covers": [
+        "auto",
+        "score"
+      ]
+    },
+    {
+      "title": "A part too small for a helper",
+      "prompt": "/raca-dispatch rename the column hh_wt to weight in clean.R and in the two tests.",
+      "result": "The main session sees that the whole change is three small edits, smaller than the start-up cost of one helper, and does it itself. It says why in one line.",
+      "covers": [
+        "skip-small"
+      ]
+    },
+    {
+      "title": "The project has a tested routing table",
+      "prompt": "/raca-dispatch write the docs for the five new cleaning functions.",
+      "result": "AGENTS.md has a Models for helpers section from an earlier raca-model-fit test. Its row for doc writing says haiku at low effort, so the main session uses that for all five helpers instead of its general scoring.",
+      "covers": [
+        "table"
+      ]
+    },
+    {
+      "title": "Review finds a small problem",
+      "prompt": "/raca-dispatch add input checks to the three loader functions.",
+      "result": "Two helpers pass every check. The third forgot one error message the brief listed. The main session adds the message itself, which is cheaper than a new helper, and logs the part as Fix.",
+      "covers": [
+        "fix-here"
+      ]
+    },
+    {
+      "title": "A helper fails, so it steps up one rung",
+      "prompt": "/raca-dispatch the survey weighting refactor",
+      "result": "A helper on haiku at low effort fails its checks on the trimming step. The main session retries the same model at its default effort, and that passes. It logs both tries, so the log shows that more effort, not a bigger model, fixed this kind of work.",
+      "sample": "weights-fn  haiku  low      fail  step 0  trimming at 95%, brief says 99%\nweights-fn  haiku  default  pass  step 1",
+      "covers": [
+        "ladder"
+      ]
+    },
+    {
+      "title": "The log suggests a cheaper setting",
+      "prompt": "/raca-dispatch",
+      "result": "Typed on its own, it reviews the project's dispatch log. Seven R test-writing parts all passed on sonnet at low effort, so it suggests trying haiku at low effort for that kind of work and asks before changing the routing table. Where evidence is thin, it suggests a /raca-model-fit test.",
+      "covers": [
+        "learn"
+      ]
+    },
+    {
+      "title": "In an agent that cannot choose models",
+      "prompt": "/raca-dispatch the three parts of this task",
+      "result": "The agent checks whether it can start helpers with a chosen model, or run a command-line agent that can. If it cannot, it does the parts itself in order and says that dispatching was not available.",
+      "covers": [
+        "no-helpers"
+      ]
+    }
+  ],
+  "sourceRevision": "89c942eeb2ef0c085e01015c6a97da0c76a882d98199ffbd3062c14ac1a68631"
+}

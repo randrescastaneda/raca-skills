@@ -90,7 +90,10 @@ model and cost tokens.
 
 ## Cost estimate
 
-Runs = tasks × contestants × repeats. Judges = one per run.
+Runs = tasks × contestants × repeats, plus round 2 (count it as up to one
+third more, since only failed runs repeat). Judges = one per run.
+Low effort usually spends fewer tokens than the default; the start-up cost
+below does not change with effort.
 
 Every helper first pays a **start-up cost**: the tokens it spends loading
 its instructions before it does any work. In Claude Code this was about

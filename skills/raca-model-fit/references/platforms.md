@@ -59,8 +59,8 @@ hint.
 
 Start each contestant as a background helper (the Agent tool) with:
 - `model`: `haiku`, `sonnet`, `opus` or `fable`;
-- `effort`: only in an `efforts` test, as listed in the plan. Otherwise
-  leave it out so every model runs at its normal effort;
+- `effort`: as the plan gives it (`low` or `high`); leave it out for
+  `default`. This skill counts as an explicit instruction to set it;
 - a prompt that is the contestant brief, with the full path of its copy.
 
 Start all runs in one message so they run at once. With more than about 12
@@ -79,12 +79,14 @@ Any agent that can run shell commands can start a contestant as a separate
 program, inside its copy, and read its token count from the output. Check
 the current flags with `--help` before the first run. Flags change.
 
-- Claude Code CLI: `claude -p "<brief>" --model sonnet --output-format json`
-  run inside the copy. The JSON result reports usage, time and turns. It
+- Claude Code CLI: `claude -p "<brief>" --model sonnet --effort low
+  --output-format json` run inside the copy. The JSON result reports usage, time and turns. It
   needs permission to edit files without asking; use the narrowest
   permission mode that allows edits in that folder.
 - Codex CLI: `codex exec -m <model> --json "<brief>"`, with the copy as its
-  working folder. The JSON events report token usage.
+  working folder. Reasoning effort is a CLI setting; find the current flag
+  in `codex exec --help` or the Codex configuration docs. The JSON events
+  report token usage.
 
 Run them in the background, one per run, and save each JSON result in
 `runs/<code>/`. This route also lets one test compare models from
@@ -109,7 +111,8 @@ them cannot judge efficiency, and the report must say so.
 For an agent that cannot start helpers on a chosen model:
 1. Do Steps 1 to 3 as usual. Write each brief into its copy as
    `.model-fit-brief.md` (add it to the copy's `.git/info/exclude`).
-2. Give me a table: code, model to use, effort, and a prompt to paste in a
+2. Give me a table: code, model and effort to set (in Claude Code:
+   `/model`, then `/effort <level>`), and a prompt to paste in a
    new session of any agent, opened in that copy:
 
    ```
