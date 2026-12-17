@@ -1,0 +1,3 @@
+# Codex settings. This skill starts only when its name is typed ($raca-model-fit).
+policy:
+  allow_implicit_invocation: false

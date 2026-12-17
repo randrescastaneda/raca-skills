@@ -1,0 +1,91 @@
+{
+  "title": "Model Fit",
+  "category": "Workflow",
+  "summary": "Find out which model is good enough for each kind of work in your own project, so you stop overpaying for a strong model or falling short with a weak one.",
+  "intro": "General advice about models does not tell you which one is enough for your project. This skill builds realistic test tasks from the project, often by replaying past commits so a known-good answer exists. It runs each task on several models (Haiku, Sonnet and Opus by default), each in its own copy of the project, and measures tokens, time, failed checks and out-of-scope changes. Blind judges grade each output alone against a checklist fixed before any model runs, so polish and length earn nothing and extra work counts against a model. The answer is the cheapest model that cleared the bar every time it was tried, with what the others missed and how much the test can prove. The main product is a short model guide, ready to paste into AGENTS.md, that tells your main session which model and effort to give each helper when it splits big work into parts. It costs many tokens, so it shows an estimate and waits for your OK first.",
+  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-model-fit in Claude Code or $raca-model-fit in Codex, optionally followed by a size (light, standard, deep), the kinds of work to test, the models, efforts, manual, or judge <folder>.",
+  "options": {
+    "standard": "Standard test (default)",
+    "light": "Light test for a first signal",
+    "deep": "Deep test with three runs each",
+    "kinds": "Test only the kinds of work you name",
+    "models": "Choose the models to compare",
+    "efforts": "Compare effort levels",
+    "manual": "Run the tasks by hand in any agent",
+    "judge": "Judge outputs you ran by hand",
+    "spot-check": "Read one passed output yourself",
+    "keep": "Save the model guide for helpers"
+  },
+  "examples": [
+    {
+      "title": "Test the usual work in a project",
+      "prompt": "/raca-model-fit",
+      "then": "Go ahead.",
+      "result": "It warns that the test is expensive, reads the project rules and recent history, and asks which kinds of work you do most there. You answer R data cleaning and README writing. It proposes five tasks at easy and hard levels, three of them replays of past commits, each with a checklist. It estimates the cost, about 1 to 2 million tokens, and waits for your OK. Then it locks the plan, runs every task twice on Haiku, Sonnet and Opus, and has a fresh judge grade each output alone.",
+      "sample": "| Kind of work | Use | Confidence | Instead of | Tokens saved |\n| R data cleaning | Sonnet | Good | Opus | about 55% |\n| README writing | Haiku | Good | Opus | about 80% |\n\nHaiku missed on the hard cleaning task (1 of 2 runs): it dropped\nhouseholds with zero weight, which the brief said to keep.",
+      "covers": [
+        "standard",
+        "kinds"
+      ]
+    },
+    {
+      "title": "A cheap first look",
+      "prompt": "/raca-model-fit light",
+      "then": "OK, run it.",
+      "result": "Three tasks, one run per model. The report labels every result as a first signal only, because one run cannot tell a lucky pass from a reliable one.",
+      "covers": [
+        "light"
+      ]
+    },
+    {
+      "title": "Build confidence before switching to a smaller model",
+      "prompt": "/raca-model-fit deep sonnet opus",
+      "then": "Yes, go ahead.",
+      "result": "Six tasks, three runs each, Sonnet against Opus only. With more runs, the report can say whether Sonnet passed every time, including on the hard tasks.",
+      "covers": [
+        "deep",
+        "models"
+      ]
+    },
+    {
+      "title": "Is the model overthinking?",
+      "prompt": "/raca-model-fit efforts sonnet-low sonnet-high opus",
+      "then": "Go ahead.",
+      "result": "The same tasks run on Sonnet at low effort, Sonnet at high effort, and Opus at its normal effort. The report shows whether more thinking bought any passes or only cost tokens and extra, unrequested changes.",
+      "covers": [
+        "efforts",
+        "models"
+      ]
+    },
+    {
+      "title": "In an agent that cannot pick models",
+      "prompt": "/raca-model-fit manual",
+      "then": "All done, the token counts are in each meta.json.",
+      "result": "It designs and locks the tasks as usual, writes one brief per run, and gives you a table: run code, model to use, and a prompt to paste into a new session. You run each one and note the tokens the agent reports.",
+      "covers": [
+        "manual"
+      ]
+    },
+    {
+      "title": "Judge the runs you did by hand",
+      "prompt": "/raca-model-fit judge .model-fit/2026-12-18",
+      "result": "It measures each run (checks, out-of-scope files, size of the change), sends each output to a fresh blind judge, and writes the report. If some token counts are missing, the report says efficiency could not be compared for those runs.",
+      "covers": [
+        "judge"
+      ]
+    },
+    {
+      "title": "Check the verdict yourself, then keep it",
+      "prompt": "/raca-model-fit standard",
+      "then": "Show me one Haiku output, then add the model guide to AGENTS.md.",
+      "result": "After the report, it opens one output that the cheapest passing model got right, so you can judge it with your own eyes. On your OK, it adds a short Models for helpers section to AGENTS.md. From then on, when your main session hands parts of a big task to helpers, it reads that table and gives each helper the model that was good enough for that kind of work.",
+      "covers": [
+        "spot-check",
+        "keep",
+        "standard"
+      ],
+      "sample": "## Models for helpers\nTested on 2026-12-18 with /raca-model-fit (standard, 2 runs each).\n| Work | Model | Effort | Step up when |\n| Small doc edits | haiku | normal | the text needs judgement across files |\n| R data checks | haiku | normal | the change touches more than 2 files |\n| Long docs from a spec | sonnet | normal | always have the result reviewed |"
+    }
+  ],
+  "sourceRevision": "b98282e1dbc33501e8b406411c1f00649b4c5706104e5482138cb974bfc7308a"
+}
