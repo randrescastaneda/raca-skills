@@ -66,6 +66,14 @@ let the judge decide whether it happened.
   real errors in small-model work. If the judge's family is the same as a
   contestant's, say so in the report. Checklist items with evidence leave
   little room for taste.
+- **Two judges in a test with both providers.** A judge may favour work in
+  its own company's style. So each output gets two fresh blind judges: the
+  large class of each provider at `high` (raca-dispatch `models.md`). They
+  never see each other's answer. An item fails if either judge fails it
+  with evidence that the coordinator confirms; an item without evidence
+  goes to a new judge from the same provider. Report how often the two
+  judges agreed, by contestant provider. A judge that fails the other
+  company's work much more often is a bias to name in the limits.
 
 ## Judge brief
 
@@ -110,7 +118,10 @@ For settings with confirmed effort, in this order:
 1. Keep the contestants that passed **every** run of **every** task of
    that kind at that same actual effort, with the planned repeats. Exclude
    partial tests from the ranking. "Fix" is not a pass.
-2. Among them, recommend the one that uses the least of my usage limit:
+2. Among them, recommend the one that uses the least of my usage limit.
+   With both providers, do this within each provider: each has its own
+   limit and price, so tokens across providers do not compare. Give one
+   answer per provider; raca-dispatch chooses between them. Use
    tokens times the model's price per token. Token counts alone mislead,
    because every helper pays the same start-up cost. If two are close
    (within about 20%), prefer the cheaper model. Without comparable token
@@ -147,6 +158,7 @@ Give a confidence label in plain words:
 ## Answer
 | Kind of work | Use | Confidence | Instead of | Cost compared |
 | ... | Sonnet | Good | Opus | about 1/5 of the usage |
+With both providers, one row per provider for each kind of work.
 
 <Two or three sentences in plain words: what to use, and when to step up.>
 
@@ -170,11 +182,16 @@ quick fix would have saved it.
 ## Instructions and scope
 Per model: instructions broken, out-of-scope files, extra work added.
 
+## Size classes (only with both providers)
+Whether the results support the Codex classes in raca-dispatch's
+`references/models.md`. If not, the order the evidence suggests, as a
+proposed change to that file, made only on my OK.
+
 ## Limits of this test
 Number of runs, tasks per kind, retried runs, any checklist changed after
-the lock, judge family, hints every contestant inherited, kinds of work
-where nothing harder was tested. One or two runs can show a pattern. They
-cannot prove one.
+the lock, judge family, judge agreement by provider, hints every
+contestant inherited, kinds of work where nothing harder was tested. One
+or two runs can show a pattern. They cannot prove one.
 ```
 
 ## The routing table
@@ -192,9 +209,13 @@ Tested on <date> with /raca-model-fit (<size>, <runs> runs each).
 | Small doc edits | haiku | low | the text needs judgement across files |
 | Shell and R checks | haiku | low | the change touches more than 2 files |
 | Long docs from a spec | sonnet | low | always review; effort to default first |
+| Long docs from a spec | codex:gpt-6.1-terra | default | always review |
 Work not listed: score it with raca-dispatch.
 Re-test when the models change or the work changes.
 ```
+
+A model without a provider means Claude. Write Codex models as
+`codex:<model id>`. A kind of work may have one row per provider.
 
 Each row requires confirmed effort of `low`, `default` or `high`.
 

@@ -103,7 +103,8 @@ passes) and round 3 (step-up, only for failures). If one third of runs
 qualify, add one third more. For the upper estimate, allow each
 default run to repeat at high on failure or at low on a qualifying pass
 if approved. Count only the named settings for custom tests. Judges = one per run,
-rounds 2 and 3 included. Round 1 runs at default; `low` (round 2) usually
+rounds 2 and 3 included; two per run in a test with both providers. A
+Codex round adds its own runs and judges. Round 1 runs at default; `low` (round 2) usually
 spends fewer tokens than default, and `high` (round 3) more. The start-up
 cost below does not change with effort.
 

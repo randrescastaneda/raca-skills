@@ -10,32 +10,30 @@ argument-hint: "[light|standard|deep] [kinds of work] [contestants like haiku-lo
 I am an economist, not a software engineer. Use simple words and short
 sentences, and say why before each step.
 
-I often do not know which model and effort to use for a piece of work in a
-project. Too much wastes tokens, overthinks, and does more than I asked.
-Too little falls short. I barely use Haiku and Sonnet because I do not know
-if they are good enough. This skill gives them a fair test on my own
-project, so I can trust the answer.
+I often do not know which model and effort fit a piece of work. Too much
+wastes tokens and does more than I asked; too little falls short. This
+skill gives the cheaper models a fair test on my own project, so I can
+trust the answer.
 
-Two dials: the **model** decides whether a helper knows enough; the
-**effort** decides how hard it tries (more files read, more checking).
-I work with a coordinator that writes detailed briefs and reviews, and
-executors that follow them. With a detailed brief, a cheap model at low
-effort may be enough. This test finds out where that stops being true.
+Two dials: the **model** decides whether a helper knows enough; the **effort**
+decides how hard it tries (more files read, more checking). With a detailed
+brief from a coordinator, a cheap model at low effort may be enough. This test
+finds out where that stops being true.
 
-You are the **coordinator**. You design the tasks, start the
-**contestants** (one model doing one task in one run), measure them, send
-their outputs to blind **judges**, and write the report. You never judge an
-output yourself: you know which model made it.
+You are the **coordinator**. You design the tasks, start the **contestants**
+(one model doing one task in one run), measure them, send their outputs to
+blind **judges**, and write the report. You never judge an output yourself: you
+know which model made it.
 
 ## The rule that decides
 
-The answer is **the cheapest model and effort that clear the bar every
-time they were tried** for that kind of work. Quality above the bar earns nothing. Extra
-work nobody asked for counts against a model, not for it. This rule exists
-because a judge asked "which is best?" picks the strongest, most polished
-output almost every time. It answers the wrong question. Read
-`references/scoring.md` before judging. It has the bar, the judge brief,
-the bias protections and the report template.
+The answer is **the cheapest model and effort that clear the bar every time
+they were tried** for that kind of work. Quality above the bar earns nothing.
+Extra work nobody asked for counts against a model, not for it. This rule
+exists because a judge asked "which is best?" picks the strongest, most
+polished output almost every time. It answers the wrong question. Read
+`references/scoring.md` before judging. It has the bar, the judge brief, the
+bias protections and the report template.
 
 ## Pick the mode
 
@@ -45,10 +43,10 @@ Type `/raca-model-fit` (Claude Code) or `$raca-model-fit` (Codex), then:
 - words that name kinds of work ("R data cleaning and README writing"):
   build tasks only of those kinds.
 - contestants, written as model or model-effort (`haiku-low sonnet
-  opus-high`; a model alone runs at its default effort). Without this, use
-  the effort ladder in Step 2. Named settings replace that ladder. A
-  named `low` test shows quality and cost when measured. Only the optional
-  lower round can qualify `low` for the routing table.
+  terra opus-high`; a model alone runs at its default effort; Codex models
+  by short name). Without this, use the effort ladder in Step 2. A named
+  `low` test shows quality and cost. Only the optional lower round can
+  qualify `low` for the routing table.
 - `manual`: for agents that cannot start helpers on a chosen model. Write the
   briefs and tell me how to run them by hand (`references/platforms.md`).
 - `judge <folder>`: resume at Step 5 with the locked plan and completed
@@ -89,9 +87,11 @@ check that today's project rules do not give the answer away
 (`references/platforms.md`, "Hints the contestants inherit").
 
 Choose the contestants with the **effort ladder**, unless I named them:
-- Round 1: `haiku`, `sonnet` and `opus`, each at the model's own
-  **default** effort. This matches the floor raca-dispatch uses: effort
-  never starts below default until a kind of work is tested.
+- Round 1: the small, mid and large class (`haiku`, `sonnet`, `opus`),
+  each at the model's own **default** effort, the floor raca-dispatch
+  uses until a kind of work is tested. If this session can also start
+  Codex helpers (as in T3 Code), offer the Codex classes; they about
+  double the cost (`references/platforms.md`, "Both providers").
 - Round 2 (optional "can it go lower" check), after round 1 is judged:
   for each model that passed every task of a kind at default, run that
   kind once more at `low` effort. This is the only way `low` earns a
@@ -128,15 +128,14 @@ again with it, and note it in the report.
 - In a git repository: check `git status`. If there are uncommitted
   changes, tell me and recommend committing first.
 - Check task files against the locked plan (`references/scoring.md`, "Protections").
-- Every contestant gets: the same brief, word for word; the same start;
-  its own copy of the project, without git history, so it cannot look up
-  a replayed answer (`references/platforms.md`, "Making the copies"); the
-  same tools; the effort the plan gives it. It reads and writes only inside
-  its copy.
+- Every contestant gets the same brief word for word, the same start and
+  tools, the effort the plan gives it, and its own copy of the project
+  without git history, so it cannot look up a replayed answer
+  (`references/platforms.md`, "Making the copies"). It stays in its copy.
 - Without git, use writing or analysis tasks with file outputs, or warn
   about size before copying the folder per run. Leave out `.model-fit/`.
-  Follow `references/platforms.md` for the starting copy and checks.
-  If git is unavailable, use its file comparison in place of Step 5 git commands.
+  Use the starting copy and file comparison in `references/platforms.md`
+  in place of git commands, Step 5 included.
 
 ## Step 4: Run the contestants
 
@@ -152,23 +151,23 @@ its own counts as a fail. That is information about the model.
 
 ## Step 5: Measure what needs no judge
 
-For each run, save the output before running tests. For code tasks, save
-the full change, new files included, to `runs/<code>/changes.diff` (in the
-copy: `git add -A`, then `git diff --cached HEAD`). Copy the contestant's
-note to `runs/<code>/note.md`. Follow `references/scoring.md`, "Measured",
-for ignored files, files outside the allowed list, size and format limits.
-Then run the task's tests. Record results in the run's `meta.json`.
-Judges read the change and note, never `meta.json`, tokens or time.
-Efficiency is measured, never guessed.
+For each run, save the output before running tests. For code tasks, save the
+full change, new files included, to `runs/<code>/changes.diff` (in the copy:
+`git add -A`, then `git diff --cached HEAD`). Copy the contestant's note to
+`runs/<code>/note.md`. Follow `references/scoring.md`, "Measured", for ignored
+files, files outside the allowed list, size and format limits. Then run the
+task's tests. Record results in the run's `meta.json`. Judges read the change
+and note, never `meta.json`, tokens or time. Efficiency is measured, never
+guessed.
 
 ## Step 6: Judge blind
 
-Follow `references/scoring.md`. Every run already has a random code,
-different on every output (`references/platforms.md`), so a judge cannot
-follow one model across tasks. The code-to-model key is in `key.json`; no
-judge reads it. Remove model names and signatures. Start **one fresh
-judge per output** with only the materials in the judge brief. Each judge
-grades against the checklist, never against the other outputs.
+Follow `references/scoring.md`. Every run already has a random code, different
+on every output (`references/platforms.md`), so a judge cannot follow one model
+across tasks. The code-to-model key is in `key.json`; no judge reads it. Remove
+model names and signatures. Start **one fresh judge per output** (two in a test
+with both providers, one from each) with only the materials in the judge brief.
+Each judge grades against the checklist, never against the other outputs.
 
 Then check every failed item against its quote, line or measured fact.
 Send an item with no evidence back to a new judge.
@@ -179,16 +178,17 @@ from Step 2. Repeat Steps 3 to 6 for those runs before Step 7. For
 
 ## Step 7: Decide and report
 
-Unblind with `key.json`. Apply the rule that decides, per kind of work.
-Write `.model-fit/<date>/report.md` from the template in
-`references/scoring.md`, and show me its summary table. For every model
-that lost, say exactly what it missed, so I can judge whether that gap
-matters for my work. Say plainly how much one or two runs can prove.
+Unblind with `key.json`. Apply the rule that decides, per kind of work. Write
+`.model-fit/<date>/report.md` from the template in `references/scoring.md`, and
+show me its summary table. For every model that lost, say exactly what it
+missed, so I can judge whether that gap matters for my work. Say plainly how
+much one or two runs can prove.
 
-The main product is the **routing table** ("Models for helpers") in the
-report. Follow `references/scoring.md` for confirmed settings only. Leave
-the table empty if none qualify, including in manual and resumed tests.
-Report unknown effort as quality evidence only. Never infer default effort.
+The main product is the **routing table** ("Models for helpers") in the report.
+Follow `references/scoring.md` for confirmed settings only. With both
+providers, give the cheapest passing setting for each provider. Leave the table
+empty if none qualify, including in manual and resumed tests. Report unknown
+effort as quality evidence only. Never infer default effort.
 
 Then offer, and wait for my answer:
 1. **Spot check:** open one passed output from the cheapest passing model

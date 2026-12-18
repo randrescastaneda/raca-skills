@@ -60,6 +60,13 @@ score the part there and use the default table.
 
 Score what is left **after** the brief, not the task as first described.
 
+The score gives a size class (small, mid, large, top).
+`references/models.md` turns it into a model and effort for each
+provider (Claude or Codex). When this session can start helpers from
+both, as in T3 Code, choose the provider there too: by default the
+worker comes from the provider that is not you, so your own review in
+Step 5 is a second company's look at the work, at no extra cost.
+
 ## Step 4: Show the plan, then dispatch
 
 Check availability first (`references/platforms.md`), including the
@@ -68,6 +75,10 @@ until a fresh reviewer is available. Show me one short table, then go on
 without waiting unless I asked to approve dispatches:
 
 | Part | Model | Effort | Why (one line) |
+
+When both providers can run, write the model with its provider
+(`codex:gpt-6.1-terra`), the effort as rung and level sent
+(`default; low`), and add a last column, Review: who checks the part.
 
 Start the helpers as `references/platforms.md` says for this agent. Start
 independent parts at once. Record each helper's tokens, time and tool
@@ -84,7 +95,9 @@ cost what the helper saved.
 **High-risk parts get a second look.** If a part's R score (cost of a
 mistake) was 2, checks passing is not enough: a test can pass while the
 result is still wrong. Before the verdict, start one fresh reviewer
-helper on `opus` at `high` effort: "Check this change against its brief:
+helper as `references/models.md` says ("The R = 2 reviewer"): the large
+class at `high`, from the provider that did not do the work (in Claude
+Code alone, `opus` at `high`): "Check this change against its brief:
 <brief>. Check results: <actual results>. Look for an error that would pass every
 test and still give a wrong result. Report what you find, or that you
 found nothing." Log it as its own line in `.dispatch/log.tsv`
@@ -117,12 +130,14 @@ Otherwise append one line per helper to `.dispatch/log.tsv` in the project
 
 When one kind has 5 or more executor lines, leave out reviews and count
 parts at their starting setting, with retries tied to the original try.
-Apply the same threshold to each starting setting separately:
+Apply the same threshold to each starting setting separately, counting
+each provider and model on its own:
 - all passed at the chosen level: suggest trying one step down;
 - two or more failed or needed a step up: suggest one step up.
 
 Propose the change to the routing table and make it only on my OK. If the
-evidence is thin, or the models changed since the table was tested,
+evidence is thin, the models changed since the table was tested, or
+Codex parts still rely on the provisional map in `references/models.md`,
 suggest `/raca-model-fit` in Claude Code or `$raca-model-fit` in Codex.
 A suggestion below default needs a passing optional lower round there
 before it can become a routing row.
@@ -149,6 +164,8 @@ OK.
 
 ## Report
 
-After the review, tell me in a few lines: what each helper did, the verdict,
-any step-ups, and total helper tokens. Mention any routing change you
-suggest.
+After the review, tell me in a few lines: what each helper did, which
+provider did and reviewed it, the verdict, any step-ups, and total helper
+tokens. If the two providers disagreed, say on what and how the evidence
+settled it; agreement alone does not prove the work is right. Mention
+any routing change you suggest.

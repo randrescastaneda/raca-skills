@@ -106,7 +106,8 @@ the current flags with `--help` before the first run. Flags change.
 
 Run them in the background, one per run, and save each JSON result in
 `runs/<code>/`. This route also lets one test compare models from
-different companies. Do that only when I ask. The same rules apply.
+different companies. Offer that in the plan, as "Both providers" below
+says, and run it only on my OK. The same rules apply.
 
 ## Codex as coordinator
 
@@ -115,7 +116,37 @@ command-line route above (Codex CLI for its own models, Claude Code CLI for
 Claude models). Judges can run the same way. If neither route can use
 the planned models, offer manual mode before locking the plan.
 
-## T3 Code, Kilo Code, GitHub Copilot and Posit Assistant
+## Both providers (T3 Code, or a command-line route to each)
+
+When this session can start helpers from both Claude and Codex, the plan
+offers a Codex round next to the Claude one. Use the size classes in
+raca-dispatch's `references/models.md`: round 1 adds the Codex small, mid
+and large class at their own default effort. The Codex classes there are
+provisional (ordered by version), so this test is what confirms or
+corrects them. Show the extra runs and judges in the cost estimate.
+
+- **Starting runs in T3 Code.** Call `orchestrator_capabilities` once, then
+  start each run with `delegate_task`: `task` = the contestant brief,
+  `target` = provider, full `model` id and `options` (Claude's effort
+  option is `effort`, Codex's is `reasoningEffort`). Always send the
+  level, default included: a T3 helper without it inherits the
+  coordinator's effort. Record the level sent, and `default` when it
+  matches the live default. The helper starts with no history, as a
+  contestant should. If a Codex helper
+  cannot write in its copy outside the project, start it with the Codex
+  CLI inside the copy instead. Do not poll; follow what `delegate_task`
+  returns. Record tokens if T3 reports them, otherwise `unknown`.
+- **Effort words differ.** Each model has its own scale and default
+  (`models.md`). Record the level actually sent, and `default` only when
+  the live list confirms that level is the model's default.
+- **Hints differ.** Claude and Codex helpers may load different global
+  instructions. Say so in the report's limits.
+- **Two judges per output**, one from each provider (`scoring.md`,
+  "Judge model"). Start both blind, the same way.
+- **Usage is separate.** Each provider has its own usage limit and price,
+  so costs are ranked within a provider, never across (`scoring.md`).
+
+## T3 Code with one provider, Kilo Code, GitHub Copilot and Posit Assistant
 
 First check what this agent can do: can it start helpers or sub-tasks on a
 model you choose, and does it report their tokens? If yes, use that. If it

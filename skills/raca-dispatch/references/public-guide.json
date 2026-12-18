@@ -3,7 +3,7 @@
   "category": "Workflow",
   "icon": "dispatch",
   "summary": "Split a task among agents and choose a model and effort level for each part.",
-  "intro": "Splitting big work among helpers keeps the main session's context clean, but each helper needs a model and an effort level. This skill makes the main session the coordinator. It first checks whether a part is worth a helper at all, since every helper has a start-up cost. For each part worth dispatching, it writes a brief that leaves almost no decisions: exact files, steps, a check per step, and when to stop and report. It scores what judgement is left after the brief. What the helper must know and decide sets the model; how much work, checking and risk there is sets the effort — which never starts below the model's own default unless a tested routing-table row allows low. A tested routing table in the project, written by raca-model-fit, wins over that scoring. The coordinator reviews against the brief's checks; a high-risk part also gets a fresh reviewer helper that hunts for errors a test would miss. It fixes small problems itself, and on a failure steps up one rung: more effort first, then a bigger model. Every helper's result goes into a log, so the routing can be tuned with evidence.",
+  "intro": "Splitting big work among helpers keeps the main session's context clean, but each helper needs a model and an effort level. This skill makes the main session the coordinator. It first checks whether a part is worth a helper at all, since every helper has a start-up cost. For each part worth dispatching, it writes a brief that leaves almost no decisions: exact files, steps, a check per step, and when to stop and report. It scores what judgement is left after the brief. What the helper must know and decide sets the model; how much work, checking and risk there is sets the effort — which never starts below the model's own default unless a tested routing-table row allows low. A tested routing table in the project, written by raca-model-fit, wins over that scoring. The coordinator reviews against the brief's checks; a high-risk part also gets a fresh reviewer helper that hunts for errors a test would miss. It fixes small problems itself, and on a failure steps up one rung: more effort first, then a bigger model. Every helper's result goes into a log, so the routing can be tuned with evidence. The score gives a size class, and a model map turns it into a Claude or a Codex model with that model's own effort levels. In a tool that can start helpers from both providers, such as T3 Code, the helper by default comes from the other provider than the coordinator, so the coordinator's review is a second company's look at the work; a high-risk part's fresh reviewer also comes from the provider that did not do the work.",
   "activation": "Describe the task to split, or leave the command bare to review the dispatch log. The skill is on trial and starts only by name. The examples assume the listed models are available. Otherwise the agent checks for alternatives.",
   "options": {
     "auto": "Route helpers while splitting a big task",
@@ -14,7 +14,8 @@
     "ladder": "Step up after a failure",
     "learn": "Suggest table changes from the log",
     "no-helpers": "Agents that cannot pick models",
-    "hidden-errors": "A second reviewer checks high-risk parts"
+    "hidden-errors": "A second reviewer checks high-risk parts",
+    "two-providers": "Pair Claude and Codex in T3 Code"
   },
   "examples": [
     {
@@ -97,7 +98,19 @@
         "hidden-errors"
       ],
       "group": "Routing and risk"
+    },
+    {
+      "title": "Claude and Codex check each other in T3 Code",
+      "prompt": "/raca-dispatch add a trimming option to the survey weights function and update its tests and docs.",
+      "result": "The coordinator runs on Claude in T3 Code, which can also start Codex helpers. It scores each part, turns each size class into a Codex model from its model map, and sends the parts to Codex, so its own review is a second company's check. The weights part scores R = 2, so after its checks pass, a fresh Claude Opus reviewer at high effort looks for an error that would still pass every test. The plan says the Codex choices are provisional until a model-fit test confirms them.",
+      "sample": "| Part | Model | Effort | Why | Review |\n| weights-trim | codex:gpt-6.2-sol | default | design choice on trimming (D1 K2), R = 2 | coordinator + fresh claude:opus high |\n| tests | codex:gpt-6-luna | default | every case listed in the brief | coordinator |\n| docs | codex:gpt-6-luna | default | exact text given | coordinator |",
+      "covers": [
+        "two-providers",
+        "score",
+        "hidden-errors"
+      ],
+      "group": "Routing and risk"
     }
   ],
-  "sourceRevision": "56895c5d46ce3620334ef7dc229afe8bfa2f452309702378f14d558ff494fe80"
+  "sourceRevision": "03613632f9d38560fe69105fba4beee9d627412b3dc093eb42d365e958f560f7"
 }

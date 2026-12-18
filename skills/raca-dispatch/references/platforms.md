@@ -4,7 +4,7 @@ Check which models and settings this session can actually use before
 dispatch. For each part, use a helper or command below only if it can
 select that model. Never pass a Claude model to a Codex command. If
 neither route can run it, do the part yourself as below. For the required
-R = 2 review, check for a fresh Opus reviewer first. If a model does not
+R = 2 review, check for its fresh reviewer first (`models.md`). If a model does not
 accept an effort level, run it at its default and write "default (not
 supported)" in the log. Never guess token counts; write "unknown".
 
@@ -12,9 +12,9 @@ supported)" in the log. Never guess token counts; write "unknown".
 
 Start each helper with the Agent tool:
 - `model`: `haiku`, `sonnet`, `opus` or `fable`;
-- `effort`: `low` or `high` when the routing says so. Leave it out for
-  the model's default. (This skill counts as an explicit instruction to set
-  effort.)
+- `effort`: the level `models.md` gives for the rung (`high` on Sonnet is
+  `xhigh`). Leave it out for the model's default. (This skill counts as
+  an explicit instruction to set effort.)
 - `prompt`: the brief.
 
 Independent parts go out in one message, so they run at once. The finish
@@ -39,10 +39,41 @@ the same way: `claude -p "<brief>" --model <model> --output-format json`,
 with the effort flag `--effort <level>` (check `claude --help`). Use the
 narrowest permission mode that lets it edit the work folder.
 
-## T3 Code, Kilo Code, GitHub Copilot and Posit Assistant
+## T3 Code (both providers)
 
-In T3 Code, check the tools of the agent in this session. Follow its
-instructions above where possible.
+T3 Code can start helpers from Claude and from Codex, so `models.md`
+"Choosing the provider" applies. T3's own launch rules in the session
+win where they differ from this section.
+
+- Once per session, before the first launch, call
+  `orchestrator_capabilities`. It lists each provider, its models, the
+  effort levels each model accepts and its default. Compare it with
+  `models.md`.
+- A helper from your own provider, the R = 2 reviewer included: use your
+  own helper tool, as in the Claude Code or Codex section above.
+- A helper from the other provider: `delegate_task` with `task` = the
+  brief, and `target` = the provider (`providerInstanceId`), the full
+  `model` id from the live list (`opus` is `claude-opus-5-5` there), and
+  `options` with the effort. Claude calls the effort option `effort`;
+  Codex calls it `reasoningEffort`. Use `role: review` for a reviewer.
+- **Always send the effort level, default included.** A T3 helper that
+  gets no effort option inherits yours, so "leave it out" would run it at
+  the coordinator's effort. Send the model's default value from the live
+  list and log it as `default`.
+- A Codex helper reads the project's AGENTS.md but not instructions
+  written only for Claude, and the reverse. Put anything it needs in the
+  brief.
+- The helper starts with no history, only the brief, which is what a
+  tight brief needs anyway. Parts that change different files share the
+  checkout. Use `isolation: worktree` (a separate copy of the project)
+  only when parts could touch the same files; you then merge the results.
+- Do not poll a running helper. Follow what `delegate_task` returns about
+  waiting. Record tokens and time if T3 reports them; otherwise write
+  "unknown".
+- If one provider reports an exhausted usage limit, continue with the
+  other alone, as `models.md` rule 3 says.
+
+## Kilo Code, GitHub Copilot and Posit Assistant
 
 Check whether the agent can start sub-tasks on a chosen model (for
 example a mode tied to a model) and whether it reports their tokens. If
