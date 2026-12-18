@@ -25,10 +25,15 @@ Start Level 1 with one line that says what was found and what was skipped:
 skipped: 1 chunk switched off (download), 1 plain block, 1 diagram, 4 inline
 values, the YAML header and all prose`
 
-To get this right without counting by eye, run (it reads the file, it does
-not run it):
+For `.qmd` and `.Rmd` only, use this first count if Python is available.
+It reads the file without running it.
 
 `python3 -I <this skill folder>/references/check_comments.py --list FILE`
+
+Check the list against the source, including the document settings and
+chunk options below. Use those settings when the list says a disabled
+chunk runs. If you cannot run the listing, read the source directly.
+For comments, the separate safety check in `check-original.md` still applies.
 
 ## Names and line numbers
 
@@ -44,8 +49,8 @@ Mention it in one short clause, at the place where it matters. Mention
 nothing else from the header or the options.
 
 - `params:` in the header: say where a `params$...` value comes from.
-- `execute: eval: false` or `enabled: false` in the header: nothing runs. Say
-  so in the header line.
+- Check `execute: eval: false` or `enabled: false` in the header before
+  calling a chunk runnable. If nothing runs, say so in the header line.
 - `eval:` set to a condition: say when the chunk runs.
 - `cache: true` or `freeze:`: results may be older than the code. Put it
   under "Worth checking".

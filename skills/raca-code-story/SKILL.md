@@ -25,25 +25,30 @@ clear, ask once. Never run the code. Do not open data files unless I ask.
 
 - **Plain script** (`.R`, `.py`, `.do`, others): all of it is code.
 - **Document with code** (`.qmd`, `.Rmd`, `.ipynb`, or a script with `#'` or
-  `# %%` lines): read `references/documents.md` first. Only code that runs
-  gets a story. Prose and YAML are context for you, never narrated.
+  `# %%`, `#+` or `#|` lines): read `references/documents.md` first.
+  Explain switched-off chunks only on request. Prose and YAML are
+  context for you, never narrated.
 - **Folder**: print a map and stop. One line per code file: what it makes and
   what it needs, in running order if you can tell. Then ask which file to
-  start with. Tell no file's story until I choose.
+  start with. If the map exceeds one screen, offer "next" for the rest.
+  Tell no file's story until I choose.
 
 ## Step 2: Read everything first
 
 Read the whole file before writing. A line often only makes sense because of
-something far from it. Build a private map. Do not print it.
+something far from it. Build a private map. Do not print it. If I start with
+a line range, use the whole file for context but tell only that range.
 
 - The goal: what question does this code answer?
-- The stages: 3 to 7 groups of lines that each do one job, in running order.
+- The stages: 3 to 7 groups in running order. Give each one job. For
+  shorter ranges, cover only the stages in the range.
   Every code line belongs to exactly one stage.
 - For each important object: where it is created, where it is used again.
 - The key lines: where the idea lives. At most one per stage.
 - What comes from outside: objects used but never created here, and files
-  pulled in (`source()`, `do`, `import`, includes). Read those files for
-  context. Name each in one clause where it enters. Do not narrate them.
+  pulled in (`source()`, `do`, `import`, includes). Read local source
+  files for context. If unavailable, say what you could not check.
+  Name each in one clause where it enters. Do not narrate them.
 - Existing comments: use them as clues about intent. They can be out of date.
 - Anything that looks like a mistake or a risk. Do not fix it.
 
@@ -55,7 +60,7 @@ parts, and "deeper on part 3" gives the Level 1 of that part.
 |            | Level 1: first read | Level 2: closer read | Level 3: magnifying glass |
 |------------|---------------------|----------------------|---------------------------|
 | When       | always first        | I say "deeper on ..."| I say "zoom on ..."       |
-| Covers     | the whole file      | one stage, or up to 40 lines | up to 10 lines    |
+| Covers     | the file or selected range | one stage or range, up to 40 lines | up to 10 lines |
 | Unit       | the stage           | the beat: 1 to 4 lines that do one job | the piece: one function, argument or operator |
 | Answers    | What is it for? Which stages, where? Which lines matter? | What does each step do, and why is it there? | How exactly? By hand? Why this way? What can break? |
 | Length     | 3 sentences per stage, 300 words in all | 3 sentences per beat (5 for a ★ beat), 400 words in all | fixed slots, 400 words in all |
@@ -73,8 +78,8 @@ paragraph per beat, every line of the range inside some beat; results for
 the cast, not the arithmetic; at the end of a beat, `▸` plus six words or
 fewer when Level 3 has more to say; one last line of doors. Level 2 never
 has: other ways to write the code, how the language works inside, full
-calculations. If the range has more than 12 beats, stop at a stage border
-and offer "next".
+calculations. At 40 lines or 12 beats, stop at the last complete beat
+within both limits. Offer "next" if there is more.
 
 **Level 3** has these slots, in this order, skipping the empty ones: In one
 sentence. Piece by piece. By hand (the cast, in a small table). Why written
@@ -85,7 +90,8 @@ for more than 10 lines, do the first 10 and offer "next".
 
 **What I type.** "deeper on 2", "deeper on lines 6-8", "deeper on chunk
 setup": one level down for that place. "zoom on line 7": straight to
-Level 3. "next": the next stage, same level. "map": the Level 1 stage list
+Level 3. "next": finish a split range or stage first, then continue with
+the next stage at the same level. "map": the Level 1 stage list
 again. End every reply with one line that offers two or three of these, with
 the exact words. Never go deeper unasked.
 
@@ -99,7 +105,7 @@ for the level you are writing.
 2. **One thread.** Each paragraph opens by picking up where the last one
    ended: "The shortfalls are then averaged...".
 3. **Titles say the job.** Six words or fewer, plain words, no code names:
-   "Who is poor, and by how much".
+   "Who falls short, and how far".
 4. **One made-up case.** Introduce it in 15 words or fewer, say once that it
    is made up, keep the same numbers to the end. One case at Level 1, three
    at most below.
@@ -135,8 +141,16 @@ line". Traps that behave differently from R go under "Worth checking" or
   none.
 - If the code holds a password or a key, do not copy it. Say so under "Worth
   checking".
-- Before printing, count: sentences per stage or beat, the longest sentence,
-  the lines covered. If you are over, cut words. Never cut a stage or a beat.
+- Name the group covered by a result. Excluding missing values makes no
+  claim about them. For example, a rate among observed cases needs no
+  assumption about missing cases. Applying it to everyone would need one.
+  Check that any caveat explicitly names the larger group it concerns.
+- Before sending or saving, check stage coverage, sentences and total words.
+  Count every group separated by whitespace in the complete answer, including
+  headings, checks and file notes. The separate commented copy is excluded.
+  Level 1 has a hard limit of 300 words, Levels 2 and 3 have 400 each.
+  For a saved answer, use a word counter such as `wc -w` on the final file
+  when available. Shorten and recount until within all limits. Keep every stage.
 
 ## Mode 2: the story as comments
 
@@ -152,7 +166,8 @@ The short version:
 - Comments are full lines of their own, in plain ASCII. Never change, move,
   reformat or delete code. Never write outside the code chunks of a document.
 - Then run the check in `references/check-original.md` and tell me the
-  result. If it fails, fix the copy and check again.
+  result. If it fails before replacement, fix the copy and check again.
+  After replacement, follow the recovery steps in `references/mode2.md`.
 
 ## Saving files
 

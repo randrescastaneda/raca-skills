@@ -2,7 +2,11 @@
 
 ## What to write
 
-Level 1 style is the default. It keeps the file readable.
+Use Level 1 by default. If a story accompanies the copy, apply the full
+answer limit in SKILL.md, including the check result. Use one short, unbroken
+line such as `PASS — comments only in <copy name>` when both checks pass.
+Report any skipped checks. Count the final answer and trim before delivery.
+Compare the files in memory. Keep every write inside the allowed folder.
 
 - **Map**, at the top: goal, the stages with their tags, and what the code
   needs from outside. Four lines at most.
@@ -49,14 +53,19 @@ tags: "feeds [B]", "uses `pline` from [A]". Check each one.
     `eval: false` would run. The first comment goes under the last `#|` line.
 13. Never start an added line with `#|`, `#'` or `#+`. Those are instructions,
     not comments.
-14. The map goes at the top of the first chunk that runs, under its `#|`
-    lines.
+14. The map goes under the options of the first supported chunk that
+    runs. If none qualifies, offer a separate story instead.
 15. Leave chunks that are switched off, plain blocks, diagrams and other
     languages untouched.
 
 ## Copy or original
 
-Write a commented copy unless I say otherwise. Before changing an original,
+If the file holds a password or key, leave it untouched and offer a
+separate story without the secret. Do not make a copy.
+
+Check that you can run the checker for this format. If you cannot,
+explain why and offer a separate story. Write a commented copy unless I
+say otherwise. Before changing an original,
 tell me these three things and wait for my yes:
 
 - In a document, the comments will show in the rendered report wherever the
@@ -66,11 +75,13 @@ tell me these three things and wait for my yes:
 - If the file is tracked by git, the change will show as a difference to
   commit.
 
-Then: (a) write the commented version as a copy, (b) run the check, (c) only
-if it says PASS, save an untouched copy of the original as
-`<file>_original.<ext>`, (d) replace the original, (e) run the check again
-between the untouched copy and the new original, (f) tell me where the
-untouched copy is.
+Write the commented version as a copy and run the check. Proceed only
+after PASS and the manual checks. Stop if the source changed in the meantime.
+Save an untouched copy as `<file>_original.<ext>` and replace the original.
+Run the check again between the untouched copy and the new original.
+Tell me where the untouched copy is. If the last check fails, report it and restore the
+backup only if the original still holds your replacement. Otherwise stop
+and ask. Never overwrite a later edit.
 
 ## Files
 
@@ -79,9 +90,11 @@ untouched copy is.
   root if there is one, otherwise the folder that holds the code). The
   underscore matters: Quarto renders every `.qmd` and `.md` it finds in a
   project, except in folders that start with `_`.
-- Git: if the folder is inside a git repository, add `_code-story/` to
-  `.git/info/exclude` (check first, add only if missing). That file is local
-  and is never committed. Do not edit `.gitignore`.
+- Git: inside a git repository, use the actual output subfolder (by default
+  `_code-story/`). Before saving, check that git ignores the copies. If
+  needed, add only that subfolder to the local exclude file found with
+  `git rev-parse --git-path info/exclude`. If still exposed, stop and
+  tell me. Do not edit `.gitignore`.
 - Names: keep the path of the source in the name, so two files called
   `utils.R` do not collide: `R__utils_commented.R`, `R__utils_story.md`.
   Keep the original extension on a commented copy.

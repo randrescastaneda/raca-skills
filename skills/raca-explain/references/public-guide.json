@@ -21,7 +21,7 @@
     {
       "title": "Get the short version",
       "prompt": "raca-explain",
-      "result": "The agent explains its last step in eight lines or fewer and asks what made the original hard to follow.",
+      "result": "The whole reply fits in eight lines, including the feedback question, choices and any blank lines.",
       "covers": [
         "last-step"
       ]
@@ -29,7 +29,7 @@
     {
       "title": "Focus on the reason",
       "prompt": "I’m confused about why the join changed the row count.",
-      "result": "The agent focuses on that result. It might explain that a household appeared twice in the lookup table, so the join produced two rows for that household.",
+      "result": "The agent explains how multiple matches can repeat a row. It separates possibilities from facts and suggests checking the matching records before concluding how many households or estimates were affected.",
       "covers": [
         "specific-result"
       ]
@@ -45,7 +45,7 @@
     {
       "title": "Name the unfamiliar term",
       "prompt": "A term I didn’t know. What does cardinality mean?",
-      "result": "The agent records the answer as feedback about an unfamiliar term.",
+      "result": "The agent records the answer as feedback about an unfamiliar term and explains what cardinality means.",
       "covers": [
         "term"
       ]
@@ -99,5 +99,5 @@
       ]
     }
   ],
-  "sourceRevision": "f1ad8bf12b903e40de2d9bb84371613d43ab2d38deb4090eca269f6211229425"
+  "sourceRevision": "0456f57d759e59c47682d1b815ce5ee9e95b5ce1cc26e108a0660c7445df9fd4"
 }

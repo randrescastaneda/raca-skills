@@ -3,7 +3,7 @@
   "category": "Code reading",
   "icon": "code",
   "summary": "Follow a script one stage at a time, from the big picture to a single line.",
-  "intro": "Start with a one-screen tour of what a script does and why. Open a stage or a line when you want more detail. You can also ask for a verified commented copy.",
+  "intro": "The first explanation is at most 300 words, including headings and file notes. Closer reads have a 400-word limit. Open a stage or a line when you want more detail. You can also ask for a verified commented copy.",
   "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-code-story in Claude Code or $raca-code-story in Codex, then a file, folder or line range. It reads the source without running the code. In the same conversation, short follow-ups such as “deeper on 2” work on their own.",
   "options": {
     "current-file": "Read the file in view",
@@ -28,6 +28,7 @@
     "replace": "Mode 2 · replace original with approval",
     "existing-comments": "Handle existing Code Story comments",
     "checker-limits": "Report comment-check limits",
+    "secret": "Avoid copying a password or key",
     "range-first-read": "Start with a line range",
     "document-options": "Explain settings that change execution",
     "foreign-chunk": "Read a chunk in another language",
@@ -56,7 +57,7 @@
     {
       "title": "Find your way around a folder",
       "prompt": "/raca-code-story analysis/",
-      "result": "The agent gives one line per code file, showing what each makes and what it needs. Choose one file to begin.",
+      "result": "The agent gives one line per code file, showing what each makes and what it needs. For a long map, type “next” for more files. Choose one file to begin.",
       "covers": [
         "folder"
       ]
@@ -102,8 +103,8 @@
     {
       "title": "Keep your place",
       "prompt": "/raca-code-story analysis/poverty.R",
-      "then": "next",
-      "result": "The agent continues to the next stage at the current level of detail.",
+      "then": "deeper on 2, then next",
+      "result": "The agent continues at the same level, finishing a split stage or range before moving to the next stage.",
       "covers": [
         "next"
       ]
@@ -178,7 +179,7 @@
     {
       "title": "Put the story into a copy",
       "prompt": "/raca-code-story analysis/poverty.R, mode 2.",
-      "result": "The copy gets a short map, stage comments, and KEY comments. The agent checks that the source lines are preserved and reports the result.",
+      "result": "The copy gets a short map, stage comments and KEY comments. The agent checks that the source lines are preserved. A first explanation with the check result still fits in 300 words.",
       "covers": [
         "comment-copy"
       ]
@@ -203,7 +204,7 @@
       "title": "Request a change to the original",
       "prompt": "/raca-code-story reports/poverty.qmd, mode 2.",
       "then": "Replace poverty.qmd with the verified commented copy.",
-      "result": "The agent explains the effect on rendering, cached results, and Git, then waits for your approval. After approval, it checks the copy, keeps a backup, replaces the source, and checks again.",
+      "result": "The agent explains the effect on rendering, cached results, and Git, then waits for your approval. After approval, it checks the copy, keeps a backup, replaces the unchanged source, and checks again. If that fails, it reports the problem and restores the backup when safe.",
       "covers": [
         "replace"
       ]
@@ -273,7 +274,15 @@
       "covers": [
         "comment-depth-limit"
       ]
+    },
+    {
+      "title": "Keep a key out of copies",
+      "prompt": "/raca-code-story analysis/poverty.R, mode 2. The file holds a key.",
+      "result": "The agent leaves the file alone and offers a separate explanation without copying the key.",
+      "covers": [
+        "secret"
+      ]
     }
   ],
-  "sourceRevision": "0c0ec4f3e7e44174ffc855e1b386d1702abd7313f592c051eb22188ae2e3a64b"
+  "sourceRevision": "95f4ea09867e5980d25331a32a7ad3692e4306035f4d5bbbe3a738132a2670bb"
 }
