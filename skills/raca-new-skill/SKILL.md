@@ -54,7 +54,7 @@ Give the creator these limits. They win over its own defaults:
 
 ## Step 4: Finish
 
-1. Add one row to the skills table in `README.md`.
+1. Add a row to the skills table in `README.md`, or update the existing row.
 2. Write or update `references/public-guide.json`, as the README section
    "Public skill catalog" says. Compare it with the skill, then run
    `python3 site/build.py --review raca-<name>`.
@@ -66,6 +66,6 @@ Give the creator these limits. They win over its own defaults:
 
 ## Changing an existing skill
 
-Follow the same steps. In Step 2, say what is wrong with the current
-version. In Step 3, ask the creator to improve the skill in place and keep
-its name.
+Follow the same steps. In Step 2, confirm the existing name and trigger
+instead of looking for a new name. Say what is wrong. In Step 3, improve
+the skill in place with the creator or the fallback above. Keep its name.

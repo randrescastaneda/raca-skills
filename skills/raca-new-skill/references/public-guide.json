@@ -35,7 +35,7 @@
     {
       "title": "Refine an existing skill",
       "prompt": "Improve raca-explain. The example is sometimes longer than the explanation itself. Keep the skill name.",
-      "result": "The agent confirms the issue, then updates the existing skill folder with the same name.",
+      "result": "The agent confirms the issue, keeps the name, updates the existing skill and its README row, then checks the guide and links.",
       "covers": [
         "edit"
       ]
@@ -81,5 +81,5 @@
       ]
     }
   ],
-  "sourceRevision": "f9664939726a7e67374c40a15603d3bf84eb88f052e3f44640094885d4d8babb"
+  "sourceRevision": "13c2ca6c002345b8239e8d3e8241f2ff9ed9e316abb987c5273c2e509000a070"
 }

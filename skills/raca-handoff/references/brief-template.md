@@ -11,8 +11,10 @@ For: <executor, e.g. Codex>
 Task: <task>
 Project folder: <full path>
 Work folder: <full path; the project folder, or this task's worktree>
+Starting branch: <branch to merge back into, if using git>
 Base commit: <short id, or "not a git repository">
-Work branch: handoff/<task>
+Earlier uncommitted work: <paths to protect, or "none">
+Work branch: handoff/<task> (or none without git)
 Log: <project>/.handoff/<task>/log.md
 Other tasks running at the same time: <names and their files, or "none">
 
@@ -41,7 +43,8 @@ Do them in order. After each step, run its check.
 ...
 
 ## Files you may change
-- <paths or folders>. Everything else is read-only for this task.
+- <paths or folders inside the work folder> and the exact log named above.
+  Everything else is read-only for this task.
 
 ## Out of scope
 - <Things that look related but must not be touched.>
@@ -54,18 +57,22 @@ Do them in order. After each step, run its check.
 - <Anything specific to this work.>
 
 ## How to work
-1. If the log named above exists, read it and start after the last step
-   marked done. Otherwise create it.
-2. Work only in the work folder. In git, work on the branch
+1. Read the log if it exists. If another executor is running or the
+   task is finished, return without changing the log. For a stopped task, resume after the last step marked
+   done. Create the log if missing and mark it running before work starts.
+2. Work only in the work folder, except for that log. In git, use
    `handoff/<task>`: if the work folder is a worktree, the branch is already
    there; otherwise create it from the base commit, or switch to it if it
-   exists. Commit after each finished step with the
+   exists for this task. Stop if the branch belongs to other work.
+   Check for existing edits before changing files. Protect earlier work.
+   If you cannot separate it from this step, stop and record why.
+   In git, commit only this step’s changes after each finished step with the
    message `handoff step <n>: <short name>`. Never push, never merge, never
    rewrite history.
 3. Change only the files this brief allows. If you must touch another file, say
    which and why in the log.
-4. When you stop, for any reason, make sure the log is up to date and its
-   first line says: running, finished, or stopped.
+4. Update the log after each step. When you stop, set its first line to
+   finished if all steps are complete, or stopped with the reason below.
 
 ## Log format
 First line: running | finished | stopped. Then, for each step:

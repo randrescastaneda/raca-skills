@@ -26,8 +26,9 @@ Everything lives in `.handoff/` in the project:
   task. `<task>` is a short name such as `tests-weights` or `docs-readme`.
 - `.handoff/done/` for finished or replaced tasks.
 
-In a git repository, add `.handoff/` to `.git/info/exclude` so briefs are
-never committed.
+Before writing briefs in git, add `.handoff/` to the local exclude file
+(`git rev-parse --git-path info/exclude`). Verify git ignores the briefs
+and logs. If already tracked or still exposed, stop and tell me.
 
 ## Pick the mode
 
@@ -38,7 +39,8 @@ Type `/raca-handoff` in Claude Code or `$raca-handoff` in Codex, then:
   limited to that work.
 - `status`: list every task with its state from its log. Read only the logs.
 - `review` or `review <task>`: **review** all finished tasks, or one.
-- `continue <task>`: carry on a task whose executor stopped mid-way. Read its
+- `continue <task>`: first confirm the executor has stopped. Never start
+  another executor on a running task. For a stopped task read its
   brief and log, start after the last step marked done, and follow the brief
   as an executor would.
 
@@ -77,8 +79,12 @@ OK before writing anything.
 In a git repository:
 - Check `git status`. If there are changes not yet committed, tell me and
   recommend committing them first, so the review can tell earlier work from
-  the executor's. Do not commit without my OK.
-- Record the current commit (its short id) as the **base** of every task.
+  the executor's. Do not commit without my OK. If work stays uncommitted,
+  identify it in the brief and explain what the task copy will include.
+  Parallel copies start at the recorded commit.
+- Record the starting branch and the current
+  commit (its short id) as the **base**. For a task that must wait, use
+  the base after its prerequisite is accepted. Prepare that task then.
 - One task: the executor works in the project folder on its own branch
   `handoff/<task>`.
 - Several parallel tasks: create one **worktree** per task (a second working
@@ -96,7 +102,9 @@ task at a time.
 
 Create `.handoff/<task>/brief.md` from `references/brief-template.md`. If
 that task folder already exists, move it to `.handoff/done/<date>-<task>/`
-first.
+first. Never move a running task or overwrite an archive. Check that the
+executor can read the brief and write the named log, even from another
+working copy. If not, stop before handing it over and explain what is missing.
 
 What makes a brief work:
 - **Self-contained.** State each decision and its reason; the executor
@@ -126,8 +134,9 @@ Follow its rules exactly. Record your progress in
 ```
 
 Say which prompts can go into separate executor sessions at the same time,
-and which must wait. End with what stays with me, and that `/raca-handoff
-status` shows progress and `/raca-handoff review` checks finished work.
+and which must wait. End with what stays with me and how to check progress
+and finished work. Use `status` and `review` after `$raca-handoff` in Codex
+or `/raca-handoff` in Claude Code.
 
 ## Review mode
 
@@ -135,12 +144,16 @@ This also spends the planner's scarce limit, so read only what the review
 needs. Review tasks one at a time, in the order they were meant to finish.
 
 1. Read the task's brief and log. If either is missing, say so and skip it.
-   If the log says the task is still running, skip it and say so.
-2. See what changed: `git diff --stat <base>..handoff/<task>`, then open the
+   Skip running tasks and point stopped tasks to `continue`. In git, check the task
+   folder and branch against the brief before testing or accepting. If
+   there are uncommitted changes, report them and pause that review.
+2. In git, note the task's current commit. See what changed with
+   `git diff --stat <base>..handoff/<task>`, then open the
    diff only for files tied to a step, and any changed file the brief does
    not allow. Without git: read the files the log lists.
-3. Run the checks the brief lists, in the task's work folder. If a check is
-   slow (more than a few minutes), ask before running it.
+3. Run the brief's checks in the task's work folder. Ask before a slow
+   check (more than a few minutes). If a check would change files, ask first
+   unless I requested those changes. Say which checks you skipped and why.
 4. Judge each step: **Done** (check passes, change matches), **Partly** (say
    what is missing), **Wrong** (done differently; say how and whether it
    matters), **Not done** (give the reason from the log). Flag changes
@@ -149,11 +162,19 @@ needs. Review tasks one at a time, in the order they were meant to finish.
    reason, numbered problems to fix, open questions. With several tasks,
    start with one line per task.
 6. Offer the next move per task and wait for my answer:
-   - fix it here (small fixes; costs planner tokens);
+   - fix it here (small fixes, costs planner tokens). Follow the brief's
+     rules for changes and commits in the task's work folder. Review again before
+     offering to accept the fixes.
    - round two: move the task folder to `.handoff/done/` and write a new
-     brief with only the fixes, same branch and work folder;
-   - accept: merge `handoff/<task>` into the branch the work started from,
-     one task at a time, only on my OK. If a merge conflicts, stop and tell me. After the
+     brief with only the fixes, same branch and work folder. Keep the original
+     base and starting branch. Link the archived brief and log. Before accepting,
+     review the full change against both briefs, including the original checks;
+   - accept: without git, acknowledge the work in place. With git, check
+     that the task branch still points to the commit I approved. If it
+     changed, review again and ask for a new OK. Otherwise switch to the
+     recorded starting branch and merge the approved task commit into it,
+     one task at a time, only on my OK. Switch and merge in the main
+     project folder. If a merge conflicts, stop and tell me. After the
      merge, offer to remove the task's worktree and branch, and move its
      folder to `.handoff/done/`. Never push.
 

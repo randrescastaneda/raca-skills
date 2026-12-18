@@ -46,7 +46,7 @@
       "title": "Protect unfinished work first",
       "prompt": "/raca-handoff the data cleaning steps",
       "then": "Commit my changes first.",
-      "result": "The planner limits the handoff to the cleaning steps. It finds edits you have not committed, explains that the review needs a clean starting point to tell your changes from the executor's, and asks before committing.",
+      "result": "The planner limits the handoff to the cleaning steps. It finds edits you have not committed, explains that the review needs a clean starting point to tell your changes from the executor's, and asks before committing. If you keep edits uncommitted, the brief identifies them so the executor can protect them.",
       "covers": [
         "dirty"
       ]
@@ -102,7 +102,7 @@
     {
       "title": "The executor ran out too",
       "prompt": "/raca-handoff continue boot-se",
-      "result": "The agent reads the task's brief and log, sees steps 1 to 3 are done, and carries on from step 4 as the executor would, using the same brief and branch.",
+      "result": "The agent confirms the executor stopped, reads the task's brief and log, sees steps 1 to 3 are done, and carries on from step 4 as the executor would, using the same brief and branch.",
       "covers": [
         "continue"
       ]
@@ -117,5 +117,5 @@
       ]
     }
   ],
-  "sourceRevision": "165923fdaa5c9dc88e7a523ec452d58d7049878a9ad42de040d9db170646d871"
+  "sourceRevision": "fec1131ed532114b77b76f6f5c2a8edd3bc34503af6b90e79c1af3725cee4b47"
 }
