@@ -85,6 +85,7 @@ done < <(grep -oE '^\| *`raca-[a-z0-9-]+`' "$REPO/README.md" | grep -oE 'raca-[a
 
 # The skill catalog (written to dist/, which git ignores).
 out="$(python3 "$REPO/site/build.py" 2>&1)" || fail "$out"
+out="$(python3 -B "$REPO/site/test_catalog.py" 2>&1)" || fail "$out"
 
 echo "Checked $COUNT skill(s): $ERR failure(s), $WARN warning(s)."
 [ "$ERR" -eq 0 ]

@@ -1,7 +1,8 @@
 {
   "title": "Process Review",
   "category": "Review",
-  "summary": "Find and remove the complexity a long agent-built project has piled up: dead code, duplicates, too many rules, checks and review steps.",
+  "icon": "review",
+  "summary": "Find dead code, duplicate checks, and unnecessary steps in a project.",
   "intro": "Long projects built with AI agents grow in layers, and few layers are ever taken out. Three reviewers read the project at the same time, each looking for a different kind of excess, and a checker tries to prove each proposal wrong. Every suggestion must pass six tests, such as a real, recurring cost and a smaller project afterwards, so a lean project gets “Nothing worth changing” instead of busywork. By default nothing changes until you choose: you get a report of numbered items, you say which ones to apply, and they go on a new branch, one commit per item. A small memory file records what you kept and why, and how many past suggestions you applied.",
   "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-process-review in Claude Code or $raca-process-review in Codex, optionally followed by a project folder, a focus (the folders, stage or worry you want it to look at), and “apply all” if you want to skip choosing.",
   "options": {

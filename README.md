@@ -61,11 +61,18 @@ The [skill catalog](https://randrescastaneda.github.io/raca-skills/) documents
 the collection with copyable examples. GitHub Actions builds it on pull
 requests and publishes it to GitHub Pages on pushes to `main`.
 
+The catalog reads every reviewed guide at build time. A new skill gets
+its own page, search entries, example links, and category filter automatically.
+No changes to the template or the deployment workflow are needed.
+
 For each new or changed skill:
 
 1. Create or update `skills/raca-<name>/references/public-guide.json`. Use an
    existing guide for the shape. List each supported mode, trigger, argument,
-   and meaningful branch in `options`.
+   and meaningful branch in `options`. Keep `summary` to one short sentence
+   for the card. The optional `icon` uses a key from `ICONS` in `site/build.py`
+   and defaults to a box. The first example opens by default. Append new
+   examples to keep existing `#example-N` links stable.
 2. Add at least one example for every option. Give each example a prompt,
    the expected result, and the corresponding option IDs in `covers`.
    Use fictional inputs and public-safe details. For a skill that runs only
@@ -76,8 +83,8 @@ For each new or changed skill:
 
 `./check.sh` builds the catalog into `dist/`. It fails if a guide is
 missing, an option has no example, or the skill changed after the recorded
-review. Only the rendered guides and site assets are published; skill
-instructions and reference files stay private.
+review. The Pages artifact contains only the rendered guides and site assets.
+It excludes raw skill instructions and reference files.
 
 To preview from the repository root, run `python3 -m http.server 8000 --directory dist`.
 For initial deployment, set **Settings → Pages → Build and deployment →

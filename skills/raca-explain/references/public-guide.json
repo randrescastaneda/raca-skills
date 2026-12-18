@@ -1,7 +1,8 @@
 {
   "title": "Explain",
   "category": "Clarity",
-  "summary": "Get unstuck when an agent’s last answer moves too fast.",
+  "icon": "chat",
+  "summary": "Get a plain-language explanation of your agent’s last answer or action.",
   "intro": "Ask the agent to explain what happened, why it mattered, and what you need to do. You get a short answer and one question about what made the original hard to follow.",
   "activation": "Type raca-explain or tell your agent that you’re lost or confused.",
   "options": {

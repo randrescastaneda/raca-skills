@@ -1,7 +1,8 @@
 {
   "title": "Review Loop",
   "category": "Review",
-  "summary": "Improve a document, plan or strategy, or a set of related files, through rounds of review against criteria you set.",
+  "icon": "loop",
+  "summary": "Review drafts in rounds against criteria you set, then choose which edits to keep.",
   "intro": "Agree on what the review should check, then let fresh reviewers on different models revise working copies round after round. Review one file, several related files, or a whole folder. You get a report of every change, its reason, and whether to accept it. Your originals stay untouched until you choose. You always start it yourself, by name.",
   "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-review-loop in Claude Code or $raca-review-loop in Codex, then a file, several files or a folder, and an effort level if you like.",
   "options": {

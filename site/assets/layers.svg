@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300" fill="none">
+  <defs>
+    <pattern id="grid" width="64" height="34" patternUnits="userSpaceOnUse">
+      <path d="M0 17 32 0l32 17-32 17Z" stroke="#489b78" stroke-opacity=".25" stroke-width=".8"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".45" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="field"><ellipse cx="273" cy="161" rx="282" ry="182" fill="url(#fade)"/></mask>
+    <linearGradient id="top" x2=".8" y2="1">
+      <stop stop-color="#38685b"/><stop offset=".54" stop-color="#153f37"/><stop offset="1" stop-color="#092923"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2=".25">
+      <stop stop-color="#e3fff5"/><stop offset=".6" stop-color="#96e5bd"/><stop offset="1" stop-color="#e8ffff"/>
+    </linearGradient>
+    <linearGradient id="lime" x2=".6" y2="1">
+      <stop stop-color="#efffd1"/><stop offset="1" stop-color="#a9ed6f"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#629f91"/><stop offset=".08" stop-color="#a9e5ce"/><stop offset=".46" stop-color="#71c69f"/>
+      <stop offset=".5" stop-color="#cffff2"/><stop offset=".56" stop-color="#63b796"/><stop offset="1" stop-color="#24876d"/>
+    </linearGradient>
+    <filter id="blur" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="8"/></filter>
+    <path id="plate" d="M-110-8 -16-58Q0-66 16-58L110-8Q125 0 110 8L16 58Q0 66-16 58L-110 8Q-125 0-110-8Z"/>
+    <path id="rim" d="M-117.5 0v12q0 4 7.5 8l94 50Q0 78 16 70l94-50q7.5-4 7.5-8V0L0 56Z"/>
+    <g id="node"><circle r="6.5" fill="#f4fff7" stroke="#479578"/><circle r="3.1" fill="#238465"/></g>
+    <g id="chip"><path d="M-9-1V3L0 8l9-5v-4" fill="#6cb991" stroke="#438b70"/><path d="M-9-1 0-6l9 5-9 5Z" fill="#c2fb8a" stroke="#438b70"/></g>
+  </defs>
+  <path fill="url(#grid)" mask="url(#field)" d="M0 0h540v300H0z"/>
+  <g stroke="#56a689" stroke-width="1.2" stroke-linejoin="round">
+    <path d="m204 113-72-38H82M184 142l-40-21h-40l-45 24m148 21-80 42H71m161-13-79 43v18M332 105l86-46h48m-96 81 80-42h49m-139 71 79 42h40m-139-14 74 39v22"/>
+    <path stroke-dasharray="4 5" d="m254 71-73-39v65m195 11V46m-217 63v99m235-98v99m-257-37-46-25m306 7 51 27h48"/>
+  </g>
+  <use href="#node" x="82" y="75"/><use href="#node" x="59" y="145"/><use href="#node" x="153" y="256"/>
+  <use href="#node" x="466" y="59"/><use href="#node" x="479" y="211"/><use href="#node" x="414" y="258"/>
+  <use href="#chip" x="71" y="208"/><use href="#chip" x="499" y="98"/><use href="#chip" x="181" y="32"/>
+  <g transform="translate(276 194)" stroke-linejoin="round">
+    <use href="#plate" y="24" fill="#187454" opacity=".25" filter="url(#blur)"/>
+    <use href="#rim" fill="url(#edge)" stroke="#398c71"/>
+    <use href="#plate" fill="url(#glass)" stroke="#4b9d7e"/>
+    <use href="#plate" transform="scale(.93)" stroke="white" stroke-width="1.4"/>
+    <use href="#plate" transform="translate(0 -13) scale(.86)" fill="#1a7554" opacity=".36" filter="url(#blur)"/>
+    <g transform="translate(0 -50)">
+      <use href="#rim" fill="#8bd05c" stroke="#45844d"/>
+      <path d="m0 57 117-57v12q0 4-7 8L16 70Q8 74 0 74" fill="#5ca84b"/>
+      <use href="#plate" fill="url(#lime)" stroke="#568e52"/>
+      <use href="#plate" transform="scale(.94)" stroke="#f6ffe3" stroke-width="1.5"/>
+      <use href="#plate" transform="translate(0 -15) scale(.89)" fill="#205233" opacity=".35" filter="url(#blur)"/>
+    </g>
+    <g transform="translate(0 -102)">
+      <use href="#rim" fill="#0a2a23" stroke="#092720"/>
+      <path d="m0 57-117-57v12q0 4 7 8l94 50Q-8 74 0 74" fill="#265949"/>
+      <use href="#plate" fill="url(#top)" stroke="#113c33"/>
+      <use href="#plate" transform="scale(.953)" stroke="#5f9280" stroke-width="1.2"/>
+      <path d="m-40-4 31 1-3 17m14 5 29-15" stroke="#c4fc89" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="m-91 23 20 11m6 3 8 4" stroke="#c2fa8b" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

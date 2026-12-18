@@ -1,6 +1,7 @@
 {
   "title": "New Skill",
   "category": "Skill building",
+  "icon": "new",
   "summary": "Turn a task you keep repeating into a reusable agent skill.",
   "intro": "Agree on the job, name, and trigger. The agent writes the skill in the collection, checks it, and links it into your installed agents.",
   "activation": "Ask to create or edit a raca- skill while working with the collection.",

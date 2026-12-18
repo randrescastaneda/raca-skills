@@ -1,7 +1,8 @@
 {
   "title": "Dispatch",
   "category": "Workflow",
-  "summary": "When your main session splits big work among helper agents, give each helper a tight brief and the cheapest model and effort that can do it, then step up only when the review finds a problem.",
+  "icon": "dispatch",
+  "summary": "Split a task among agents and choose a model and effort level for each part.",
   "intro": "Splitting big work among helpers keeps the main session's context clean, but each helper needs a model and an effort level. This skill makes the main session the coordinator. It first checks whether a part is worth a helper at all, since every helper has a start-up cost. For each part worth dispatching, it writes a brief that leaves almost no decisions: exact files, steps, a check per step, and when to stop and report. It scores what judgement is left after the brief. What the helper must know and decide sets the model; how much work, checking and risk there is sets the effort. A tested routing table in the project, written by raca-model-fit, wins over that scoring. The coordinator reviews against the brief's checks, fixes small problems itself, and on a failure steps up one rung: more effort first, then a bigger model. Every helper's result goes into a log, so the routing can be tuned with evidence.",
   "activation": "Runs only when you type its name, followed by the task to split, or alone to review its log. Type /raca-dispatch in Claude Code or $raca-dispatch in Codex. It is on trial: it stays typed-only until a comparison shows it saves tokens or time.",
   "options": {

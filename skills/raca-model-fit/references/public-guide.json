@@ -1,7 +1,8 @@
 {
   "title": "Model Fit",
   "category": "Workflow",
-  "summary": "Find out which model and effort level are good enough for each kind of work in your own project, so you stop overpaying for a strong model or falling short with a weak one.",
+  "icon": "chart",
+  "summary": "Test which model and effort level handle your project’s tasks at the lowest cost.",
   "intro": "General advice about models and effort does not tell you what is enough for your project. This skill builds realistic test tasks from the project, often by replaying past commits so a known-good answer exists, and writes each one as a detailed brief, the way a coordinator briefs a helper. It first runs every task on Haiku, Sonnet and Opus at low effort, each in its own copy of the project, and measures tokens, time, failed checks and out-of-scope changes. Any model that fails a task tries again at its default effort, because more effort should come before a bigger model. Blind judges grade each output alone against a checklist fixed before any run, so polish and length earn nothing and extra work counts against a model. The answer is the cheapest model and effort that cleared the bar every time. The main product is a routing table, ready to paste into AGENTS.md, that raca-dispatch reads whenever your main session hands work to helpers. It costs many tokens, so it shows an estimate and waits for your OK first.",
   "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-model-fit in Claude Code or $raca-model-fit in Codex, optionally followed by a size (light, standard, deep), the kinds of work to test, your own contestants (such as haiku-low sonnet opus-high), manual, or judge <folder>.",
   "options": {

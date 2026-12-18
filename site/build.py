@@ -103,10 +103,48 @@ def read_guide(folder, review=False):
     return dict(guide, slug=label)
 
 
-def page(title, description, content, prefix="./", current=""):
-    catalog_current = ' aria-current="page"' if current == "catalog" else ""
-    install_current = ' aria-current="page"' if current == "install" else ""
-    home = prefix
+REPO = "https://github.com/randrescastaneda/raca-skills"
+ICONS = {
+    "code": '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+    "dispatch": '<rect x="9" y="2" width="6" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/>',
+    "chat": '<path d="M21 11a9 8 0 0 1-12.5 7.4L3 21l1.4-5.6A9 8 0 1 1 21 11Z"/><path d="M8 9.5h8m-8 3.5h5"/>',
+    "handoff": '<path d="M3 8h17l-4-4m5 12H4l4 4"/>',
+    "chart": '<path d="M4 20v-5m5 5V9m5 11V4m5 16V11"/>',
+    "new": '<path d="m3 7 9-4 9 4-9 4zM3 12l9 4 3-1.4M3 17l9 4 2-1m5-6v7m-3.5-3.5h7"/>',
+    "review": '<circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M7 10l2 2 4-4"/>',
+    "loop": '<path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6m-6 5a9 9 0 0 0 16 4l2-3m0 6v-6h-6m-6-3 2 2 4-4"/>',
+    "box": '<path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5"/>',
+    "book": '<path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+    "list": '<path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>',
+    "grid": ''.join(f'<rect x="{x}" y="{y}" width="7" height="7" rx="1.3"/>' for x in (3,14) for y in (3,14)),
+    "copy": '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>',
+    "link": '<path d="m9 15 6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/>',
+    "terminal": '<path d="m4 5 7 7-7 7m9-1h7"/>',
+    "github": '<path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.3 1.8 1.3 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6A4.7 4.7 0 0 1 5.7 8.7c-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 3 .1 3.3a4.7 4.7 0 0 1 1.3 3.3c0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/>',
+}
+
+
+def icon(key):
+    return (f'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</svg>')
+
+
+def badge(guide):
+    key = guide.get("icon")
+    if not isinstance(key, str) or key not in ICONS:
+        key = "box"
+    return f'<span class="badge {key}">{icon(key)}</span>'
+
+
+def count(number, noun):
+    return f"{number} {noun}" + ("" if number == 1 else "s")
+
+
+def page(title, description, content, prefix="./", current="catalog"):
+    def nav(key):
+        return ' aria-current="page"' if key == current else ""
+
     return dedent(f"""\
         <!doctype html>
         <html lang="en">
@@ -114,7 +152,6 @@ def page(title, description, content, prefix="./", current=""):
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
           <meta name="description" content="{escape(description)}">
-          <meta name="theme-color" content="#132630">
           <title>{escape(title)}</title>
           <link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml">
           <link rel="stylesheet" href="{prefix}assets/style.css">
@@ -122,174 +159,170 @@ def page(title, description, content, prefix="./", current=""):
         </head>
         <body>
           <a class="skip" href="#main">Skip to content</a>
-          <header class="top">
-            <div class="wrap top-inner">
-              <a class="brand" href="{home}"><img src="{prefix}assets/mark.svg" width="34" height="34" alt="">RACA <span>Skills</span></a>
+          <header>
+            <div class="wrap bar">
+              <a class="brand" href="{prefix}"><img src="{prefix}assets/mark.svg" width="36" height="36" alt="">RACA Skills</a>
               <nav aria-label="Main navigation">
-                <a href="{home}#catalog"{catalog_current}>Skills</a>
-                <a href="{prefix}install/"{install_current}>Install</a>
+                <a href="{prefix}"{nav("catalog")}>Skills</a>
+                <a href="{prefix}install/"{nav("install")}>Install</a>
+                <a href="{REPO}" aria-label="GitHub">{icon("github")}<span>GitHub</span></a>
               </nav>
             </div>
           </header>
           <main id="main">{content}</main>
-          <footer class="wrap footer"><span>RACA Skills</span><span>By Andrés Castañeda</span></footer>
+          <footer class="wrap"><span>RACA Skills by Andrés Castañeda</span><a href="{REPO}">View on GitHub</a></footer>
         </body>
         </html>
         """)
 
 
+def search_box(label):
+    return f"""<label class="search" hidden>{icon("search")}
+      <input type="search" aria-label="{label}" placeholder="{label}" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd></label>"""
+
+
 def skill_card(guide):
     slug = guide["slug"]
     category = escape(guide["category"])
-    icon = {"code reading": "⌘", "clarity": "≋", "skill building": "+"}.get(
-        guide["category"].lower(), "✳"
-    )
-    search = " ".join(
-        [slug, guide["title"], guide["category"], guide["summary"], guide["intro"],
-         *guide["options"].values(),
-         *(example[field] for example in guide["examples"] for field in ("title", "prompt", "result")),
-         *(example.get("then", "") for example in guide["examples"])]
-    )
+    # Keep the search index in guide order so a match can open its example.
+    search = [" ".join([*(guide["options"][k] for k in example["covers"]),
+                        *(example.get(k, "") for k in ("title", "prompt", "then", "result"))])
+              for example in guide["examples"]]
     return f"""
-        <article class="card" data-skill data-category="{category}" data-search="{escape(search)}">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">{icon}</span><span class="category">{category}</span></div>
-          <p class="skill-id">{slug}</p>
-          <h3><a href="skills/{slug}/">{escape(guide["title"])}</a></h3>
-          <p>{escape(guide["summary"])}</p>
-          <div class="card-foot"><span>{len(guide["examples"])} examples</span><a href="skills/{slug}/" aria-label="Read the {escape(guide["title"])} guide">Read guide</a></div>
-        </article>
-        """
+      <article class="card" data-category="{category}"
+               data-intro="{escape(guide['intro'])}" data-search="{escape(json.dumps(search, ensure_ascii=False))}">
+        <div class="card-top">{badge(guide)}<span class="category">{category}</span></div>
+        <h2><a href="skills/{slug}/">{escape(guide["title"])}</a></h2>
+        <p>{escape(guide["summary"])}</p>
+        <div class="card-foot"><code>{slug}</code>
+          <span>{icon("book")}{count(len(guide["examples"]), "example")}</span>
+        </div>
+      </article>"""
 
 
 def home_page(guides):
-    cards = "\n".join(skill_card(guide) for guide in guides)
-    filters = "".join(
-        f'<option>{escape(value)}</option>' for value in sorted({guide["category"] for guide in guides})
-    )
-    return page(
-        "RACA Skills · Make work easier",
-        "Reusable agent skills for understanding code, getting clear answers, and automating tasks you repeat.",
-        f"""
-        <section class="hero">
-          <div class="wrap hero-inner">
-            <div class="hero-copy">
-              <h1>Make the workday<br><em>a little easier.</em></h1>
-              <p>Understand unfamiliar code, get a clearer answer, or turn a task you repeat into something your agent can do again.</p>
-              <div class="actions"><a class="button primary" href="#catalog">Explore skills</a><a class="button secondary" href="install/">Set up your agent</a></div>
-            </div>
-            <div class="workbench" aria-label="Interactive Code Story preview">
-              <div class="workbench-top"><span class="workbench-icon" aria-hidden="true">⌘</span><strong>Try Code Story</strong><span class="sample-label">Sample</span></div>
-              <div class="demo-tabs" aria-label="Explanation depth">
-                <button type="button" aria-pressed="true" data-demo="overview">First read</button>
-                <button type="button" aria-pressed="false" data-demo="deeper">Go deeper</button>
-                <button type="button" aria-pressed="false" data-demo="zoom">Zoom in</button>
-              </div>
-              <div class="demo-pane" aria-live="polite">
-                <code data-demo-prompt>/raca-code-story poverty.R</code>
-                <strong data-demo-title>Find who falls below the line</strong>
-                <p data-demo-output>The script compares each household’s income with the poverty line, then adds survey weights to estimate the poverty rate.</p>
-              </div>
-              <div class="workbench-foot"><a href="skills/raca-code-story/">See the Code Story guide</a></div>
-            </div>
+    categories = sorted({g["category"] for g in guides}, key=str.casefold)
+    filters = "".join(f'<button data-filter="{escape(c)}" aria-pressed="false">{escape(c)}</button>'
+                      for c in categories)
+    summary = "Reusable skills for Claude Code, Codex, and other AI agents."
+    return page("Skill library · RACA Skills", summary, f"""
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <div>
+            <h1>Skill library</h1>
+            <p>{summary}</p>
+            {search_box("Search skills and examples")}
           </div>
-        </section>
-        <section class="wrap catalog" id="catalog" aria-labelledby="catalog-title">
-          <div class="section-head"><div><h2 id="catalog-title">Find a skill</h2><p>Pick a task and start with a prompt you can copy.</p></div><span class="result-count" data-count aria-live="polite">{len(guides)} skills</span></div>
-          <div class="filters" data-filters hidden>
-            <div class="search"><label class="visually-hidden" for="skill-search">Search skills and examples</label><input type="search" id="skill-search" placeholder="Search skills and examples"></div>
-            <label class="visually-hidden" for="skill-category">Category</label><select id="skill-category"><option value="">All categories</option>{filters}</select>
+          <img src="assets/layers.svg" alt="" width="540" height="300">
+        </div>
+      </section>
+      <section class="wrap catalog" id="catalog" aria-label="Skills">
+        <div class="toolbar" hidden>
+          <div class="filters" role="group" aria-label="Category">
+            <button data-filter="" aria-pressed="true">All skills <span>{len(guides)}</span></button>{filters}
           </div>
-          <div class="cards">{cards}</div>
-          <p class="empty" data-empty hidden>No skills match. <button type="button" data-clear>Clear filters</button></p>
-        </section>
-        """,
-        current="catalog",
-    )
+          <div class="switch" role="group" aria-label="Layout">
+            <button aria-label="Grid view" title="Grid view" data-view="grid" aria-pressed="true">{icon("grid")}</button>
+            <button aria-label="List view" title="List view" data-view="list" aria-pressed="false">{icon("list")}</button>
+          </div>
+        </div>
+        <p role="status" class="sr">{count(len(guides), "skill")}</p>
+        <div class="cards">{"".join(skill_card(g) for g in guides)}</div>
+        <p class="empty" hidden>No matching skills. <button data-clear>Clear filters</button></p>
+      </section>""")
+
+
+def command(text, label="Prompt"):
+    return f"""<div class="command">
+      <div><span>{label}</span><button data-copy hidden>{icon("copy")}<span aria-live="polite">Copy</span></button></div>
+      <pre><code>{escape(text)}</code></pre>
+    </div>"""
+
+
+def example_panel(guide, example, index):
+    options = " · ".join(guide["options"][key] for key in example["covers"])
+    sample = (f'<details class="sample"><summary>Sample output</summary><pre>{escape(example["sample"])}</pre></details>'
+              if "sample" in example else "")
+    follow = command(example["then"], "Follow-up in the same chat") if "then" in example else ""
+    return f"""
+      <article class="example" id="example-{index}" tabindex="-1">
+        <div class="example-top">
+          <span>Example {index} of {len(guide["examples"])}</span>
+          <button data-link hidden>{icon("link")}<span aria-live="polite">Copy link</span></button>
+        </div>
+        <h2>{escape(example["title"])}</h2>
+        <p class="options">{escape(options)}</p>
+        {command(example["prompt"])}{follow}
+        <h3>What to expect</h3>
+        <p>{escape(example["result"])}</p>{sample}
+      </article>"""
 
 
 def skill_page(guide):
-    options = guide["options"]
-    snippets = []
-    option_links = []
-    first_id = {}
-    for index, example in enumerate(guide["examples"], 1):
-        sample = example.get("sample")
-        details = (
-            f'<details><summary>See a sample excerpt</summary><pre>{escape(sample)}</pre></details>'
-            if sample else ""
-        )
-        follow_up = (
-            f'<p>Then, in the same conversation, type:</p><div class="command"><pre><code>{escape(example["then"])}</code></pre><button type="button" data-copy hidden>Copy</button></div>'
-            if example.get("then") else ""
-        )
-        for key in example["covers"]:
-            first_id.setdefault(key, index)
-        snippets.append(f"""
-        <article class="example" id="example-{index}">
-          <p class="category">{escape(" / ".join(options[key] for key in example["covers"]))}</p>
-          <h3>{escape(example["title"])}</h3>
-          <div class="command"><pre><code>{escape(example["prompt"])}</code></pre><button type="button" data-copy hidden>Copy</button></div>{follow_up}
-          <p>{escape(example["result"])}</p>{details}
-        </article>""")
-    for key, name in options.items():
-        option_links.append(f'<li><a href="#example-{first_id[key]}">{escape(name)}</a></li>')
     title = escape(guide["title"])
-    if all(example["prompt"].startswith("/" + guide["slug"]) for example in guide["examples"]):
-        usage = "Every prompt below starts the skill by its name, as typed in Claude Code."
-        if any(example.get("then") for example in guide["examples"]):
-            usage += " A follow-up under a prompt is typed later in the same conversation."
-    else:
-        usage = "Some prompts continue a conversation you’ve already started."
-    content = f"""
-        <section class="guide-hero">
-          <div class="wrap">
-            <a class="back-link" href="../../#catalog">All skills</a>
-            <p class="category">{escape(guide["category"])}</p>
-            <h1>{title}</h1>
-            <p class="guide-intro">{escape(guide["intro"])}</p>
-            <div class="activation"><code>{guide["slug"]}</code><span>{escape(guide["activation"])}</span></div>
-          </div>
-        </section>
-        <div class="wrap guide-layout">
-          <aside class="guide-index"><h2>Options</h2><ul>{"".join(option_links)}</ul></aside>
-          <section class="examples" aria-label="{title} examples">
-            <h2>Try these prompts</h2>
-            <p>Use these with the skill installed in your agent. {usage}</p>
-            {"".join(snippets)}
-          </section>
+    examples = guide["examples"]
+    links = "".join(f'<a href="#example-{i}">{escape(e["title"])}</a>'
+                    for i, e in enumerate(examples, 1))
+    slug = guide["slug"]
+    switch = ""
+    if any(e["prompt"].startswith("/" + slug) for e in examples) and "$" + slug in guide["activation"]:
+        switch = f"""<div class="switch" role="group" aria-label="Prompt syntax" data-slug="{slug}" hidden>
+          <button data-agent="/" aria-pressed="true">Claude Code</button>
+          <button data-agent="$" aria-pressed="false">Codex</button>
+        </div>"""
+    return page(f"{guide['title']} · RACA Skills", guide["summary"], f"""
+      <div class="wrap guide">
+        <div class="crumb"><a href="../../#catalog">All skills</a> / {escape(guide["category"])}</div>
+        <div class="title">{badge(guide)}<h1>{title}</h1></div>
+        <p class="summary">{escape(guide["summary"])}</p>
+        <div class="about">
+          <details name="about"><summary>How it works</summary><p>{escape(guide["intro"])}</p></details>
+          <details name="about"><summary>How to start</summary><p>{escape(guide["activation"])}</p>
+            <a href="../../install/">Installation instructions</a></details>
         </div>
-        """
-    return page(f"{guide['title']} · RACA Skills", guide["summary"], content, prefix="../../")
+        <div class="reader">
+          <aside>
+            <details open>
+              <summary>Browse examples <span role="status">{len(examples)}</span></summary>
+              {search_box("Search examples")}
+              <nav aria-label="Examples">{links}</nav>
+              <p class="empty" hidden>No matches. <button data-clear>Clear search</button></p>
+            </details>
+          </aside>
+          <div class="panels">
+            {switch}
+            {"".join(example_panel(guide, e, i) for i, e in enumerate(examples, 1))}
+          </div>
+        </div>
+      </div>""", prefix="../../")
 
 
 def install_page():
-    content = """
-        <section class="guide-hero">
-          <div class="wrap">
-            <a class="back-link" href="../#catalog">All skills</a>
-            <h1>Set up your agent</h1>
-            <p class="guide-intro">Install once. Your agents read from one checkout, so pulling updates keeps them in sync.</p>
-          </div>
-        </section>
-        <section class="wrap install-content">
-          <h2>Get the collection</h2>
-          <p>The GitHub repository is private. You need access to clone it and install the skills.</p>
-          <div class="command"><pre><code>git clone https://github.com/randrescastaneda/raca-skills.git
-cd raca-skills</code></pre><button type="button" data-copy hidden>Copy</button></div>
-          <h2>Link the skills</h2>
-          <p>From the repository root, preview the changes, then choose all agents or the ones you use.</p>
-          <div class="install-grid">
-            <article class="example"><h3>Preview</h3><div class="command"><pre><code>bash install.sh --dry-run</code></pre><button type="button" data-copy hidden>Copy</button></div><p>See the links and backups the installer would make.</p></article>
-            <article class="example"><h3>All agents</h3><div class="command"><pre><code>bash install.sh</code></pre><button type="button" data-copy hidden>Copy</button></div><p>Link the collection for Claude Code, Codex, Kilo Code, and Posit Assistant. GitHub Copilot reads the Claude or Codex skill folder.</p></article>
-            <article class="example"><h3>Selected agents</h3><div class="command"><pre><code>bash install.sh --agents claude,codex</code></pre><button type="button" data-copy hidden>Copy</button></div><p>Choose any combination of <code>claude</code>, <code>codex</code>, <code>kilo</code>, and <code>posit</code>.</p></article>
-          </div>
-          <h2>Try a prompt</h2>
-          <p>Open a guide and copy a prompt into your agent. Pull from GitHub to pick up edits. Run the installer again to link any newly added skills.</p>
-          <a class="button dark" href="../#catalog">Browse skill guides</a>
-        </section>
-        """
-    return page("Install · RACA Skills", "Set up RACA Skills in your agent.", content,
-                prefix="../", current="install")
+    clone = f"git clone {REPO}.git\ncd raca-skills"
+    update = "git pull --ff-only\nbash install.sh"
+    return page("Install · RACA Skills", "Link the skills to your agents from one checkout.", f"""
+      <div class="wrap install">
+        <div class="crumb"><a href="../#catalog">All skills</a> / Installation</div>
+        <h1>Install RACA Skills</h1>
+        <p class="summary">Keep one copy of the collection and link it to your agents. You’ll need Git and Bash.</p>
+        <h2>Get the collection</h2>
+        <p>In a terminal, open the folder where you want the skills to live.</p>
+        {command(clone, "Clone the repository")}
+        <h2>Preview the changes</h2>
+        <p>Check which links and backups the installer would create before changing anything.</p>
+        {command("bash install.sh --dry-run", "Dry run")}
+        <h2>Choose one installation method</h2>
+        <p>Install for Claude Code, Codex, Kilo Code, and Posit Assistant together, or specify just the agents you use. GitHub Copilot reads the Claude Code or Codex folder.</p>
+        {command("bash install.sh", "All agents")}
+        {command("bash install.sh --agents claude,codex", "Selected agents only")}
+        <p>For a custom list, combine <code>claude</code>, <code>codex</code>, <code>kilo</code>, and <code>posit</code> with commas and no spaces.</p>
+        <h2>Try a skill</h2>
+        <p><a href="../#catalog">Choose a guide</a> and copy a prompt into your agent. If the guide offers an agent selector, choose yours before copying.</p>
+        <h2>Keep skills up to date</h2>
+        <p>From the repository folder, pull the latest changes. Rerun the installer to link new skills, keeping the same <code>--agents</code> list if you used one.</p>
+        {command(update, "Update all agents")}
+      </div>""", prefix="../", current="install")
 
 
 def write_page(relative, markup):
@@ -316,7 +349,7 @@ def main():
             return 0
         if not folders:
             raise ValueError("No skills found")
-        guides = [read_guide(folder) for folder in folders]
+        guides = sorted((read_guide(folder) for folder in folders), key=lambda g: g["title"].casefold())
     except (OSError, ValueError) as error:
         print(f"Catalog build failed: {error}", file=sys.stderr)
         return 1
@@ -328,7 +361,8 @@ def main():
     write_page(".nojekyll", "")
     for guide in guides:
         write_page(f"skills/{guide['slug']}/index.html", skill_page(guide))
-    print(f"Built {len(guides)} skill guides and {sum(len(g['examples']) for g in guides)} examples.")
+    examples = sum(len(g["examples"]) for g in guides)
+    print(f"Built {count(len(guides), 'skill guide')} and {count(examples, 'example')}.")
     return 0
 
 

@@ -1,7 +1,8 @@
 {
   "title": "Code Story",
   "category": "Code reading",
-  "summary": "Understand an unfamiliar script one stage at a time.",
+  "icon": "code",
+  "summary": "Follow a script one stage at a time, from the big picture to a single line.",
   "intro": "Start with a one-screen tour of what a script does and why. Open a stage or a line when you want more detail. You can also ask for a verified commented copy.",
   "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-code-story in Claude Code or $raca-code-story in Codex, then a file, folder or line range. It reads the source without running the code. In the same conversation, short follow-ups such as “deeper on 2” work on their own.",
   "options": {
@@ -67,7 +68,8 @@
       "result": "The agent breaks stage 2 into small blocks of lines and follows the same made-up case.",
       "covers": [
         "deeper-stage"
-      ]
+      ],
+      "sample": "Stage 2 · Mark the households below the line\n\nThe script creates a yes-or-no value for each household. In this example, a household earning 60 falls below the line of 100."
     },
     {
       "title": "Open a range",
@@ -94,7 +96,8 @@
       "result": "Level 3 unpacks the line, works through the example by hand where useful, and names what can break.",
       "covers": [
         "zoom"
-      ]
+      ],
+      "sample": "Line 7 · income < line\n\nIs 60 below 100? The comparison returns TRUE. For a household earning exactly 100 it returns FALSE."
     },
     {
       "title": "Keep your place",

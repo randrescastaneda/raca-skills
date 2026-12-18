@@ -1,7 +1,8 @@
 {
   "title": "Handoff",
   "category": "Workflow",
-  "summary": "When one coding agent runs low on its usage limit, have it hand tasks to the other agent with clear briefs, then review the work.",
+  "icon": "handoff",
+  "summary": "Pass work between Claude Code and Codex when one reaches its usage limit.",
   "intro": "Claude Code and Codex each have their own usage limit. When one runs low, it becomes the planner. Name the work you want handed off, or type nothing and the planner looks at where the project stands and proposes tasks. Settled work goes to the other agent, the executor; decisions that still need you stay with you. Each task gets a self-contained brief with small steps, a check per step, the files it may change and the decisions already made. Independent tasks can run in parallel, each in its own working copy and branch so they never collide. Status reads only the logs; review reads only the brief, the log and the changes, judges each step, and offers to fix, send a round two, or accept.",
   "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-handoff in Claude Code or $raca-handoff in Codex, optionally followed by the work to hand off. Add status, review, review <task> or continue <task> for the other modes.",
   "options": {
