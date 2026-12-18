@@ -20,6 +20,7 @@
     "track-record": "Run it again and see whether past suggestions were worth it",
     "reminder": "Get reminded in Claude Code when the next review is due",
     "limits": "Change when the next review is due",
+    "no-git": "Get a report without git",
     "other-agents": "Run it in another coding agent"
   },
   "examples": [
@@ -38,8 +39,8 @@
     {
       "title": "Take everything except a few, and keep one on purpose",
       "prompt": "/raca-process-review ~/projects/stata-labor-pipeline",
-      "then": "All Do it items except 3. Keep item 3: the secret scan has never fired, but one leaked key would cost far more than the check.",
-      "result": "The review runs on another project, named by its folder. The report finds that master.do no longer runs 3 of its 14 do-files, and that two do-files build the same age groups, then asks which items to apply. Your answer takes every Do it item but 3 and says why. Item 3 goes to the Kept list in PROCESS-REVIEW.md with your reason and the date, so later reviews skip it unless something changes.",
+      "then": "All Do it items except 3. I still need item 3. Keep the secret scan too. One leaked key would cost far more than the check.",
+      "result": "The review runs on another project, named by its folder. The report finds that master.do no longer runs 3 of its 14 do-files, and that two do-files build the same age groups, then asks which items to apply. Your answer takes every Do it item but 3 and says why. The secret scan stays outside the removal list even if it never fired. Item 3 goes to the Kept list in PROCESS-REVIEW.md with your reason and the date, so later reviews skip it. If something changes, a reviewer can ask you about it.",
       "covers": [
         "folder",
         "choose",
@@ -59,7 +60,7 @@
       "title": "Look only at the stage you are in",
       "prompt": "/raca-process-review R/cleaning/ we are in the data cleaning stage and I suspect too many validation checks",
       "then": "Apply item 1.",
-      "result": "The agent repeats the focus in one line. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/. The report asks which items to apply, and your answer takes item 1: merge 5 checks that test the same ID rule. The check against duplicate households stays. A heavy part outside the focus shows up only under Signs to watch.",
+      "result": "The agent repeats the focus in one line. The scorecard lists each file with project plans once, including roadmaps inside other documents. Review history alone does not count. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/. The report asks which items to apply, and your answer takes item 1: merge 5 checks that test the same ID rule. The check against duplicate households stays. A heavy part outside the focus shows up only under Signs to watch.",
       "covers": [
         "focus"
       ]
@@ -83,7 +84,7 @@
     {
       "title": "A small paper that is already lean",
       "prompt": "/raca-process-review ~/papers/minimum-wage-note",
-      "result": "A Quarto paper with two R scripts and one short AGENTS.md. Three ideas were considered, such as merging two 10-line helpers, but none had a real cost or a saving worth a commit. The report says “Nothing worth changing”, lists the three with the test each failed, and asks you nothing.",
+      "result": "A Quarto paper with two R scripts and one short AGENTS.md. Three ideas were considered, such as merging two 10-line helpers, but none had a real cost or a saving worth a commit. The report says “Nothing worth changing”, lists the three with the test each failed, and skips the choice. With no proposals, it leaves the project alone and tells you when the next review is due.",
       "covers": [
         "nothing"
       ]
@@ -99,7 +100,7 @@
     {
       "title": "Narrow a very large repository",
       "prompt": "/raca-process-review ~/projects/microsimulation-model model/ tests/",
-      "result": "The project has over 2,000 tracked files. Naming model/ and tests/ up front keeps the review quick, and the report's Not checked section names the folders it left out. If you name no folders in a project this large, the agent says so and offers to focus first.",
+      "result": "The project has over 2,000 tracked files. Naming model/ and tests/ limits the proposals. Reviewers still look for uses across the project and name any gaps under Not checked. If you name no folders in a project this large, the agent says so and offers to focus first.",
       "covers": [
         "large",
         "focus"
@@ -116,8 +117,8 @@
     {
       "title": "Get reminded when the next review is due",
       "prompt": "/raca-process-review ~/projects/food-prices",
-      "then": "Yes, install the reminder, and make the next review due after 40 commits or 60 days.",
-      "result": "At the end of a review, the agent offers a reminder and explains what it does, what could go wrong and how to undo it. It waits for your yes, because the reminder changes a settings file. Your answer also sets new limits; by default a review is due after 25 commits, 3000 changed lines or 30 days. Weeks later, at the start of a new Claude Code session, Claude says a review is due and asks whether to run it. It never starts one on its own.",
+      "then": "Yes, install the reminder, and make the next review due after 40 commits, 3000 changed lines or 60 days.",
+      "result": "At the end of a review with a memory file, Claude Code offers a reminder and explains what it does, what could go wrong and how to undo it. It waits for your yes, because the reminder changes a settings file. Your answer also sets new limits in the review memory on the branch; by default a review is due after 25 commits, 3000 changed lines or 30 days. Weeks later, at the start of a new Claude Code session, Claude says a review is due and asks whether to run it. It never starts one on its own.",
       "covers": [
         "reminder",
         "limits"
@@ -130,7 +131,15 @@
       "covers": [
         "other-agents"
       ]
+    },
+    {
+      "title": "Review a folder without git",
+      "prompt": "/raca-process-review ~/papers/minimum-wage-note",
+      "result": "Without git the agent explains what it cannot check and gives you a report only. It leaves the project untouched even with “apply all”.",
+      "covers": [
+        "no-git"
+      ]
     }
   ],
-  "sourceRevision": "4c7774f41adf2b76ca1ddbc91ba524c09047dc80ef5f4b3146bec87dcc970647"
+  "sourceRevision": "8c2827388bfec7c1e966bc79eee059d500a38c41e6133b2a56016f30d36c0781"
 }

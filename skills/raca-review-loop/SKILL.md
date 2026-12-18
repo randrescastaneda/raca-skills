@@ -12,8 +12,8 @@ sentences, and say why before each step.
 
 You are the **coordinator**. You talk with me, agree the criteria, send
 each review round to a fresh reviewer, check every round, and write the
-final report. You do not review the object yourself. Fresh reviewers catch
-what a reader who already knows the text cannot.
+final report. Review it yourself only without helpers, as `references/models.md`
+describes. A fresh reviewer can catch what a familiar reader misses.
 
 Three things make this work, and every step below protects one of them:
 - **Checkable criteria.** Without them, each round changes the text by taste.
@@ -43,8 +43,8 @@ I give you one file, a list or a folder.
      files and folders, build output (`_site`, `dist`, `.quarto`,
      `node_modules`), data, images and other files that are not text.
      Keep `.docx` and `.pdf` files: item 5 converts them.
-   - **Pasted text:** save it as `pasted.md` in the review folder (item 4)
-     and treat it as one file.
+   - **Pasted text:** treat it as one file. After item 4, save it there as
+     `pasted.md`. For delivery, use that folder as its location.
    If it is unclear what I mean, ask once.
 2. Give each file a role:
    - **edit:** reviewers may change it.
@@ -61,8 +61,8 @@ I give you one file, a list or a folder.
    converts it later.
 4. Make a review folder named `review-<short-name>-<YYYYMMDD>`. Put it where
    my own instructions say temporary work goes. If they say nothing, ask me
-   once. Never put it inside a git repository, so the copies are never
-   pushed by accident or clutter its list of changes. Tell me its full path.
+   once. Use a fresh folder outside git. If the name is taken, choose an
+   unused one. Tell me its full path.
 5. Copy the set into it twice as a **mirror** (same file names and
    subfolders, relative to the folder that holds all the files):
    - `version-0/`: the original set. Nobody edits it.
@@ -182,12 +182,12 @@ rules for the four labels.
    items one by one. Then make the notes match my choice.
 3. Offer three ways to deliver the edit files: replace my originals; put
    copies next to them with `-reviewed` before the extension; or leave
-   them in the review folder. Recommend replacing only if every original
-   is in a git repository with no unsaved changes to those files (check
-   with `git status`), because then git can bring the old versions back.
-   Otherwise recommend the `-reviewed` copies. For a converted file, offer
-   only the last two: replacing would delete my `.docx` or `.pdf`.
-4. Offer to save `criteria.md` next to the set, so a later review can reuse it.
+   them in the review folder. Wait for my choice. Recommend replacement
+   only for tracked, clean originals (`git ls-files`, `git status`), otherwise
+   copies. Never replace converted inputs. Before replacing, compare originals
+   with `version-0/`. Check copy names too. If an original changed or a copy
+   exists, pause that delivery and ask. Deliver only the chosen edit files.
+4. Offer to save `criteria.md` next to the set. Ask before overwriting.
 5. Tell me when I can delete the review folder.
 
 ## Rules for the whole run

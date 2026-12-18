@@ -3,10 +3,11 @@
 ## Scorecard
 
 Count the same way every time, so that reviews can be compared. Count only
-files git tracks (`git ls-files`). Leave out lock files and the folders
+files in the reviewed commit (project files for a review without git). Leave out lock files and the folders
 `renv/`, `node_modules/`, `.venv/`, `dist/`, `_site/` and `.quarto/`. If you
-leave out anything else (data, for example), write it in the **Scorecard
-leaves out** line of `PROCESS-REVIEW.md` and leave out the same next time.
+leave out anything else (data, for example), record it in `scorecard.md`.
+In Step 6 only, save it in the **Scorecard leaves out** line of
+`PROCESS-REVIEW.md`. Leave out the same next time.
 
 | Measure | How to count |
 |---|---|
@@ -14,12 +15,20 @@ leaves out** line of `PROCESS-REVIEW.md` and leave out the same next time.
 | Lines | lines in tracked text files (`grep -Ic ''` skips binary files) |
 | Agent instructions | lines in agent instruction files read every session (`AGENTS.md`, `CLAUDE.md` and the like, plus files they include) |
 | Checks | hooks + CI jobs + check, lint and test scripts + review steps that agent instructions require |
-| Plan files | roadmaps, todo lists, progress logs, handoff notes |
+| Plan files | distinct files containing a project roadmap, task list, progress log or handoff plan |
+
+Count each path once, including old plans and planning sections inside
+other files such as a README. A passing mention, review history, reminder
+or list of past decisions alone does not qualify. List the paths and the
+qualifying section for each in `scorecard.md`. If the earlier method is
+unknown or differs, flag the totals as potentially incomparable. Do not
+infer a change in workload from that difference.
 
 ## Recommendation
 
 Only items that pass all six tests reach the report.
-- **Do it:** the checker confirmed it, and the risk is low or medium.
+- **Do it:** the checker confirmed it, the risk is low or medium, and
+  no choice is left for the owner alone.
 - **Your call:** the checker is doubtful, the risk is high, or it depends on
   a choice only the owner can make (the roadmap, taste, other people).
 
@@ -70,5 +79,7 @@ process share of commits. With a focus, also heavy parts outside it.>
 <Lenses that failed, folders not read, anything a reviewer skipped.>
 ```
 
-When no item passes, the report is only the scorecard, the track record,
-"Nothing worth changing", and the "Considered and dropped" list.
+When no item passes, keep the focus, scorecard, track record,
+"Considered and dropped" list and any questions about past decisions.
+Say "Nothing worth changing" for a complete review. Otherwise say what
+could not be checked under "Not checked".

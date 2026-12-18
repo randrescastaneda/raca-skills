@@ -4,9 +4,15 @@ Read this before starting any reviewer in Step 3.
 
 ## Which model reviews
 
+Check that a helper can read the set and write the working copies and
+findings. Start a fresh session with only the filled brief. If the agent
+cannot provide such a helper, use the no-helper route below.
+
 - **Claude Code:** pass the model on each dispatch, alternating: round 1
   `opus`, round 2 `fable`, round 3 `opus`, and so on. Different models miss
-  different things, and a model tends to agree with itself.
+  different things, and a model tends to agree with itself. If you know
+  one is unavailable, use the other. If neither is available, use your own
+  model. Note substitutions in the report.
 - **Other agents (Codex and any other):** first check whether you can see
   which models are available and choose one for a helper. If you can, pick a
   strong one, different from the previous round's when possible. If you

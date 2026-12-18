@@ -7,7 +7,8 @@ Read this before writing `report.md`. It has the label rules and the layout.
 Before labeling, check each change item yourself against `criteria.md` and
 `version-0/`:
 - Is the problem the reviewer named real? Read the quoted passage in the
-  original.
+  original. For a problem introduced during review, check the earlier
+  round’s copy and judge the final change against the original.
 - Does the new text still say what the original meant?
 - Does it respect every guardrail?
 
@@ -25,7 +26,8 @@ Mark the item **confirmed** if all three hold without doubt. Mark it
 | **Do not accept** | Failed, always, even if another label also fits. This includes a change to meaning, a number or a claim without support, a broken guardrail, or evidence that does not hold up. |
 
 If a change mixes a good fix with a bad side effect, split it into two
-items when you can. If you cannot, label it Your call and explain.
+items when you can. If you cannot, label it Do not accept if any check failed, otherwise
+Your call. Explain why.
 
 ## Layout of report.md
 

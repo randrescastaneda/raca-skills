@@ -54,7 +54,8 @@ project, Claude Code runs `references/due.sh` from this skill. The script reads
 `PROCESS-REVIEW.md` and git. It prints nothing unless a review is due. When
 one is due, it prints one line, and Claude mentions it once at the end of
 its first reply and asks whether to run `/raca-process-review`. It never
-starts the review itself.
+starts the review itself. If the memory file is missing, explain that
+reminders stay silent until a review saves it.
 
 **What could go wrong.** The question may come at a busy moment; it is
 asked once per session. If the skill folder moves, the script is not found
@@ -63,14 +64,17 @@ break other settings, so merge, never overwrite.
 
 **Install,** only after I say yes:
 1. Check whether `.claude/settings.local.json` in the project already runs
-   `due.sh`. If it does, the reminder is installed: say so and stop.
-2. Add the block below. If the file exists, merge it into the `hooks` that
+   `due.sh`. If it does, say so and stop. If git tracks this file, stop
+   before editing and explain that the settings would be shared.
+2. Keep personal settings out of commits. Before saving, check with
+   `git check-ignore -q .claude/settings.local.json`. If needed, add that
+   path to the local exclude file (`git rev-parse --git-path info/exclude`).
+   If git still does not ignore it, stop and tell me.
+3. Add the block below. If the file exists, merge it into the `hooks` that
    are there and keep everything else. Show me the change before saving.
-3. This file holds personal settings and must not be committed. Check with
-   `git check-ignore -q .claude/settings.local.json`. If git does not
-   ignore it, add that path to `.git/info/exclude`.
-4. Test: run the command from the project folder. Right after a review it
-   should print nothing and end without error.
+4. Test the command from the project folder. Compare its result with the
+   recorded limits. A focused review can leave the full review due.
+   Without any new commits, the script stays silent.
 
 ```json
 {
@@ -95,7 +99,10 @@ not repeat within the same piece of work.
 
 **Undo:** delete that block from `.claude/settings.local.json`.
 
-**Change the limits:** edit the **Due after** line in `PROCESS-REVIEW.md`.
+**Change the limits:** on request, update the **Due after** line in
+`PROCESS-REVIEW.md` on the review branch in Step 6. Keep all three limits
+and their units. The script uses the defaults for any omitted limits.
+If asked later, keep the same branch and approval rules.
 
 **Other agents:** no reminder. Each review ends by saying when the next one
 is due.

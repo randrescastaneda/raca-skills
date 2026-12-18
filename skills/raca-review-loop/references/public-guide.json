@@ -8,6 +8,7 @@
   "options": {
     "interview": "Agree on criteria through a short interview",
     "vague": "Turn vague wishes into checkable criteria",
+    "pasted": "Review text pasted into the chat",
     "several-files": "Review several related files together",
     "folder": "Review a whole folder",
     "context": "Mark files as context only",
@@ -93,7 +94,7 @@
     {
       "title": "Default review of a plan",
       "prompt": "/raca-review-loop research-plan.md",
-      "result": "Up to four rounds. In Claude Code, reviewer models alternate. The loop stops early when a round finds no major problem.",
+      "result": "Up to four rounds. In Claude Code, reviewer models alternate when available. The loop stops early when a round finds no major problem.",
       "covers": [
         "standard"
       ]
@@ -169,7 +170,15 @@
       "covers": [
         "apply"
       ]
+    },
+    {
+      "title": "Review a pasted memo",
+      "prompt": "/raca-review-loop Review this pasted memo. “The survey results are ready for discussion.”",
+      "result": "The agent saves the pasted text as pasted.md in the review folder and treats it as one file.",
+      "covers": [
+        "pasted"
+      ]
     }
   ],
-  "sourceRevision": "10f4339861ad234d7cfce75d8711956583f1c79bbb8b96fffcba38a632959153"
+  "sourceRevision": "c55cb2b072dde95a05a190b45931ce9a3be29b2089d6997afa346f1cd8670c46"
 }

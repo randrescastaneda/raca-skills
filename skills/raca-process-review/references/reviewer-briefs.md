@@ -1,11 +1,17 @@
 # Reviewer briefs
 
-The coordinator fills `<project>`, `<review-folder>`, `<lens>` and
+The coordinator fills `<project>`, `<review-folder>`, `<commit>`, `<lens>` and
 `<focus>` wherever they appear. `<focus>` is the area and instructions the
 owner gave, or "none: the whole project". Send each reviewer the common part, the six tests and its own
 lens section. Send the checker the checker brief and the six tests. Each
 brief must stand alone, because a reviewer sees nothing but the brief and
 the files it names.
+
+Without git, tell the owner this is a report only, even with "apply all".
+Use the project files for the review and scorecard, with the usual exclusions.
+Replace the git instructions in every brief with that scope. Omit history,
+mark missing evidence, and keep all six tests. End at the report with the
+usual due line in days. No branch, project changes or reminder.
 
 ---
 
@@ -22,13 +28,13 @@ place, with evidence. A checker will then try to prove each finding wrong.
   delete anything in it, and do not run anything that writes there
   (builds, installs, tests that write files). Reading commands, `git log`
   and read-only `gh` commands are fine.
-- Review only what git tracks. Uncommitted work is still being shaped.
+- Review the commit `<commit>` only. Leave out uncommitted work.
 - In `<review-folder>`, read `roadmap.md` (where the project is going and
   what the owner decided recently) and `scorecard.md` first. Write nothing
   there: return your findings as your reply, and the coordinator saves them.
 - `<project>/PROCESS-REVIEW.md`, if it exists, has a **Kept** list: items
-  the owner chose to keep. Propose one again only if you can name what has
-  changed since.
+  the owner chose to keep. If you can name what changed since, raise it
+  under "Questions for the owner". Keep it out of the removal list.
 
 **Focus:** `<focus>`
 - Read the whole project, because something in the focus area may be used
@@ -143,8 +149,8 @@ every item of these kinds:
   (`.github/workflows/`), and check, lint and test scripts.
 - **Review steps:** any instruction that adds a reviewer, an approval, a
   second pass or a sign-off to the work.
-- **Plan and status files:** roadmaps, todo lists, progress logs, handoff
-  notes.
+- **Plan and status files:** use the plan file list in `scorecard.md`.
+  Flag omissions using the counting rule in `report-template.md`.
 
 For each item, answer:
 1. What problem does it guard against, or what job does it do?
@@ -208,7 +214,7 @@ commands, `git log` and read-only `gh` commands are fine. Write no files:
 return your result as your reply, and the coordinator saves it.
 
 **Files**
-- The project, read-only: `<project>`. Only what git tracks is in scope.
+- The project, read-only: `<project>`. Review only commit `<commit>`.
 - `<review-folder>/candidates.md`: the numbered proposals. The full
   evidence is in the `findings-*.md` files in the same folder.
 - `<review-folder>/roadmap.md`: where the project is going, and recent
