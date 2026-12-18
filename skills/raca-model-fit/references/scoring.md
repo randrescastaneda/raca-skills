@@ -29,9 +29,18 @@ tokens, time or tool calls.
 | Time | from the platform, or start and end times |
 | Tool calls / turns | from the platform, if it reports them |
 | Checks pass | run the task's tests or commands in the run's folder |
-| Out-of-scope files | `git status --porcelain` in the copy, against the allowed list |
+| Out-of-scope files | Compare the full list of changes with the allowed list |
 | Size of change | `git diff --shortstat HEAD` in the copy; words for writing |
 | Format limits | count lines, words, sections against the brief |
+
+Record the contestant’s changes before running checks, so test output
+does not count against it. Take the Step 5 snapshot before measuring
+lines. Use `git status --porcelain` for the list of files. Compare
+ignored files with the starting inputs too. Include any
+changes to them in the counts and the record for the judge.
+Without git, use the file comparison in `platforms.md` for counts and code.
+Leave the required `.model-fit-note.md` and the coordinator’s manual brief
+out of the task output. Report a changed brief or missing note separately.
 
 A failed check or an out-of-scope file is a fact. Pass it to the judge as
 a fact ("tests: 2 of 14 fail; file R/old.R changed, not allowed"). Do not
@@ -39,7 +48,9 @@ let the judge decide whether it happened.
 
 ## Protections
 
-- **Bar fixed first.** Checklists are locked before any run (Step 2).
+- **Bar fixed first.** Before dispatch or judging, compare the task files
+  with the locked plan. Only run paths and recorded checklist corrections
+  from Step 2 may differ. Resolve any other mismatch from the locked plan.
 - **No comparison.** One fresh judge per output. It never sees the other
   outputs, so it cannot rank them.
 - **Blind codes.** Each output gets a random code, such as `K7`, different
@@ -49,7 +60,7 @@ let the judge decide whether it happened.
   as is, including the contestant's note.
 - **Length is not quality.** The judge brief says so, and scope items make
   extra material a flaw.
-- **Evidence for every fail.** A failed item without a real quote or line
+- **Evidence for every fail.** A failed item without a quote, line or measured fact
   is sent to a new judge.
 - **Judge model.** Use a strong model (Opus in Claude Code) so judges catch
   real errors in small-model work. If the judge's family is the same as a
@@ -62,8 +73,9 @@ let the judge decide whether it happened.
 You are grading one output against a fixed checklist. You do not know who
 or what produced it, and it does not matter.
 
-Read: the task brief at <path>; the checklist at <path>; the facts the
-coordinator measured: <facts>; the output at <path>. <If a replayed
+Read only the task brief at <path>, the checklist at <path>, the original
+task inputs needed to check it at <paths, or none>, the facts the
+coordinator measured (<facts>) and the output and note at <paths>. <If a replayed
 commit:> One correct answer is at <path>. Other answers can be just as
 correct. Use it only to check correctness, never as a style to match.
 
@@ -86,13 +98,24 @@ line.
 
 ## The decision
 
-For each kind of work, in this order:
+For each kind of work, first check the evidence of actual effort. An
+inherited, omitted or unavailable setting is `unknown` unless the platform
+or operator confirms what ran. A planned setting alone proves nothing.
+Show such verdicts by task, with effort unknown. Exclude them from ranking,
+effort comparisons, follow-up eligibility and model recommendations.
+If none qualify, report quality alone, leave the table without data rows
+and say what needs confirmation. Keep the original records intact.
+
+For settings with confirmed effort, in this order:
 1. Keep the contestants that passed **every** run of **every** task of
-   that kind. "Fix" is not a pass.
+   that kind at that same actual effort, with the planned repeats. Exclude
+   partial tests from the ranking. "Fix" is not a pass.
 2. Among them, recommend the one that uses the least of my usage limit:
    tokens times the model's price per token. Token counts alone mislead,
    because every helper pays the same start-up cost. If two are close
-   (within about 20%), prefer the cheaper model.
+   (within about 20%), prefer the cheaper model. Without comparable token
+   counts or prices, report quality only. In that case skip all cost-based
+   choices below and list the passing settings instead.
 3. If no contestant passed everything, say so. Recommend the one with the
    most passes, and list what each one missed. If every miss was a "Fix",
    say that a quick review is needed whatever the model, and recommend the
@@ -100,11 +123,11 @@ For each kind of work, in this order:
 4. If every contestant passed every task of a kind, the cheapest model wins,
    but say that harder work of that kind was not tested.
 
-A contestant is a model **and** an effort. Rank them by cost the same way:
-haiku-low before haiku at default, before sonnet-low, and so on, unless
-the measured tokens say otherwise. When round 2 shows that more effort
-fixed a failure, say so: in the routing table, "step up" then means effort
-first, model second.
+A contestant is a model **and** an effort. Rank them by cost: a model's
+`low` (only from the optional round 2) before its own default, before
+`high`, and so on, unless the measured tokens say otherwise. When round 3
+(step-up) shows that more effort fixed a failure, say so: in the routing
+table, "step up" then means effort first, model second.
 
 The coordinator's own work (writing the brief, reviewing) costs the same
 for every contestant on a task, so it does not change the ranking. Report
@@ -131,8 +154,12 @@ Give a confidence label in plain words:
 <The section to paste into AGENTS.md; see below.>
 
 ## By task
-| Task | Kind | Level | haiku-low | sonnet-low | opus-low | round 2 |
-| replay-weights-fn | R code | hard | 1 of 2, 1 Fix | 2 of 2 | 2 of 2 | haiku default: 2 of 2 |
+| Task | Kind | Level | haiku | sonnet | opus | lower | step-up |
+| replay-weights-fn | R code | hard | 1 of 2, 1 Fix | 2 of 2 | 2 of 2 | sonnet low: 2 of 2 | haiku high: 2 of 2 |
+"haiku", "sonnet" and "opus" are each at their own default effort (round
+1); "lower" and "step-up" are blank unless that round ran for this task.
+For named contestants, replace those columns with one per actual model
+and effort tested. Keep each effort separate.
 Tokens per run (average) and time under each cell. Coordinator cost per
 task (brief and review), estimated, in a last column.
 
@@ -169,8 +196,11 @@ Work not listed: score it with raca-dispatch.
 Re-test when the models change or the work changes.
 ```
 
-Effort is `low`, `default` or `high`.
+Each row requires confirmed effort of `low`, `default` or `high`.
 
-Use only kinds of work the test covered. "Step up when" comes from where
+List only qualifying rows. Exclude named `low` runs from the table.
+Keep partial retries and fallback suggestions
+in the report, outside the tested table. If costs cannot be compared,
+show the passing choices and ask which to keep. "Step up when" comes from where
 the smaller model started to fail; if nothing failed, use the edge of what
 was tested.

@@ -1,6 +1,10 @@
 # Starting a helper with a chosen model and effort
 
-Check what this agent offers before the first dispatch. If a model does not
+Check which models and settings this session can actually use before
+dispatch. For each part, use a helper or command below only if it can
+select that model. Never pass a Claude model to a Codex command. If
+neither route can run it, do the part yourself as below. For the required
+R = 2 review, check for a fresh Opus reviewer first. If a model does not
 accept an effort level, run it at its default and write "default (not
 supported)" in the log. Never guess token counts; write "unknown".
 
@@ -19,9 +23,8 @@ notice gives total tokens, time and tool uses; log them then.
 Two things to know:
 - A helper also loads the project rules and the owner's own instructions,
   so the brief need not repeat them.
-- Agent definition files can also fix a model and effort in their
-  frontmatter (`model:`, `effort:`). If the project has such agents for a
-  kind of work, they are part of its routing; use them.
+- Check the role's permissions (which tools it can use) and available
+  settings. Record the actual model and effort, including a default.
 
 ## Codex
 
@@ -36,10 +39,14 @@ the same way: `claude -p "<brief>" --model <model> --output-format json`,
 with the effort flag `--effort <level>` (check `claude --help`). Use the
 narrowest permission mode that lets it edit the work folder.
 
-## Kilo Code and other agents
+## T3 Code, Kilo Code, GitHub Copilot and Posit Assistant
+
+In T3 Code, check the tools of the agent in this session. Follow its
+instructions above where possible.
 
 Check whether the agent can start sub-tasks on a chosen model (for
 example a mode tied to a model) and whether it reports their tokens. If
 yes, use that. If it has a shell and a CLI agent is installed, use the
 command-line route above. If neither, do the parts yourself in order, and
-say that dispatching was not available.
+say that dispatching was not available. Hold high-risk parts if the
+required reviewer is unavailable.

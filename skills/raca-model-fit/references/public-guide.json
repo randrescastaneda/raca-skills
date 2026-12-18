@@ -3,7 +3,7 @@
   "category": "Workflow",
   "icon": "chart",
   "summary": "Test which model and effort level handle your project’s tasks at the lowest cost.",
-  "intro": "General advice about models and effort does not tell you what is enough for your project. This skill builds realistic test tasks from the project, often by replaying past commits so a known-good answer exists, and writes each one as a detailed brief, the way a coordinator briefs a helper. It first runs every task on Haiku, Sonnet and Opus at low effort, each in its own copy of the project, and measures tokens, time, failed checks and out-of-scope changes. Any model that fails a task tries again at its default effort, because more effort should come before a bigger model. Blind judges grade each output alone against a checklist fixed before any run, so polish and length earn nothing and extra work counts against a model. The answer is the cheapest model and effort that cleared the bar every time. The main product is a routing table, ready to paste into AGENTS.md, that raca-dispatch reads whenever your main session hands work to helpers. It costs many tokens, so it shows an estimate and waits for your OK first.",
+  "intro": "General advice about models and effort does not tell you what is enough for your project. This skill builds realistic test tasks from the project, often by replaying past commits so a known-good answer exists, and writes each one as a detailed brief, the way a coordinator briefs a helper. It first runs every task on Haiku, Sonnet and Opus at each model's own default effort, each in its own copy of the project, and measures tokens, time, failed checks and out-of-scope changes. Any model that fails a task tries again at high effort, because more effort should come before a bigger model; any model that passes every task of a kind can optionally be tried once more at low effort, which is the only way low earns a place in the routing table. Blind judges grade each output alone against a checklist fixed before any run, so polish and length earn nothing and extra work counts against a model. With comparable costs and verified effort, the answer is the cheapest qualifying setting. Unverified effort supports quality reporting only. The main product is a routing table, ready to paste into AGENTS.md, that raca-dispatch reads whenever your main session hands work to helpers. It costs many tokens, so it shows an estimate and waits for your OK first.",
   "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-model-fit in Claude Code or $raca-model-fit in Codex, optionally followed by a size (light, standard, deep), the kinds of work to test, your own contestants (such as haiku-low sonnet opus-high), manual, or judge <folder>.",
   "options": {
     "standard": "Standard test (default)",
@@ -15,15 +15,16 @@
     "manual": "Run the tasks by hand in any agent",
     "judge": "Judge outputs you ran by hand",
     "spot-check": "Read one passed output yourself",
-    "keep": "Save the routing table for raca-dispatch"
+    "keep": "Save the routing table for raca-dispatch",
+    "lower": "Check whether a pass still holds at low effort"
   },
   "examples": [
     {
       "title": "Test the usual work in a project",
       "prompt": "/raca-model-fit",
       "then": "Go ahead.",
-      "result": "It warns that the test is expensive, reads the project rules, recent history and any dispatch log, and asks which kinds of work you do most there. You answer R data cleaning and README writing. It proposes five tasks at easy and hard levels, three of them replays of past commits, each with a detailed brief and a checklist. It estimates the cost and waits for your OK. Then it locks the plan, runs every task twice on Haiku, Sonnet and Opus at low effort, and has a fresh judge grade each output alone.",
-      "sample": "| Kind of work | Use | Confidence | Instead of | Cost compared |\n| R data cleaning | sonnet, low | Good | opus, default | about 1/4 of the usage |\n| README writing | haiku, low | Good | opus, default | about 1/10 of the usage |\n\nHaiku missed on the hard cleaning task at low effort (1 of 2 runs):\nit dropped households with zero weight, which the brief said to keep.",
+      "result": "It warns that the test is expensive, reads the project rules, recent history and any dispatch log, and asks which kinds of work you do most there. You answer R data cleaning and README writing. It proposes five tasks at easy and hard levels, three of them replays of past commits, each with a detailed brief and a checklist. It estimates the cost and waits for your OK. Then it locks the plan, runs every task twice on Haiku, Sonnet and Opus at each model's own default effort, and has a fresh judge grade each output alone.",
+      "sample": "| Kind of work | Use | Confidence | Instead of | Cost compared |\n| R data cleaning | sonnet, default | Good | opus, default | about 1/4 of the usage |\n| README writing | haiku, default | Good | opus, default | about 1/10 of the usage |\n\nHaiku missed on the hard cleaning task at default effort (1 of 2 runs):\nit dropped households with zero weight, which the brief said to keep.",
       "covers": [
         "standard",
         "kinds"
@@ -33,7 +34,7 @@
       "title": "A cheap first look",
       "prompt": "/raca-model-fit light",
       "then": "OK, run it.",
-      "result": "Three tasks, one run per model. The report labels every result as a first signal only, because one run cannot tell a lucky pass from a reliable one.",
+      "result": "Three tasks, one run per task per model at each effort tested. If you name more kinds than fit, it asks you to narrow the list or change size. The report labels every result as a first signal only, because one run cannot tell a lucky pass from a reliable one.",
       "covers": [
         "light"
       ]
@@ -42,7 +43,7 @@
       "title": "In an agent that cannot pick models",
       "prompt": "/raca-model-fit manual",
       "then": "All done, the token counts are in each meta.json.",
-      "result": "It designs and locks the tasks as usual, writes one brief per run, and gives you a table: run code, model to use, and a prompt to paste into a new session. You run each one and note the tokens the agent reports.",
+      "result": "It designs and locks the tasks as usual, writes one brief per run, and gives you a table: run code, model to use, and a prompt to paste into a new session. You run each one and note the tokens the agent reports. After each round use judge with that date folder. The agent prepares any further approved runs before the final report.",
       "covers": [
         "manual"
       ]
@@ -51,8 +52,8 @@
       "title": "Does more effort fix it, or does it need a bigger model?",
       "prompt": "/raca-model-fit standard",
       "then": "Go ahead.",
-      "result": "In round 1, Haiku at low effort fails the hard R task twice, while Sonnet at low effort passes. Round 2 reruns only Haiku on that task at its default effort, and it passes both times. The report says that for this kind of work, the step up is more effort on Haiku, not a bigger model, and the routing table says so.",
-      "sample": "| Task | haiku-low | sonnet-low | opus-low | round 2 |\n| replay-weights-fn | 0 of 2 | 2 of 2 | 2 of 2 | haiku default: 2 of 2 |",
+      "result": "In round 1, Haiku at its own default effort fails the hard R task twice, while Sonnet at default passes. The step-up round reruns only Haiku on that task at high effort, and it passes both times. The report shows that more effort fixed this task. Haiku at high effort can win a row only if it passed every task of this kind at high effort.",
+      "sample": "| Task | haiku | sonnet | opus | step-up |\n| replay-weights-fn | 0 of 2 | 2 of 2 | 2 of 2 | haiku high: 2 of 2 |",
       "covers": [
         "ladder",
         "standard"
@@ -62,7 +63,7 @@
       "title": "Test your own choices",
       "prompt": "/raca-model-fit deep haiku-low sonnet-low sonnet-high",
       "then": "Yes, go ahead.",
-      "result": "Six tasks, three runs each, with only the three contestants you named. With more runs, the report can say whether Sonnet at low effort passed every time, or whether high effort was needed.",
+      "result": "Six tasks, three runs each, with only the three contestants you named. With more runs, the report can say whether Sonnet at low effort passed every time, or whether high effort was needed. A named low test alone cannot put low effort in the routing table.",
       "covers": [
         "deep",
         "contestants"
@@ -71,7 +72,7 @@
     {
       "title": "Judge the runs you did by hand",
       "prompt": "/raca-model-fit judge .model-fit/2026-12-18",
-      "result": "It measures each run (checks, out-of-scope files, size of the change), sends each output to a fresh blind judge, and writes the report. If some token counts are missing, the report says efficiency could not be compared for those runs.",
+      "result": "It measures each run (checks, out-of-scope files, size of the change), sends each output to a fresh blind judge, and writes the report. Missing usage or prices prevent cost comparisons. When actual effort is unconfirmed, the report shows quality with effort unknown and omits that setting from its recommendations and routing table.",
       "covers": [
         "judge"
       ]
@@ -87,7 +88,18 @@
         "standard"
       ],
       "sample": "## Models for helpers\nTested on 2026-12-18 with /raca-model-fit (standard, 2 runs each).\n| Work | Model | Effort | Step up when |\n| Small doc edits | haiku | low | the text needs judgement across files |\n| R data checks | haiku | low | the change touches more than 2 files |\n| Long docs from a spec | sonnet | low | always review; effort to default first |\nWork not listed: score it with raca-dispatch."
+    },
+    {
+      "title": "Checking whether low effort is enough",
+      "prompt": "/raca-model-fit standard",
+      "then": "Yes, add the lower round too.",
+      "result": "Sonnet passes every task of the README-writing kind at its default effort. Because you asked for the optional lower round, it reruns those same tasks once more on Sonnet at low effort. They still pass, so the routing table can recommend sonnet at low effort for that kind of work, tested rather than assumed.",
+      "sample": "| Task | haiku | sonnet | opus | lower |\n| readme-row | 2 of 2 | 2 of 2 | 2 of 2 | sonnet low: 2 of 2 |",
+      "covers": [
+        "lower",
+        "standard"
+      ]
     }
   ],
-  "sourceRevision": "2ef7bdaf93cc474c513e86f29bacb66435c6af2f121c605eeb624e8f04eee1ba"
+  "sourceRevision": "de75325f26d0bc0ae3b51b4916d5cf5edc44b2f0903906224a4b6f721286e95d"
 }

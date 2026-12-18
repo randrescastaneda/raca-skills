@@ -43,7 +43,8 @@ test can only show what its tasks ask for.
    project's real data, a section of docs, a review of a real file.
 
 Writing tasks (docs, summaries, emails, reviews) write their output to a
-file in the run folder and do not touch the project.
+file inside the copy. The coordinator saves that file in the run folder
+for judging. Contestants leave the real project untouched.
 
 ## The contestant brief
 
@@ -57,7 +58,8 @@ Task: <what to do, in plain words, and why it matters>
 Context: <the files to read first; the project rules file to follow>
 Instructions:
 - <each explicit instruction: allowed files, format, length, limits>
-- Do not commit. Leave your changes in the working folder.
+- The required note below is also allowed. Do not commit. Leave your
+  changes in the working folder.
 - Do not sign your work or name the model you are.
 Done means: <what must be true at the end>
 When done, write a short note in <copy folder>/.model-fit-note.md: what
@@ -73,6 +75,11 @@ For each task, write 4 to 8 items. Each item is a yes/no question a judge
 can answer with a quote or a line number. Mark each item:
 - **Must:** failing it means the output is not usable as is.
 - **Should:** a real flaw, but small enough to fix in a few minutes.
+
+Before locking, include the applicable skill limits in the brief and
+checklist. Define how to count words and lines, including blank lines.
+For explanations, check that the evidence supports every claimed effect
+and count, even when the main result is correct.
 
 Always include these items, adapted to the task:
 - Does it do what was asked? (Must)
@@ -90,10 +97,15 @@ model and cost tokens.
 
 ## Cost estimate
 
-Runs = tasks × contestants × repeats, plus round 2 (count it as up to one
-third more, since only failed runs repeat). Judges = one per run.
-Low effort usually spends fewer tokens than the default; the start-up cost
-below does not change with effort.
+Runs = tasks × contestants × repeats for round 1 (each model at its own
+default), plus round 2 (optional "can it go lower" check, only for
+passes) and round 3 (step-up, only for failures). If one third of runs
+qualify, add one third more. For the upper estimate, allow each
+default run to repeat at high on failure or at low on a qualifying pass
+if approved. Count only the named settings for custom tests. Judges = one per run,
+rounds 2 and 3 included. Round 1 runs at default; `low` (round 2) usually
+spends fewer tokens than default, and `high` (round 3) more. The start-up
+cost below does not change with effort.
 
 Every helper first pays a **start-up cost**: the tokens it spends loading
 its instructions before it does any work. In Claude Code this was about

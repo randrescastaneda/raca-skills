@@ -46,10 +46,14 @@ Type `/raca-model-fit` (Claude Code) or `$raca-model-fit` (Codex), then:
   build tasks only of those kinds.
 - contestants, written as model or model-effort (`haiku-low sonnet
   opus-high`; a model alone runs at its default effort). Without this, use
-  the effort ladder in Step 2.
+  the effort ladder in Step 2. Named settings replace that ladder. A
+  named `low` test shows quality and cost when measured. Only the optional
+  lower round can qualify `low` for the routing table.
 - `manual`: for agents that cannot start helpers on a chosen model. Write the
   briefs and tell me how to run them by hand (`references/platforms.md`).
-- `judge <folder>`: judge and report on outputs I ran by hand.
+- `judge <folder>`: resume at Step 5 with the locked plan and completed
+  runs there. Check the plan against `lock.txt` first. If it is missing or
+  changed, stop and tell me. Keep the key and usage records away from judges.
 
 ## Step 0: Warn about the cost
 
@@ -61,7 +65,7 @@ anything runs.
 ## Step 1: Learn the project
 
 Read the project's rules (AGENTS.md, CLAUDE.md, README) and its structure,
-plus the last 20 commits (`git log --oneline -20`). Then ask me, at most two
+plus the last 20 commits if available (`git log --oneline -20`). Ask at most two
 questions at a time:
 1. Which kinds of work I do here most (for example writing R code, fixing
    bugs, writing docs, reviewing, data analysis), unless I named them.
@@ -73,8 +77,10 @@ there are the ones most worth testing.
 
 ## Step 2: Design the test, and lock it
 
-Follow `references/tasks.md`. For each kind of work, design tasks at
-different difficulty levels. Give each task a brief, a **checklist** (what
+Follow `references/tasks.md`. If the required mix will not fit the chosen
+size, ask me to narrow the kinds or change size before locking the plan.
+For each kind, design tasks at different difficulty levels. Give each task
+a brief, a **checklist** (what
 "good enough" means, item by item), its limits, and its checks. Prefer
 **replayed commits**: a past change done again from the commit before it,
 so a known-good answer exists. Make at least one task hard enough that a
@@ -83,61 +89,77 @@ check that today's project rules do not give the answer away
 (`references/platforms.md`, "Hints the contestants inherit").
 
 Choose the contestants with the **effort ladder**, unless I named them:
-- Round 1: `haiku`, `sonnet` and `opus`, each at `low` effort. Low is the
-  executor's normal setting when the brief is detailed.
-- Round 2, after round 1 is judged: every model that failed a task runs
-  that task again at its default effort. Effort goes up before the model
-  does, so this shows whether more effort is enough or a bigger model is
-  needed. Skip it when nothing failed.
+- Round 1: `haiku`, `sonnet` and `opus`, each at the model's own
+  **default** effort. This matches the floor raca-dispatch uses: effort
+  never starts below default until a kind of work is tested.
+- Round 2 (optional "can it go lower" check), after round 1 is judged:
+  for each model that passed every task of a kind at default, run that
+  kind once more at `low` effort. This is the only way `low` earns a
+  place in the routing table, and only for kinds of work it was tried
+  on. It adds runs, so offer it in the plan and run it only on my OK.
+- Round 3 (step-up, on failure), after round 1 is judged: every model
+  that failed a task at default runs that task again at `high` effort.
+  Effort goes up before the model does, so this shows whether more
+  effort is enough or a bigger model is needed. Skip it when nothing
+  failed. A retry of only the failed tasks shows whether effort helped.
+  It cannot qualify high effort for a whole kind unless it covered every task.
 
-If a model does not accept an effort level, it runs at its default; say
-so in the plan and the report.
+Use the chosen size's repeat count in each round. Check available models
+and efforts first (`references/platforms.md`). If a model is missing, offer
+manual mode or a revised plan. Record unavailable controls. Avoid duplicate runs.
+Unverified effort is unknown. Only confirmed settings can earn a routing row.
 
-Write `.model-fit/<date>/plan.md` with the tasks, the checklists, the
+Before writing in git, exclude `.model-fit/` locally (`git rev-parse --git-path info/exclude`).
+Check that git ignores it. Stop if it is tracked or exposed. Use a fresh date
+folder. If taken, use an unused suffix throughout.
+Write `.model-fit/<date>/plan.md` with the tasks, briefs, checklists, the
 contestants, the runs, and the cost estimate (formula in
 `references/tasks.md`). Show me a short table: task, kind, level, what it
 checks. Then give the estimate. Wait for my OK.
 
 After my OK, the plan is **locked**. Record its fingerprint
 (`shasum plan.md`) in `.model-fit/<date>/lock.txt`. Do not change the
-bar after seeing outputs. Changing it then would let the results decide
-what "good" means. If a checklist turns out to be wrong, fix it for every
-output and judge them all again, and say so in the report.
+bar after seeing outputs. If a checklist is wrong, keep the locked plan
+intact. Record the correction separately, judge every affected output
+again with it, and note it in the report.
 
 ## Step 3: Prepare a fair start
 
 - In a git repository: check `git status`. If there are uncommitted
-  changes, tell me and recommend committing first. Add `.model-fit/` to
-  `.git/info/exclude`.
+  changes, tell me and recommend committing first.
+- Check task files against the locked plan (`references/scoring.md`, "Protections").
 - Every contestant gets: the same brief, word for word; the same start;
   its own copy of the project, without git history, so it cannot look up
   a replayed answer (`references/platforms.md`, "Making the copies"); the
   same tools; the effort the plan gives it. It reads and writes only inside
   its copy.
-- Not a git repository: use writing and analysis tasks whose output goes in
-  a file, or copy the folder per run after warning about its size.
+- Without git, use writing or analysis tasks with file outputs, or warn
+  about size before copying the folder per run. Leave out `.model-fit/`.
+  Follow `references/platforms.md` for the starting copy and checks.
+  If git is unavailable, use its file comparison in place of Step 5 git commands.
 
 ## Step 4: Run the contestants
 
-Follow `references/platforms.md` for this agent. Start all runs in the
+Follow `references/platforms.md` for this agent. Start this round’s runs in the
 background at once when the platform allows it. As each one finishes,
 record its tokens, time and number of tool calls in its `meta.json` right
 away: in Claude Code these numbers appear only in the finish notice.
 
 A run that stops because of the platform (rate limit, network) is retried
-once on the same model and noted. A run where the model gives up or
-crashes on its own counts as a fail. That is information about the model.
+once on the same model from a fresh copy and noted. If that fails too,
+mark the test incomplete. A run where the model gives up or crashes on
+its own counts as a fail. That is information about the model.
 
 ## Step 5: Measure what needs no judge
 
-For each run, check what a script or command can check (see
-`references/scoring.md`, "Measured"): the task's tests, files changed
-outside the allowed list, size of the change, the format limits in the
-brief. Write the results in the run's `meta.json`. For code tasks, save
+For each run, save the output before running tests. For code tasks, save
 the full change, new files included, to `runs/<code>/changes.diff` (in the
 copy: `git add -A`, then `git diff --cached HEAD`). Copy the contestant's
-note to `runs/<code>/note.md`. Judges read those files. They do not see
-tokens or time. Efficiency is measured, never guessed.
+note to `runs/<code>/note.md`. Follow `references/scoring.md`, "Measured",
+for ignored files, files outside the allowed list, size and format limits.
+Then run the task's tests. Record results in the run's `meta.json`.
+Judges read the change and note, never `meta.json`, tokens or time.
+Efficiency is measured, never guessed.
 
 ## Step 6: Judge blind
 
@@ -145,11 +167,15 @@ Follow `references/scoring.md`. Every run already has a random code,
 different on every output (`references/platforms.md`), so a judge cannot
 follow one model across tasks. The code-to-model key is in `key.json`; no
 judge reads it. Remove model names and signatures. Start **one fresh
-judge per output**, with only the task, its checklist and that one output. A judge grades against the checklist, not
-against the other outputs.
+judge per output** with only the materials in the judge brief. Each judge
+grades against the checklist, never against the other outputs.
 
-Then check each judge's evidence: every failed item must quote something
-real in the output. Send an item with no evidence back to a new judge.
+Then check every failed item against its quote, line or measured fact.
+Send an item with no evidence back to a new judge.
+
+After each round, use the verdicts to select the next approved runs
+from Step 2. Repeat Steps 3 to 6 for those runs before Step 7. For
+`judge <folder>`, follow the manual handoff in `references/platforms.md`.
 
 ## Step 7: Decide and report
 
@@ -160,15 +186,15 @@ that lost, say exactly what it missed, so I can judge whether that gap
 matters for my work. Say plainly how much one or two runs can prove.
 
 The main product is the **routing table** ("Models for helpers") in the
-report: for each kind of work, the model, the effort, and when to step up.
-raca-dispatch reads it each time it hands a part of a task to a helper,
-so it must use the exact format in `references/scoring.md`.
+report. Follow `references/scoring.md` for confirmed settings only. Leave
+the table empty if none qualify, including in manual and resumed tests.
+Report unknown effort as quality evidence only. Never infer default effort.
 
 Then offer, and wait for my answer:
 1. **Spot check:** open one passed output from the cheapest passing model
    for me to read, so I can trust the verdict myself.
 2. **Keep the answer:** add the routing table to AGENTS.md, or to
    `MODEL-GUIDE.md` with one line in AGENTS.md pointing to it, only on my
-   OK.
+   OK. Only then can raca-dispatch use these results.
 3. **Clean up:** give me the copies folder to delete; it is outside the
    project.

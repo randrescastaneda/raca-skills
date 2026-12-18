@@ -18,27 +18,36 @@ Give each item 0, 1 or 2.
 - 3 to 4: `opus`. Use `fable` only if the routing table says so, or after
   Opus fails on knowledge.
 
-**Effort** depends on how much work and checking it needs (S + C + R):
-- 0 to 2: `low`
-- 3 to 4: the model's default (leave effort unset)
+**Effort** depends on how much work and checking it needs (S + C + R).
+Without a tested row in the routing table, effort never starts below the
+model's **default**: `low` is not a scoring outcome here, only something
+the routing table can grant for a kind of work it has actually tested.
+- 0 to 4: the model's default (leave effort unset)
 - 5 to 6: `high`
 
 These defaults follow published guidance on effort: smaller models suit
 precisely described, routine work; larger ones suit ambiguous or
 unfamiliar work; more effort means more checking and more tokens; start at
 the default and move one step at a time. They are a starting point. A
-project's tested routing table always wins.
+project's tested routing table always wins, and only it can set `low`.
 
 Example: "rename three columns in clean.R as listed, run the tests" with
-the steps all in the brief: D0 K0 → haiku; S0 C0 R1 → low.
+the steps all in the brief: D0 K0 → haiku; S0 C0 R1 → haiku's own
+**default** effort, unless the routing table has a tested row for this
+kind of work that says `low`.
 
 ## The ladder (on Fail)
 
-1. Same model, one effort level up (low → default → high).
+1. Same model, one effort level up: low → default → high. Most parts
+   start at default (see above), so this step is usually default → high;
+   only a part the routing table set to `low` moves to default first.
 2. Next model up (haiku → sonnet → opus → fable), at its default effort.
+   Stop before Fable unless the table calls for it or Opus lacked the
+   knowledge. Use the actual settings available in `platforms.md`.
 
-At most two steps per part. Never skip straight to the top: each step is
-cheaper than the next.
+At most two steps per part. If effort is already high or the next setting
+would repeat the actual run, go to the model step. When no step remains,
+do the part yourself or ask the owner. Keep the R = 2 review.
 
 ## The log
 
@@ -53,7 +62,16 @@ date	project_part	kind	D	K	S	C	R	model	effort	tokens	seconds	verdict	step	note
 
 `kind` is a short name for the kind of work, the same names the routing
 table uses. `step` is 0 for the first try, 1 and 2 for ladder steps.
-`verdict` is pass, fix or fail.
+`verdict` is pass, fix or fail. Mark unscored fields on a tested row as
+`unknown`. Record tool calls in `note` when available.
+
+A hidden-error review (Step 5, parts scored R = 2) logs its own line:
+same `project_part` and `kind`, model `opus`, actual effort (high if
+supported), the executor's `step` (0 for work done by the coordinator), and `note` starting with "hidden-error review:"
+followed by what it found, or "nothing found". When judging a kind of
+work for a step up or down (below), count only executor lines; a
+hidden-error review line is evidence for that part's verdict, not a try
+of its own.
 
 ## The routing table (shared with raca-model-fit)
 

@@ -1,6 +1,6 @@
 # Running contestants on each platform
 
-Read this in Steps 3 and 4. The method is the same everywhere. Only the way
+Read this when planning and in Steps 3 and 4. Only the way
 to start a helper on a chosen model, and to read its token count, changes.
 
 ## Folders and names
@@ -8,20 +8,36 @@ to start a helper on a chosen model, and to read its token count, changes.
 ```
 .model-fit/<date>/            (in the project; excluded from git)
   plan.md, lock.txt, key.json, report.md
-  tasks/   <task>-checklist.md, <task>-reference.*
+  tasks/   <task>-brief.md, <task>-checklist.md, <task>-reference.*
   runs/<code>/   meta.json, note.md, changes.diff (copied in after the run)
   judges/<code>.md
 <copies folder>/<code>/       (outside the project; one copy per run)
 ```
 
+Keep contestants and judges in fresh sessions without the coordinator's
+conversation. If a helper inherits that conversation, use an independent
+command-line session or manual mode. Give judges only the files their
+brief names. Keep the plan, key, raw results and usage records private.
+
 Name every run by its random code from the start (for example `K7`), never
 by model, so no path shows the model to a judge. Copies get the same code.
 `key.json` maps each code to task, model, effort and repeat number. Only
-the coordinator reads it.
+the coordinator reads it. Record the actual effort and how it was confirmed.
+An omitted option may inherit a setting. Record `default` only if the
+platform or operator confirms the model default actually applied. When
+unverified, record `unknown` and retain the requested setting separately.
+Apply this rule to imported results without rewriting their records.
 
 ## Making the copies
 
-Each run gets its own copy of the project at the task's start commit,
+Use a new, empty folder for each run. Without project history, give
+contestants identical copies of the task inputs, leaving out `.model-fit/`
+so the plan, key and other outputs stay private. Use the `git init` steps
+below inside each copy if git is available. Otherwise compare files with
+an untouched starting copy, including additions and deletions. Skip git
+commands throughout. Give judges the changed files and the list of changes.
+
+With project history, each run gets a copy at the task's start commit,
 **without git history**. With history, a contestant on a replayed commit
 could look up the real answer. In the project folder, for each run:
 
@@ -94,11 +110,12 @@ different companies. Do that only when I ask. The same rules apply.
 
 ## Codex as coordinator
 
-If Codex can start helpers on a chosen model, use that. If not, use the
+If Codex can start helpers on the planned model, use that. If not, use the
 command-line route above (Codex CLI for its own models, Claude Code CLI for
-Claude models). Judges can run the same way.
+Claude models). Judges can run the same way. If neither route can use
+the planned models, offer manual mode before locking the plan.
 
-## Kilo Code and other agents
+## T3 Code, Kilo Code, GitHub Copilot and Posit Assistant
 
 First check what this agent can do: can it start helpers or sub-tasks on a
 model you choose, and does it report their tokens? If yes, use that. If it
@@ -110,7 +127,8 @@ them cannot judge efficiency, and the report must say so.
 
 For an agent that cannot start helpers on a chosen model:
 1. Do Steps 1 to 3 as usual. Write each brief into its copy as
-   `.model-fit-brief.md` (add it to the copy's `.git/info/exclude`).
+   `.model-fit-brief.md`. When using git in the copy, add that name to
+   its `.git/info/exclude`. Without git use the file comparison above.
 2. Give me a table: code, model and effort to set (in Claude Code:
    `/model`, then `/effort <level>`), and a prompt to paste in a
    new session of any agent, opened in that copy:
@@ -122,13 +140,16 @@ For an agent that cannot start helpers on a chosen model:
 
    Ask me to note the tokens and time the agent reports when it ends, in
    `runs/<code>/meta.json` or in one line to you.
-3. When all are done, I type `/raca-model-fit judge <date folder>`. Then do
-   Steps 5 to 7.
+3. After each round, I type `/raca-model-fit judge <date folder>` in Claude
+   Code or `$raca-model-fit judge <date folder>` in Codex. Do Steps 5 and 6,
+   then prepare only the follow-up runs due under the locked plan. Repeat
+   until all approved rounds are judged. Only then do Step 7.
 4. Judging without helpers: give me one paste prompt per output for a fresh
    session, built from the judge brief. If I prefer not to, judge in a
    fresh session that has never opened `key.json`, one output at a time,
-   and open the key only after every verdict is written. Say in the report
-   that one judge saw all outputs, so the no-comparison protection was
+   and return the verdicts to the coordinator. Only the coordinator opens
+   the key. Say in the report that one judge saw all outputs, so the
+   no-comparison protection was
    weaker.
 
 If I cannot record tokens, judge quality only, and say in the report that

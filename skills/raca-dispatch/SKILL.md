@@ -33,8 +33,9 @@ Dispatch a part only if at least one holds:
 - it keeps a lot of reading out of your context;
 - it can run in parallel with other parts.
 
-Do small parts yourself. Split the rest into parts that change different
-files, so helpers do not overwrite each other.
+Split work into parts that change different files. Do small parts yourself,
+but first check the cost of a mistake (R in Step 3). For R = 2 keep the
+brief, checks and required fresh reviewer even when doing the work yourself.
 
 ## Step 2: Write a tight brief per part
 
@@ -49,17 +50,22 @@ copying them.
 
 ## Step 3: Choose model and effort
 
-First look for the project's **routing table**: a "Models for helpers"
+Always score R (cost of a mistake) with `references/routing.md`, even
+for a tested row. Look for the project's **routing table**, a "Models for helpers"
 section in AGENTS.md or CLAUDE.md, or a MODEL-GUIDE.md. A row that matches
-this kind of work wins: it was tested in this project. Otherwise score the
-part with `references/routing.md` and use its default table.
+this kind of work wins within its tested limits. If its "Step up when"
+condition applies, take the stated step. If it names only a condition,
+use the ladder in `references/routing.md` before starting. For unlisted work,
+score the part there and use the default table.
 
 Score what is left **after** the brief, not the task as first described.
 
 ## Step 4: Show the plan, then dispatch
 
-Show me one short table, then go on without waiting unless I asked to
-approve dispatches:
+Check availability first (`references/platforms.md`), including the
+reviewer for R = 2. If that review cannot run, flag the part and hold it
+until a fresh reviewer is available. Show me one short table, then go on
+without waiting unless I asked to approve dispatches:
 
 | Part | Model | Effort | Why (one line) |
 
@@ -70,13 +76,28 @@ finish notice.
 
 ## Step 5: Review against the brief
 
-Run the brief's checks. Look at the change only where a check or the
-helper's report points. Rereading everything would cost what the helper
-saved. Judge each part:
-- **Pass:** all checks pass and nothing outside the allowed files changed.
+Run the brief's checks. Check the list of changed files against the brief.
+After a fix, repeat the checks and any required review. Read changes only
+where a check or the helper's report points. Rereading everything would
+cost what the helper saved.
+
+**High-risk parts get a second look.** If a part's R score (cost of a
+mistake) was 2, checks passing is not enough: a test can pass while the
+result is still wrong. Before the verdict, start one fresh reviewer
+helper on `opus` at `high` effort: "Check this change against its brief:
+<brief>. Check results: <actual results>. Look for an error that would pass every
+test and still give a wrong result. Report what you find, or that you
+found nothing." Log it as its own line in `.dispatch/log.tsv`
+(`references/routing.md`); it feeds the verdict below but is not itself
+a try of the part. If it cannot finish, hold the verdict and say why.
+
+Judge each part. A Fail takes priority over a Fix.
+- **Pass:** all checks pass, nothing outside the allowed files changed,
+  and (for R = 2) the reviewer found nothing.
 - **Fix:** one small problem you can fix in a few minutes. Fix it yourself.
   That is cheaper than a new helper.
-- **Fail:** anything more, or the helper stopped and reported a problem.
+- **Fail:** anything more, or the helper stopped and reported a problem,
+  or (for R = 2) the reviewer found a real error.
 
 ## Step 6: Step up only on failure
 
@@ -88,27 +109,40 @@ level. If two steps fail, do the part yourself or ask me.
 
 ## Step 7: Log and learn
 
-Append one line per helper to `.dispatch/log.tsv` in the project (format in
-`references/routing.md`). In a git repository, add `.dispatch/` to
-`.git/info/exclude`.
+Before logging in git, add `.dispatch/` to the local exclude file
+(`git rev-parse --git-path info/exclude`). Verify git ignores the log.
+If tracked or still exposed, report the problem and skip the write.
+Otherwise append one line per helper to `.dispatch/log.tsv` in the project
+(format in `references/routing.md`).
 
-When the log has 5 or more lines for one kind of work, look at them:
+When one kind has 5 or more executor lines, leave out reviews and count
+parts at their starting setting, with retries tied to the original try.
+Apply the same threshold to each starting setting separately:
 - all passed at the chosen level: suggest trying one step down;
 - two or more failed or needed a step up: suggest one step up.
 
 Propose the change to the routing table and make it only on my OK. If the
 evidence is thin, or the models changed since the table was tested,
-suggest `/raca-model-fit` to test it properly.
+suggest `/raca-model-fit` in Claude Code or `$raca-model-fit` in Codex.
+A suggestion below default needs a passing optional lower round there
+before it can become a routing row.
 
 ## How it starts
 
-Only when I type `/raca-dispatch`, followed by the task to split, or
-alone. It is on trial: it runs only on request until a comparison shows it
+Only when I type `/raca-dispatch` in Claude Code or `$raca-dispatch` in
+Codex, followed by the task to split, or alone. It is on trial. It runs
+only on request until a comparison shows it
 saves tokens or time.
+
+After the trial, if it earns its place, the plan is **one rule in my
+global CLAUDE.md** pointing to this skill ("when splitting work among
+sub-agents, use raca-dispatch"), not a setting repeated in every
+project. Until then, this file's own `disable-model-invocation: true`
+stays, and typing its name is the only way in.
 
 ## Typed with no task
 
-If I type `/raca-dispatch` with nothing else, do only the review part of
+If I type the name with nothing else, do only the review part of
 Step 7: read the log, summarise it per kind of work (tries, verdicts,
 step-ups, tokens), and suggest routing changes. Change nothing without my
 OK.
