@@ -11,6 +11,19 @@ import build
 
 
 class CatalogTest(unittest.TestCase):
+    def test_only_the_opening_command_has_agent_syntax(self):
+        for prefix in ("/", "$", ""):
+            markup = build.command(prefix + "raca-demo notes/raca-demo", slug="raca-demo")
+            self.assertEqual(markup.count('data-invoke="raca-demo"'), 1)
+            self.assertIn(">/raca-demo</span> notes/raca-demo", markup)
+        self.assertNotIn("data-invoke", build.command("deeper on 2"))
+        self.assertNotIn("data-invoke", build.command("bash install.sh"))
+
+    def test_sample_tables_escape_guide_content(self):
+        markup = build.reply("| A | B |\n| 2 | <script> |")
+        self.assertIn("<th>A</th>", markup)
+        self.assertIn("<td>&lt;script&gt;</td>", markup)
+
     def test_only_untracked_review_copies_with_originals_are_skipped(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -61,6 +74,8 @@ class CatalogTest(unittest.TestCase):
             self.assertIn('href="skills/raca-demo/"', home)
             self.assertIn("1 example", home)
             page = (dist / "skills/raca-demo/index.html").read_text()
+            self.assertIn('aria-label="Coding agent"', page)
+            self.assertIn('data-invoke="raca-demo"', page)
             self.assertIn('href="#example-1"', page)
             self.assertIn('id="example-1"', page)
             self.assertIn("Check x &lt; 3", page)

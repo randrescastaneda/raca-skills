@@ -4,7 +4,7 @@
   "icon": "loop",
   "summary": "Review drafts in rounds against criteria you set, then choose which edits to keep.",
   "intro": "Agree on what the review should check, then let fresh reviewers on different models revise working copies round after round. Review one file, several related files, or a whole folder. You get a report of every change, its reason, and whether to accept it. Your originals stay untouched until you choose. You always start it yourself, by name.",
-  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-review-loop in Claude Code or $raca-review-loop in Codex, then a file, several files or a folder, and an effort level if you like.",
+  "activation": "Name a file, several files, or a folder. You can also paste a draft. Add light for a quick review or deep for a more thorough one.",
   "options": {
     "interview": "Agree on criteria through a short interview",
     "vague": "Turn vague wishes into checkable criteria",
@@ -33,7 +33,9 @@
       "result": "The agent asks who reads the note, what stage it is at, what must not change and what worries you, two questions at a time. It then proposes three to six ranked criteria written as yes/no questions.",
       "covers": [
         "interview"
-      ]
+      ],
+      "group": "Set criteria",
+      "sample": "Who will read the water policy note? Is this a working draft or a near-final recommendation?"
     },
     {
       "title": "Sharpen a vague wish",
@@ -41,7 +43,9 @@
       "result": "The agent rewrites each wish as a question a reviewer can check, such as “Is every claim in the summary backed by evidence in the body?”, and shows you the rewrite before using it.",
       "covers": [
         "vague"
-      ]
+      ],
+      "group": "Set criteria",
+      "sample": "Could we test clarity with this question? Can the reader identify the decision, its cost, and the proposed deadline in the opening paragraph?"
     },
     {
       "title": "Review a blog series as one",
@@ -49,7 +53,9 @@
       "result": "The agent lists the three posts with their word counts and waits for your confirmation. Every reviewer reads all three in each round, and each finding names its file.",
       "covers": [
         "several-files"
-      ]
+      ],
+      "group": "Select the material",
+      "sample": "| File | Words | Role |\n| part-1.md | 820 | Edit |\n| part-2.md | 970 | Edit |\n| part-3.md | 640 | Edit |\n\nReview these three posts together?"
     },
     {
       "title": "Review a whole folder",
@@ -57,7 +63,9 @@
       "result": "The agent lists the text files in the folder, leaves out hidden files, data, images and build output, and shows the set with a word count before it starts. Over about 30,000 words, context files included, it warns about time and cost and offers to narrow the set.",
       "covers": [
         "folder"
-      ]
+      ],
+      "group": "Select the material",
+      "sample": "I found four draft chapters totaling 8,420 words. I skipped the figures and build directory. Should I review all four?"
     },
     {
       "title": "Keep a background file read-only",
@@ -65,7 +73,9 @@
       "result": "The chapters are marked edit and the style guide context. Reviewers read the style guide but never change it, and any change to it is undone.",
       "covers": [
         "context"
-      ]
+      ],
+      "group": "Select the material",
+      "sample": "The three chapters are editable. I’ll use style-guide.md as a reference and verify that it stays unchanged."
     },
     {
       "title": "Check the series hangs together",
@@ -73,7 +83,9 @@
       "result": "The agent adds whole-set criteria, such as “Does any post repeat what an earlier one already says?”, next to criteria that apply to each post. Text moves between files only if you allow it.",
       "covers": [
         "whole-set"
-      ]
+      ],
+      "group": "Select the material",
+      "sample": "Part 3 repeats the definition from part 1. May I replace the repeated paragraph with a reference to the earlier post?"
     },
     {
       "title": "Reuse earlier criteria",
@@ -81,7 +93,9 @@
       "result": "The agent offers the saved criteria file and skips the interview once you confirm.",
       "covers": [
         "reuse"
-      ]
+      ],
+      "group": "Select the material",
+      "sample": "I found last month’s criteria covering ownership, deadlines, and measurable outcomes. Should I reuse all three?"
     },
     {
       "title": "Quick pass on a near-final memo",
@@ -89,7 +103,9 @@
       "result": "Up to two rounds. Reviewers fix only major problems and list the minor ones.",
       "covers": [
         "light"
-      ]
+      ],
+      "group": "Choose depth",
+      "sample": "Round 1 fixed the missing decision date. Round 2 found no major issues. Two wording suggestions remain in the report."
     },
     {
       "title": "Default review of a plan",
@@ -97,7 +113,9 @@
       "result": "Up to four rounds. In Claude Code, reviewer models alternate when available. The loop stops early when a round finds no major problem.",
       "covers": [
         "standard"
-      ]
+      ],
+      "group": "Choose depth",
+      "sample": "Round 2 found no remaining major problems. I stopped early. The report lists the changes to the timeline and responsibilities."
     },
     {
       "title": "Thorough review of a proposal",
@@ -105,7 +123,9 @@
       "result": "Up to six rounds, fixing major and minor problems. After each round the agent reports one line, such as “Round 2: 3 major and 5 minor fixed; 1 change restored because it changed a number.”",
       "covers": [
         "deep"
-      ]
+      ],
+      "group": "Choose depth",
+      "sample": "Round 2 fixed three major and five minor issues. I restored one edit because it changed the number of participating districts."
     },
     {
       "title": "Review a Word document",
@@ -113,23 +133,29 @@
       "result": "The agent converts the file to Markdown first and tells you the report and the revised version will be in Markdown.",
       "covers": [
         "convert"
-      ]
+      ],
+      "group": "Formats and reviewers",
+      "sample": "I’ll convert concept-note.docx to Markdown for review. The revised draft and the report will both be Markdown files."
     },
     {
-      "title": "Use it in another agent",
+      "title": "Review without helper agents",
       "prompt": "/raca-review-loop strategy.md",
       "result": "In an agent that cannot start helper agents, it runs each round itself from the files only and states in the report that the rounds were not independent.",
       "covers": [
         "no-helpers"
-      ]
+      ],
+      "group": "Formats and reviewers",
+      "sample": "This agent can’t launch independent reviewers. I’ll run each round from the files and disclose that the same agent reviewed every round."
     },
     {
-      "title": "Pick reviewers in another agent",
+      "title": "Choose a reviewer model",
       "prompt": "/raca-review-loop proposal.md",
       "result": "In a coding agent with helpers other than Claude Code, it checks whether it can see the available models and choose one for a helper. If it can, it picks a strong one, different from the previous round’s when possible. If not, reviewers run on its own model.",
       "covers": [
         "other-agents"
-      ]
+      ],
+      "group": "Formats and reviewers",
+      "sample": "The session allows me to choose reviewer models. I’ll use a different available model for the second round."
     },
     {
       "title": "When a reviewer fails",
@@ -137,7 +163,9 @@
       "result": "If a reviewer stops with an error, the agent throws away any half-done edit and starts a replacement on a different model. If that fails too, it tries once more on its own model, then stops the review. The report says what happened.",
       "covers": [
         "failed-reviewer"
-      ]
+      ],
+      "group": "Formats and reviewers",
+      "sample": "The first reviewer stopped midway. I discarded the partial edits and restarted from the last complete draft with another model."
     },
     {
       "title": "Set your own finish line",
@@ -145,7 +173,9 @@
       "result": "The agent adds your condition to the finish line. Reviewers treat it as a major problem until it is met, within the round limit of your effort level.",
       "covers": [
         "finish-line"
-      ]
+      ],
+      "group": "Decisions and outputs",
+      "sample": "I’ll treat exceeding two pages as a major issue and check the length after each round."
     },
     {
       "title": "Decide about notes left for you",
@@ -153,7 +183,9 @@
       "result": "If a figure has no source, a reviewer leaves it for you, sometimes as a note in the text. The report lists it with its file and place. If there are notes, the agent asks whether to keep or remove them in the final files.",
       "covers": [
         "author-notes"
-      ]
+      ],
+      "group": "Decisions and outputs",
+      "sample": "Figure 2 has no source. I marked its location in the report. Should the note stay in the revised text as well?"
     },
     {
       "title": "Read the report",
@@ -161,7 +193,9 @@
       "result": "A short summary in chat and a full report file. Changes to meaning or numbers come first. Every change has a before-and-after quote, its reason, and one label: Strongly recommend, Recommend, Your call or Do not accept.",
       "covers": [
         "report"
-      ]
+      ],
+      "group": "Decisions and outputs",
+      "sample": "| Original | Proposed | Recommendation |\n| Participation rose 12%. | Participation rose 12 percentage points. | Your call |\n\nThe table shows a rise from 40% to 52%. Please confirm that both years use the same base."
     },
     {
       "title": "Keep only what you accept",
@@ -169,7 +203,9 @@
       "result": "The agent builds the reviewed files from the items you accepted. It offers to replace your originals (recommended only when git can bring the old versions back), to put -reviewed copies next to them, or to leave them in the review folder.",
       "covers": [
         "apply"
-      ]
+      ],
+      "group": "Decisions and outputs",
+      "sample": "I kept the approved changes and excluded two edits marked Do not accept. Should I save a separate research-plan-reviewed.md?"
     },
     {
       "title": "Review a pasted memo",
@@ -177,7 +213,9 @@
       "result": "The agent saves the pasted text as pasted.md in the review folder and treats it as one file.",
       "covers": [
         "pasted"
-      ]
+      ],
+      "group": "Decisions and outputs",
+      "sample": "I saved the text as pasted.md in the review folder. Who will read this memo, and what decision should it help them make?"
     }
   ],
   "sourceRevision": "c55cb2b072dde95a05a190b45931ce9a3be29b2089d6997afa346f1cd8670c46"

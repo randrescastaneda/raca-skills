@@ -4,7 +4,7 @@
   "icon": "chart",
   "summary": "Test which model and effort level handle your project’s tasks at the lowest cost.",
   "intro": "General advice about models and effort does not tell you what is enough for your project. This skill builds realistic test tasks from the project, often by replaying past commits so a known-good answer exists, and writes each one as a detailed brief, the way a coordinator briefs a helper. It first runs every task on Haiku, Sonnet and Opus at each model's own default effort, each in its own copy of the project, and measures tokens, time, failed checks and out-of-scope changes. Any model that fails a task tries again at high effort, because more effort should come before a bigger model; any model that passes every task of a kind can optionally be tried once more at low effort, which is the only way low earns a place in the routing table. Blind judges grade each output alone against a checklist fixed before any run, so polish and length earn nothing and extra work counts against a model. With comparable costs and verified effort, the answer is the cheapest qualifying setting. Unverified effort supports quality reporting only. The main product is a routing table, ready to paste into AGENTS.md, that raca-dispatch reads whenever your main session hands work to helpers. It costs many tokens, so it shows an estimate and waits for your OK first.",
-  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-model-fit in Claude Code or $raca-model-fit in Codex, optionally followed by a size (light, standard, deep), the kinds of work to test, your own contestants (such as haiku-low sonnet opus-high), manual, or judge <folder>.",
+  "activation": "Choose light, standard, or deep. You can also specify the tasks, models, and effort levels to compare. The illustrated Claude models require access to Claude Code. Use manual mode for runs you manage yourself. Review the estimated cost before approving.",
   "options": {
     "standard": "Standard test (default)",
     "light": "Light test for a first signal",
@@ -28,7 +28,9 @@
       "covers": [
         "standard",
         "kinds"
-      ]
+      ],
+      "group": "Set up a comparison",
+      "reply": "Five tasks × three models × two runs means 30 initial runs. The estimate is 240,000 tokens before retries and judging. Proceed?"
     },
     {
       "title": "A cheap first look",
@@ -37,7 +39,10 @@
       "result": "Three tasks, one run per task per model at each effort tested. If you name more kinds than fit, it asks you to narrow the list or change size. The report labels every result as a first signal only, because one run cannot tell a lucky pass from a reliable one.",
       "covers": [
         "light"
-      ]
+      ],
+      "group": "Set up a comparison",
+      "sample": "Three tasks, one run per model. Sonnet passed all three. This is a first signal. Repeat the tests before relying on it for routing.",
+      "reply": "A light test starts with nine runs. I estimate 45,000 tokens before judging. Shall I begin?"
     },
     {
       "title": "In an agent that cannot pick models",
@@ -46,7 +51,10 @@
       "result": "It designs and locks the tasks as usual, writes one brief per run, and gives you a table: run code, model to use, and a prompt to paste into a new session. You run each one and note the tokens the agent reports. After each round use judge with that date folder. The agent prepares any further approved runs before the final report.",
       "covers": [
         "manual"
-      ]
+      ],
+      "group": "Set up a comparison",
+      "sample": "I found the run folders and token records. Start the judging pass with the date folder for this round.",
+      "reply": "Run K7 in a clean session with the assigned model. Use the brief in runs/K7 and record usage in meta.json. Repeat for each assigned run."
     },
     {
       "title": "Does more effort fix it, or does it need a bigger model?",
@@ -57,7 +65,9 @@
       "covers": [
         "ladder",
         "standard"
-      ]
+      ],
+      "group": "Test and judge",
+      "reply": "The standard comparison starts with 30 runs. I estimate 210,000 tokens before judging or retries. Shall I test higher effort after failures?"
     },
     {
       "title": "Test your own choices",
@@ -67,7 +77,10 @@
       "covers": [
         "deep",
         "contestants"
-      ]
+      ],
+      "group": "Test and judge",
+      "sample": "Six tasks × three runs × three settings gave 54 initial runs. Sonnet at high effort passed all three runs of the hardest cleaning task. At low effort it passed one.",
+      "reply": "You selected three settings. The deep comparison needs 54 initial runs, roughly 430,000 tokens in this example. Start the comparison?"
     },
     {
       "title": "Judge the runs you did by hand",
@@ -75,7 +88,9 @@
       "result": "It measures each run (checks, out-of-scope files, size of the change), sends each output to a fresh blind judge, and writes the report. Missing usage or prices prevent cost comparisons. When actual effort is unconfirmed, the report shows quality with effort unknown and omits that setting from its recommendations and routing table.",
       "covers": [
         "judge"
-      ]
+      ],
+      "group": "Test and judge",
+      "sample": "Run K7 passed the checks, but the actual effort is unknown. I’ll report its quality and leave it out of the routing table."
     },
     {
       "title": "Check the verdict yourself, then keep it",
@@ -87,7 +102,9 @@
         "keep",
         "standard"
       ],
-      "sample": "## Models for helpers\nTested on 2026-12-18 with /raca-model-fit (standard, 2 runs each).\n| Work | Model | Effort | Step up when |\n| Small doc edits | haiku | low | the text needs judgement across files |\n| R data checks | haiku | low | the change touches more than 2 files |\n| Long docs from a spec | sonnet | low | always review; effort to default first |\nWork not listed: score it with raca-dispatch."
+      "sample": "## Models for helpers\nTested on 2026-12-18 with raca-model-fit (standard, 2 runs each).\n| Work | Model | Effort | Step up when |\n| Small doc edits | haiku | low | the text needs judgement across files |\n| R data checks | haiku | low | the change touches more than 2 files |\n| Long docs from a spec | sonnet | low | always review; effort to default first |\nWork not listed: score it with raca-dispatch.",
+      "group": "Use the results",
+      "reply": "Here are the recommendations. Would you like to inspect a run before saving them to AGENTS.md?"
     },
     {
       "title": "Checking whether low effort is enough",
@@ -98,7 +115,9 @@
       "covers": [
         "lower",
         "standard"
-      ]
+      ],
+      "group": "Use the results",
+      "reply": "Sonnet passed both README runs. Should I also test whether it passes at low effort?"
     }
   ],
   "sourceRevision": "de75325f26d0bc0ae3b51b4916d5cf5edc44b2f0903906224a4b6f721286e95d"

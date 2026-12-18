@@ -4,7 +4,7 @@
   "icon": "chat",
   "summary": "Get a plain-language explanation of your agent’s last answer or action.",
   "intro": "Ask the agent to explain what happened, why it mattered, and what you need to do. You get a short answer and one question about what made the original hard to follow.",
-  "activation": "Type raca-explain or tell your agent that you’re lost or confused.",
+  "activation": "Start after an answer you want clarified. You can also tell the agent you’re lost or confused. Answer its feedback question in the same chat.",
   "options": {
     "last-step": "Explain the last step",
     "specific-result": "Explain one part or result",
@@ -24,7 +24,9 @@
       "result": "The whole reply fits in eight lines, including the feedback question, choices and any blank lines.",
       "covers": [
         "last-step"
-      ]
+      ],
+      "group": "Ask for clarity",
+      "sample": "The join added rows. A household can appear once per match in the lookup table.\nWe need to check the matching IDs before we can say whether the poverty rate changed.\nYou don’t need to rerun the survey yet.\nWhat made the first answer hard to follow? A term, the reason, too much at once, or something else?"
     },
     {
       "title": "Focus on the reason",
@@ -32,7 +34,9 @@
       "result": "The agent explains how multiple matches can repeat a row. It separates possibilities from facts and suggests checking the matching records before concluding how many households or estimates were affected.",
       "covers": [
         "specific-result"
-      ]
+      ],
+      "group": "Ask for clarity",
+      "sample": "If ID 17 matches three records, its row appears three times. Extra rows alone don’t tell us which IDs repeated. Let’s count matches by ID first.\nWhat made the first answer hard to follow? A term, the reason, too much at once, or something else?"
     },
     {
       "title": "Ask for a small code example",
@@ -40,63 +44,93 @@
       "result": "The agent can use a two-table example because you asked for code.",
       "covers": [
         "explicit-code"
-      ]
+      ],
+      "group": "Ask for clarity",
+      "sample": "a <- data.frame(id = 1)\nb <- data.frame(id = c(1, 1))\nmerge(a, b, by = 'id')\nThe one row in a has two matches in b, so the result has two rows.\nWhat made the first answer hard to follow? A term, the reason, too much at once, or something else?"
     },
     {
       "title": "Name the unfamiliar term",
-      "prompt": "A term I didn’t know. What does cardinality mean?",
+      "prompt": "/raca-explain",
       "result": "The agent records the answer as feedback about an unfamiliar term and explains what cardinality means.",
       "covers": [
         "term"
-      ]
+      ],
+      "group": "Give feedback",
+      "sample": "Cardinality means how many rows on one side can match a row on the other. I saved your feedback about the unfamiliar term.",
+      "then": "A term I didn’t know. What does cardinality mean?",
+      "reply": "What made the first answer hard to follow? A term, the reason for the step, too much at once, or something else?"
     },
     {
       "title": "Say what was missing",
-      "prompt": "I didn’t see why we had to check for duplicates first.",
+      "prompt": "/raca-explain",
       "result": "The agent records feedback about the missing reason.",
       "covers": [
         "why"
-      ]
+      ],
+      "group": "Give feedback",
+      "sample": "I saved that the reason was missing. Checking duplicate IDs first helps us tell whether a join can repeat household weights.",
+      "then": "I didn’t see why we had to check for duplicates first.",
+      "reply": "What made the first answer hard to follow? A term, the reason for the step, too much at once, or something else?"
     },
     {
       "title": "Say when it was too much",
-      "prompt": "Too much at once. I lost track when we moved from the join to the weights.",
+      "prompt": "/raca-explain",
       "result": "The agent records where the explanation became hard to follow.",
       "covers": [
         "length"
-      ]
+      ],
+      "group": "Give feedback",
+      "sample": "I saved where you lost the thread. Let’s finish the join before we look at the weights.",
+      "then": "Too much at once. I lost track when we moved from the join to the weights.",
+      "reply": "What made the first answer hard to follow? A term, the reason for the step, too much at once, or something else?"
     },
     {
       "title": "Give different feedback",
-      "prompt": "Something else. I understood the words but couldn’t tell which table had extra rows.",
+      "prompt": "/raca-explain",
       "result": "The agent records your reason in your own terms.",
       "covers": [
         "other"
-      ]
+      ],
+      "group": "Give feedback",
+      "sample": "I saved your feedback. The lookup table is the one to check for repeated IDs in this example.",
+      "then": "Something else. I understood the words but couldn’t tell which table had extra rows.",
+      "reply": "What made the first answer hard to follow? A term, the reason for the step, too much at once, or something else?"
     },
     {
       "title": "Move on",
-      "prompt": "Let’s go back to the survey weights.",
+      "prompt": "/raca-explain",
       "result": "The agent logs the feedback as skipped and handles your new request.",
       "covers": [
         "skip"
-      ]
+      ],
+      "group": "Give feedback",
+      "sample": "Let’s return to the weights. Are we estimating the number of households or the number of people?",
+      "then": "Let’s go back to the survey weights.",
+      "reply": "What made the first answer hard to follow? A term, the reason for the step, too much at once, or something else?"
     },
     {
       "title": "Turn repeated feedback into a preference",
-      "prompt": "I got lost again because the answer didn’t say why the check mattered.",
+      "prompt": "/raca-explain",
       "result": "If at least three unused answers point to the same specific problem, the agent can add a general rule to ~/.agents/my-style.md. It records feedback in ~/.agents/style-log.md and reports what it saved or if writing failed.",
       "covers": [
         "learning"
-      ]
+      ],
+      "group": "Learn preferences",
+      "sample": "Three answers flagged the same issue. I saved a preference to explain why a check matters before describing its steps.",
+      "then": "I got lost again because the answer didn’t say why the check mattered.",
+      "reply": "What made the first answer hard to follow? A term, the reason for the step, too much at once, or something else?"
     },
     {
       "title": "Make room for another learned rule",
-      "prompt": "The answer again omitted what I should do next.",
+      "prompt": "/raca-explain",
       "result": "If this recurring feedback warrants a new rule and there are already 15 learned rules, the agent merges the two closest learned rules first. Rules you wrote yourself stay intact.",
       "covers": [
         "merge"
-      ]
+      ],
+      "group": "Learn preferences",
+      "sample": "I combined two overlapping preferences about brevity and added a reminder to finish with the next action. Your own rules are unchanged.",
+      "then": "The answer again omitted what I should do next.",
+      "reply": "What made the first answer hard to follow? A term, the reason for the step, too much at once, or something else?"
     }
   ],
   "sourceRevision": "0456f57d759e59c47682d1b815ce5ee9e95b5ce1cc26e108a0660c7445df9fd4"

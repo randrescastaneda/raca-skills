@@ -15,8 +15,8 @@ if (search) {
 }
 
 function matches(text) {
-  const haystack = text.toLowerCase();
-  const terms = search.value.toLowerCase().trim().replaceAll("$raca-", "/raca-");
+  const haystack = text.toLowerCase().replace(/[$/]raca-/g, "raca-");
+  const terms = search.value.toLowerCase().trim().replace(/[$/]raca-/g, "raca-");
   return terms.split(/\s+/).every(word => haystack.includes(word));
 }
 
@@ -97,7 +97,23 @@ if (reader) {
   const list = picker.querySelector("nav");
   const links = [...list.querySelectorAll("a")];
   const panels = [...reader.querySelectorAll(".example")];
-  const index = panels.map(panel => panel.textContent);
+  const index = panels.map((panel, i) => [
+    links[i].parentElement.querySelector("strong").textContent,
+    ...Array.from(panel.querySelectorAll("h2, code, .reply, .notes p"), el => el.textContent),
+  ].join(" "));
+  const pager = reader.querySelector(".pager");
+  const prev = pager.querySelector("[data-prev]");
+  const next = pager.querySelector("[data-next]");
+  function updatePager() {
+    const i = fromHash();
+    const before = links.slice(0, i).reverse().find(link => !link.hidden);
+    const after = links.slice(i + 1).find(link => !link.hidden);
+    pager.hidden = !before && !after;
+    prev.disabled = !before;
+    next.disabled = !after;
+    prev.onclick = () => before?.click();
+    next.onclick = () => after?.click();
+  }
   const fromHash = () => Math.max(0, links.findIndex(link => link.hash === location.hash));
   const current = picker.querySelector("[role=status]");
   const resize = () => { picker.open = !mobile.matches; };
@@ -110,6 +126,7 @@ if (reader) {
       if (j === i) links[j].setAttribute("aria-current", "location");
       else links[j].removeAttribute("aria-current");
     });
+    updatePager();
     if (navigate && mobile.matches) picker.open = false;
     const active = links[i];
     if (picker.open && !active.hidden) {
@@ -120,7 +137,7 @@ if (reader) {
     }
     if (navigate) {
       panels[i].focus({preventScroll: true});
-      if (reader.getBoundingClientRect().top < 0 || mobile.matches) reader.scrollIntoView();
+      if (reader.getBoundingClientRect().top < document.querySelector("header").offsetHeight || mobile.matches) reader.scrollIntoView();
     }
   }
   function filter() {
@@ -129,6 +146,8 @@ if (reader) {
       link.hidden = !matches(index[i]);
       if (!link.hidden) total++;
     });
+    for (const topic of list.children) topic.hidden = !topic.querySelector("a:not([hidden])");
+    updatePager();
     current.textContent = total;
     picker.querySelector(".empty").hidden = total !== 0;
   }
@@ -152,15 +171,6 @@ if (reader) {
     filter();
     show(fromHash(), true);
   });
-  switchButtons("[data-agent]", button => {
-    const slug = button.parentElement.dataset.slug;
-    for (const panel of panels) {
-      const code = panel.querySelector("code");
-      if (!code.dataset.original) code.dataset.original = code.textContent;
-      const prompt = code.dataset.original;
-      if (prompt.startsWith("/" + slug)) code.textContent = button.dataset.agent + prompt.slice(1);
-    }
-  }, "raca:agent");
   reader.classList.add("ready");
   show(fromHash());
   if (location.hash && panels.some(p => "#" + p.id === location.hash)) {
@@ -176,7 +186,13 @@ for (const button of document.querySelectorAll("[data-copy], [data-link]")) {
   button.hidden = false;
   button.addEventListener("click", async () => {
     clearTimeout(timer);
-    const text = code ? code.textContent : new URL("#" + button.closest("article").id, location.href).href;
+    const url = new URL(location.href);
+    if (!code) {
+      const article = button.closest("article");
+      url.hash = article.id;
+      url.searchParams.set("agent", article.dataset.preview);
+    }
+    const text = code ? code.textContent : url.href;
     try {
       await navigator.clipboard.writeText(text);
       label.textContent = "Copied";
@@ -194,3 +210,74 @@ for (const button of document.querySelectorAll("[data-copy], [data-link]")) {
     timer = setTimeout(() => { label.textContent = original; }, 2000);
   });
 }
+
+// A shared example can override the browser preference without changing it.
+const agent = document.getElementById("agent");
+const agentNames = Object.fromEntries([...agent.options].map(option => [option.value, option.text]));
+function preferredAgent() {
+  const linked = new URLSearchParams(location.search).get("agent");
+  if (Object.hasOwn(agentNames, linked)) return linked;
+  let saved;
+  try { saved = localStorage.getItem("raca:agent"); } catch {}
+  if (saved === "0") return "claude";
+  if (saved === "1") return "codex";
+  return Object.hasOwn(agentNames, saved) ? saved : "codex";
+}
+
+function renderAgent() {
+  const selected = agent.value;
+  for (const scope of document.querySelectorAll("[data-supported]")) {
+    const supported = scope.dataset.supported.split(" ").filter(Boolean);
+    const limited = supported.length && !supported.includes(selected);
+    const token = scope.querySelector("[data-invoke]");
+    token.hidden = Boolean(limited);
+    scope.querySelector("[data-support-note]").hidden = !limited;
+  }
+  document.querySelector(".notice").hidden = selected !== "other";
+  for (const panel of document.querySelectorAll("[data-agents]")) {
+    const allowed = panel.dataset.agents.split(" ").filter(Boolean);
+    const unavailable = allowed.length && !allowed.includes(selected);
+    const note = panel.querySelector(".agent-note");
+    note.hidden = !unavailable;
+    if (unavailable) {
+      const names = allowed.map(key => agentNames[key]).join(" or ");
+      note.textContent = "This example requires " + names + ". ";
+      const use = document.createElement("button");
+      use.textContent = "Switch to " + agentNames[allowed[0]];
+      use.addEventListener("click", () => {
+        agent.value = allowed[0];
+        agent.dispatchEvent(new Event("change"));
+      });
+      note.append(use);
+    }
+    panel.querySelectorAll("[data-copy]").forEach(button => { button.hidden = Boolean(unavailable); });
+    panel.dataset.preview = unavailable ? allowed[0] : selected;
+    panel.querySelector("[data-agent-name]").textContent = agentNames[panel.dataset.preview];
+  }
+  for (const token of document.querySelectorAll("[data-invoke]")) {
+    const key = token.closest(".example")?.dataset.preview || selected;
+    const name = token.dataset.invoke;
+    if (key === "other") {
+      token.textContent = token.closest(".card") ? name :
+        "Use the " + name + " skill." + (token.nextSibling?.textContent.trim() ? "\n" : "");
+    } else {
+      token.textContent = (key === "codex" ? "$" : "/") + name;
+    }
+  }
+}
+agent.closest("label").hidden = false;
+agent.addEventListener("change", () => {
+  try { localStorage.setItem("raca:agent", agent.value); } catch {}
+  const url = new URL(location.href);
+  if (url.searchParams.has("agent")) {
+    url.searchParams.set("agent", agent.value);
+    history.replaceState(null, "", url);
+  }
+  renderAgent();
+});
+function restoreAgent() {
+  agent.value = preferredAgent();
+  renderAgent();
+}
+restoreAgent();
+window.addEventListener("pageshow", restoreAgent);

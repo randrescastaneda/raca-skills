@@ -4,7 +4,7 @@
   "icon": "code",
   "summary": "Follow a script one stage at a time, from the big picture to a single line.",
   "intro": "The first explanation is at most 300 words, including headings and file notes. Closer reads have a 400-word limit. Open a stage or a line when you want more detail. You can also ask for a verified commented copy.",
-  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-code-story in Claude Code or $raca-code-story in Codex, then a file, folder or line range. It reads the source without running the code. In the same conversation, short follow-ups such as “deeper on 2” work on their own.",
+  "activation": "Add a file, folder, or line range. The skill reads source files without running the code. After the first answer, ask for more detail in the same chat.",
   "options": {
     "current-file": "Read the file in view",
     "first-read": "Level 1 · first read",
@@ -41,10 +41,11 @@
       "title": "Read a script in one screen",
       "prompt": "/raca-code-story analysis/poverty.R",
       "result": "The story names the script’s purpose, follows one made-up case through each stage, and points out the lines that carry the logic.",
-      "sample": "poverty.R · R · 42 lines · 3 stages\n\nFind who falls below the line\nCompare each household’s income with its poverty line. In this made-up example, a household earning 60 against a line of 100 is counted as poor.\n\nTry: deeper on 2 · zoom on line 7 · map",
+      "sample": "poverty.R · 42 lines · 3 stages\n\n1. Read incomes and survey weights.\n2. Flag each household below the poverty line. A household earning 60 falls below a line of 100.\n3. Divide the weights of poor households by the total weight.\n\nWorth checking — missing incomes could change which households enter the calculation.",
       "covers": [
         "first-read"
-      ]
+      ],
+      "group": "Get oriented"
     },
     {
       "title": "Use the open file",
@@ -52,7 +53,9 @@
       "result": "The agent uses the current file when it can identify it. If the target is unclear, it asks you to name the file.",
       "covers": [
         "current-file"
-      ]
+      ],
+      "group": "Get oriented",
+      "sample": "I can see weights.do and clean.R. Which one did you mean?"
     },
     {
       "title": "Find your way around a folder",
@@ -60,7 +63,9 @@
       "result": "The agent gives one line per code file, showing what each makes and what it needs. For a long map, type “next” for more files. Choose one file to begin.",
       "covers": [
         "folder"
-      ]
+      ],
+      "group": "Get oriented",
+      "sample": "clean.R reads survey.csv and writes households.rds.\npoverty.R reads households.rds and produces the weighted poverty rate.\n\nStart with clean.R to see how missing incomes are handled."
     },
     {
       "title": "Open a stage",
@@ -70,7 +75,9 @@
       "covers": [
         "deeper-stage"
       ],
-      "sample": "Stage 2 · Mark the households below the line\n\nThe script creates a yes-or-no value for each household. In this example, a household earning 60 falls below the line of 100."
+      "sample": "Stage 2 · Mark the households below the line\n\nThe script creates a yes-or-no value for each household. In this example, a household earning 60 falls below the line of 100.",
+      "group": "Explore the code",
+      "reply": "The script reads household incomes, flags households below the line, then calculates the weighted poverty rate. Which part should we look at?"
     },
     {
       "title": "Open a range",
@@ -79,7 +86,10 @@
       "result": "The agent explains the selected lines at Level 2, including the job each block does.",
       "covers": [
         "deeper-lines"
-      ]
+      ],
+      "group": "Explore the code",
+      "sample": "Lines 6–8 turn income into a yes-or-no flag. Line 6 sets the poverty line, line 7 compares each income with it, and line 8 attaches the flag to the household record.",
+      "reply": "The script reads household incomes, flags households below the line, then calculates the weighted poverty rate. Which part should we look at?"
     },
     {
       "title": "Open a named chunk",
@@ -88,7 +98,10 @@
       "result": "In a document story, the agent locates the setup chunk and explains it using file line numbers.",
       "covers": [
         "chunk"
-      ]
+      ],
+      "group": "Explore the code",
+      "sample": "Lines 12–16 · setup\nThe chunk reads the survey year from the report parameters and uses it to build the input path. For 2024, that path is data/2024.csv.",
+      "reply": "The setup chunk chooses the input file. The estimates chunk calculates the poverty rate."
     },
     {
       "title": "See what one line does by hand",
@@ -98,7 +111,9 @@
       "covers": [
         "zoom"
       ],
-      "sample": "Line 7 · income < line\n\nIs 60 below 100? The comparison returns TRUE. For a household earning exactly 100 it returns FALSE."
+      "sample": "Line 7 · income < line\n\nIs 60 below 100? The comparison returns TRUE. For a household earning exactly 100 it returns FALSE.",
+      "group": "Explore the code",
+      "reply": "The script reads household incomes, flags households below the line, then calculates the weighted poverty rate. Which part should we look at?"
     },
     {
       "title": "Keep your place",
@@ -107,7 +122,10 @@
       "result": "The agent continues at the same level, finishing a split stage or range before moving to the next stage.",
       "covers": [
         "next"
-      ]
+      ],
+      "group": "Explore the code",
+      "sample": "Stage 3 · Weight the flags\nA poor household with weight 4 and a nonpoor household with weight 6 give a poverty rate of 4 ÷ 10, or 40%.",
+      "reply": "The script reads household incomes, flags households below the line, then calculates the weighted poverty rate. Which part should we look at?"
     },
     {
       "title": "Get the stage list back",
@@ -116,7 +134,10 @@
       "result": "The agent shows the Level 1 stage list again so you can choose your next stop.",
       "covers": [
         "map"
-      ]
+      ],
+      "group": "Explore the code",
+      "sample": "1. Read the survey · lines 1–5\n2. Compare incomes · lines 6–8\n3. Weight and report · lines 9–42",
+      "reply": "The script reads household incomes, flags households below the line, then calculates the weighted poverty rate. Which part should we look at?"
     },
     {
       "title": "Read a Quarto or R Markdown report",
@@ -124,7 +145,9 @@
       "result": "The agent reads the document for context, explains runnable chunks, and lists what it skipped. This also works for .Rmd reports.",
       "covers": [
         "document"
-      ]
+      ],
+      "group": "Reports and data",
+      "sample": "Three chunks run. The report loads the survey, calculates rates by region, and draws the chart. I skipped download because its execution setting is false."
     },
     {
       "title": "Ask about a disabled chunk",
@@ -133,7 +156,10 @@
       "result": "The agent explains the disabled chunk by request without executing it.",
       "covers": [
         "disabled-chunk"
-      ]
+      ],
+      "group": "Reports and data",
+      "sample": "Lines 18–24 would download the survey and overwrite data/raw.csv. The chunk is disabled. I read it without making a request.",
+      "reply": "I skipped download because execution is turned off for that chunk."
     },
     {
       "title": "Read a notebook",
@@ -141,7 +167,9 @@
       "result": "The agent locates code by cell and line number inside the cell. You can save a separate story for notebooks.",
       "covers": [
         "notebook"
-      ]
+      ],
+      "group": "Reports and data",
+      "sample": "Cell 3, lines 1–4 · The filter removes records with missing income before calculating the mean. A household with income zero stays in the sample."
     },
     {
       "title": "Read a script with notebook cells",
@@ -149,7 +177,9 @@
       "result": "The agent treats cell markers and prose as document structure and explains the executable code.",
       "covers": [
         "cell-script"
-      ]
+      ],
+      "group": "Reports and data",
+      "sample": "The first # %% block reads the CSV. The second groups households by district. The text between them explains why the survey weights matter."
     },
     {
       "title": "Bridge from R to Python or Stata",
@@ -157,7 +187,9 @@
       "result": "The agent defines unfamiliar idioms as they appear. A follow-up on a Stata missing value can show why a comparison behaves differently than in R. The same approach applies to Python.",
       "covers": [
         "language"
-      ]
+      ],
+      "group": "Reports and data",
+      "sample": "In Stata, a numeric missing value compares greater than a finite number. The condition income > 0 can include missing income. In R, NA > 0 returns NA."
     },
     {
       "title": "Give permission to inspect input data",
@@ -165,7 +197,9 @@
       "result": "The agent can read the named data file for context and still leave the script unexecuted.",
       "covers": [
         "outside-data"
-      ]
+      ],
+      "group": "Reports and data",
+      "sample": "The header contains hhid, income, and weight. The script expects hh_weight. Check the rename step before estimating the rate."
     },
     {
       "title": "Save the explanation",
@@ -174,7 +208,10 @@
       "result": "The agent can save a separate story and give you its path. The default local folder is _code-story/ unless you’ve chosen another.",
       "covers": [
         "save"
-      ]
+      ],
+      "group": "Save and annotate",
+      "sample": "Saved the explanation in _code-story/poverty.md. The original R script is unchanged.",
+      "reply": "The script reads household incomes, flags households below the line, then calculates the weighted poverty rate. Which part should we look at?"
     },
     {
       "title": "Put the story into a copy",
@@ -182,7 +219,9 @@
       "result": "The copy gets a short map, stage comments and KEY comments. The agent checks that the source lines are preserved. A first explanation with the check result still fits in 300 words.",
       "covers": [
         "comment-copy"
-      ]
+      ],
+      "group": "Save and annotate",
+      "sample": "# Stage 2 · Flag households below the poverty line\n# KEY · Households exactly on the line are excluded.\npoor <- income < line"
     },
     {
       "title": "Add detailed comments to one range",
@@ -190,7 +229,9 @@
       "result": "The agent adds short comments above the beats in that range and checks the copy.",
       "covers": [
         "comment-range"
-      ]
+      ],
+      "group": "Save and annotate",
+      "sample": "Lines 40–60 now have comments above the weight checks and the final calculation. The original lines match the source."
     },
     {
       "title": "Comment a Quarto report",
@@ -198,7 +239,9 @@
       "result": "Comments go inside supported runnable chunks, below chunk options. The agent checks that the prose, frontmatter, fences, and other blocks match the source.",
       "covers": [
         "comment-document"
-      ]
+      ],
+      "group": "Save and annotate",
+      "sample": "The setup chunk keeps its options first. I added comments below them and verified that the report text, YAML, and chunk fences are unchanged."
     },
     {
       "title": "Request a change to the original",
@@ -207,7 +250,10 @@
       "result": "The agent explains the effect on rendering, cached results, and Git, then waits for your approval. After approval, it checks the copy, keeps a backup, replaces the unchanged source, and checks again. If that fails, it reports the problem and restores the backup when safe.",
       "covers": [
         "replace"
-      ]
+      ],
+      "group": "Save and annotate",
+      "sample": "Replacing the source could invalidate cached results and change the Git diff. Shall I back up poverty.qmd and verify the replacement?",
+      "reply": "The annotated copy passed the source checks. Your original report is unchanged."
     },
     {
       "title": "Avoid stacking two comment maps",
@@ -215,7 +261,9 @@
       "result": "The agent asks before adding more comments to a file that already has this skill’s annotations.",
       "covers": [
         "existing-comments"
-      ]
+      ],
+      "group": "Save and annotate",
+      "sample": "The file already has a Code Story map. Should I refresh that map or leave the file as it is?"
     },
     {
       "title": "Know what the checker could verify",
@@ -224,7 +272,10 @@
       "result": "The agent reports the check and any skipped parser comparison. If the checker cannot handle the extension or fails to pass, the agent reports that outcome. Level 3 remains available as a separate explanation.",
       "covers": [
         "checker-limits"
-      ]
+      ],
+      "group": "Save and annotate",
+      "sample": "Source lines preserved. I skipped the parser comparison because R is unavailable, so I can’t confirm that the two files parse identically.",
+      "reply": "I added the comments to a separate copy and checked the preserved lines."
     },
     {
       "title": "Start with a selected part of a file",
@@ -232,7 +283,9 @@
       "result": "The agent reads the full file for context and starts with a short story of the range you selected.",
       "covers": [
         "range-first-read"
-      ]
+      ],
+      "group": "Specific questions",
+      "sample": "Lines 20–45 use the region codes built earlier. Each row of the output contains a region, its weighted population, and its poverty rate."
     },
     {
       "title": "Read context that changes how a report runs",
@@ -240,7 +293,9 @@
       "result": "The story mentions where the year comes from. If freeze can preserve older results, it flags that in Worth checking.",
       "covers": [
         "document-options"
-      ]
+      ],
+      "group": "Specific questions",
+      "sample": "The parameter selects the 2024 survey. If Quarto reuses frozen output, the chart may still show an earlier year. Check the render date."
     },
     {
       "title": "Follow a SQL chunk in a Quarto report",
@@ -248,7 +303,9 @@
       "result": "If that SQL chunk runs, the story names its language and explains what it contributes to the report.",
       "covers": [
         "foreign-chunk"
-      ]
+      ],
+      "group": "Specific questions",
+      "sample": "The SQL chunk combines monthly household records before R calculates the rate. Check whether the same household can appear in two months."
     },
     {
       "title": "Find a calculation inside the prose",
@@ -256,7 +313,9 @@
       "result": "The agent explains inline code that calculates a result. It counts inline code that only prints an existing value in the header.",
       "covers": [
         "inline-code"
-      ]
+      ],
+      "group": "Specific questions",
+      "sample": "The inline expression divides 120 by 600. That’s where the report gets 20%. The next inline expression simply prints the stored year."
     },
     {
       "title": "Ask for notebook comments",
@@ -264,7 +323,9 @@
       "result": "The agent offers a standalone explanation because Mode 2 is unavailable for notebooks. The checker also reports unsupported file extensions.",
       "covers": [
         "comment-format-limits"
-      ]
+      ],
+      "group": "Specific questions",
+      "sample": "I can save a separate story for this notebook with references to each cell. Would you like a Markdown copy?"
     },
     {
       "title": "Keep a line-level explanation separate",
@@ -273,7 +334,10 @@
       "result": "Level 3 stays in the explanation. Use Mode 2 at Level 1 or ask for Level 2 comments in a selected range.",
       "covers": [
         "comment-depth-limit"
-      ]
+      ],
+      "group": "Specific questions",
+      "sample": "I can explain line 7 here or add a shorter comment to a copy of the script. Which would you prefer?",
+      "reply": "The script reads household incomes, flags households below the line, then calculates the weighted poverty rate. Which part should we look at?"
     },
     {
       "title": "Keep a key out of copies",
@@ -281,7 +345,9 @@
       "result": "The agent leaves the file alone and offers a separate explanation without copying the key.",
       "covers": [
         "secret"
-      ]
+      ],
+      "group": "Sensitive inputs",
+      "sample": "I found a key in the file. I left the source untouched and can explain the surrounding logic without reproducing the key."
     }
   ],
   "sourceRevision": "95f4ea09867e5980d25331a32a7ad3692e4306035f4d5bbbe3a738132a2670bb"

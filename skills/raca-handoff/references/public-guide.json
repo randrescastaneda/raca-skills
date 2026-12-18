@@ -4,7 +4,7 @@
   "icon": "handoff",
   "summary": "Pass work between Claude Code and Codex when one reaches its usage limit.",
   "intro": "Claude Code and Codex each have their own usage limit. When one runs low, it becomes the planner. Name the work you want handed off, or type nothing and the planner looks at where the project stands and proposes tasks. Settled work goes to the other agent, the executor; decisions that still need you stay with you. Each task gets a self-contained brief with small steps, a check per step, the files it may change and the decisions already made. Independent tasks can run in parallel, each in its own working copy and branch so they never collide. Status reads only the logs; review reads only the brief, the log and the changes, judges each step, and offers to fix, send a round two, or accept.",
-  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-handoff in Claude Code or $raca-handoff in Codex, optionally followed by the work to hand off. Add status, review, review <task> or continue <task> for the other modes.",
+  "activation": "Start in the agent that knows your plan. Name the work to hand off or let the planner propose tasks. Use status, review, review <task>, or continue <task> for work already under way.",
   "options": {
     "assess": "Let the planner propose the tasks",
     "named": "Name the work to hand off",
@@ -25,22 +25,26 @@
       "title": "Let the planner propose what to hand off",
       "prompt": "/raca-handoff",
       "then": "OK, write it.",
-      "result": "Claude Code has just agreed a plan with you to add bootstrap standard errors to a poverty-rate function. With no words after the command, it assesses where the work stands and proposes one task of six settled steps for Codex, plus one open question that stays with you. After your OK it records the current commit as the base, writes the brief and gives you a prompt to paste into Codex. It does not reread the whole project to do this.",
-      "sample": "| Task | Does | Steps | Files | When |\n| boot-se | add boot_se(), wire it in, tests, README | 6 | R/poverty.R, tests/, README.md | now |\n\nStays with you: default number of replications, 500 or 1,000?\n\nPaste into Codex:\nRead /projects/poverty-tools/.handoff/boot-se/brief.md and carry it\nout in /projects/poverty-tools. Follow its rules exactly. Record your\nprogress in /projects/poverty-tools/.handoff/boot-se/log.md.",
+      "result": "The planner has just agreed a plan with you to add bootstrap standard errors to a poverty-rate function. With no words after the command, it assesses where the work stands and proposes one task of six settled steps for the other agent, plus one open question that stays with you. After your OK it records the current commit as the base, writes the brief and gives you a prompt to paste into the other agent. It does not reread the whole project to do this.",
+      "sample": "Paste into the other agent’s session\n\nRead /projects/poverty-tools/.handoff/boot-se/brief.md and carry it out in /projects/poverty-tools. Follow its rules exactly. Record your progress in /projects/poverty-tools/.handoff/boot-se/log.md.",
       "covers": [
         "assess"
-      ]
+      ],
+      "group": "Plan a handoff",
+      "reply": "| Task | Does | Steps | Files | When |\n| boot-se | add boot_se(), wire it in, tests, README | 6 | R/poverty.R, tests/, README.md | now |\n\nStays with you: default number of replications, 500 or 1,000? I can leave that decision open. Shall I write the brief?"
     },
     {
       "title": "Hand off two tasks that run at the same time",
       "prompt": "/raca-handoff two tasks: the tests for the weighting code, and the README",
       "then": "Yes, both in parallel.",
-      "result": "The planner checks that the two tasks change different files, so they can run at the same time. It makes a separate working copy and branch for each, writes two briefs, and gives you two prompts to paste into two Codex sessions.",
-      "sample": "| Task | Does | Steps | Files | When |\n| tests-weights | tests for R/weights.R | 4 | tests/testthat/test-weights.R | parallel |\n| docs-readme | update README examples | 3 | README.md | parallel |",
+      "result": "The planner checks that the two tasks change different files, so they can run at the same time. It makes a separate working copy and branch for each, writes two briefs, and gives you two prompts to paste into two sessions in the other agent.",
+      "sample": "Two briefs are ready. Open separate sessions for tests-weights and docs-readme. Each brief names its own branch and working folder.",
       "covers": [
         "named",
         "parallel"
-      ]
+      ],
+      "group": "Plan a handoff",
+      "reply": "| Task | Does | Steps | Files | When |\n| tests-weights | tests for R/weights.R | 4 | tests/testthat/test-weights.R | parallel |\n| docs-readme | update README examples | 3 | README.md | parallel |\n\nThe files don’t overlap. Shall I prepare both tasks?"
     },
     {
       "title": "Protect unfinished work first",
@@ -49,7 +53,10 @@
       "result": "The planner limits the handoff to the cleaning steps. It finds edits you have not committed, explains that the review needs a clean starting point to tell your changes from the executor's, and asks before committing. If you keep edits uncommitted, the brief identifies them so the executor can protect them.",
       "covers": [
         "dirty"
-      ]
+      ],
+      "group": "Plan a handoff",
+      "sample": "I committed the pending edits you approved. The handoff starts from that commit and covers only the cleaning scripts.",
+      "reply": "I found uncommitted edits to clean.R. Should I commit them first or list them as protected changes in the brief?"
     },
     {
       "title": "A folder that is not a git repository",
@@ -58,37 +65,46 @@
       "result": "The planner warns that without git the review can rely only on the executor's log, recommends a copy of the folder first, allows one task at a time, and then writes the brief.",
       "covers": [
         "no-git"
-      ]
+      ],
+      "group": "Plan a handoff",
+      "sample": "The backup is ready, so I’ll prepare one brief. Without Git, the review will rely on the executor’s log.",
+      "reply": "There’s no Git history in this folder. Please make a backup before we hand off any work."
     },
     {
       "title": "Check progress without spending much",
       "prompt": "/raca-handoff status",
       "result": "The planner reads only the task logs and shows one line per task.",
-      "sample": "tests-weights   finished   4 of 4 steps\ndocs-readme     running    2 of 3 steps\nboot-se         stopped    at step 3: package boot not installed",
+      "sample": "| Task | State | Progress |\n| tests-weights | Finished | 4 of 4 steps |\n| docs-readme | Running | 2 of 3 steps |\n| boot-se | Stopped | Step 3 needs the boot package |",
       "covers": [
         "status"
-      ]
+      ],
+      "group": "Track and review"
     },
     {
       "title": "Review everything that is finished",
       "prompt": "/raca-handoff review",
       "then": "Fix them here.",
       "result": "The planner reviews each finished task in turn. For each it reads the brief, the log and a short summary of the changes, opens only the files tied to each step, and runs the brief's checks. Running tasks are skipped. You choose to fix two small problems in the planner.",
-      "sample": "tests-weights: usable, two small fixes. docs-readme: still running, skipped.\n\n| Step | Status | Why |\n| 1 test means | Done | tests pass |\n| 2 test zero weights | Partly | empty-group case missing |\n| 3 test trimming | Wrong | trims at 95%, brief says 99% |\n| 4 run tests | Done | |\n\nFix here, send a round two, or accept?",
+      "sample": "I added the empty-group test and corrected the trimming threshold to 99%. All four checks now pass.",
       "covers": [
         "review",
         "fix-here"
-      ]
+      ],
+      "group": "Track and review",
+      "reply": "tests-weights: usable, two small fixes. docs-readme: still running, skipped.\n\n| Step | Status | Why |\n| 1 test means | Done | tests pass |\n| 2 test zero weights | Partly | empty-group case missing |\n| 3 test trimming | Wrong | trims at 95%, brief says 99% |\n| 4 run tests | Done | |\n\nFix here, send a round two, or accept?"
     },
     {
       "title": "Review one task and send the fixes back",
       "prompt": "/raca-handoff review boot-se",
-      "then": "Round two for Codex.",
+      "then": "Send a second round to the executor.",
       "result": "The planner reviews only that task. It is still short of limit, so it moves the old brief and log aside and writes a round-two brief with only the fixes, on the same branch, plus a new prompt to paste.",
       "covers": [
         "review-one",
         "round-two"
-      ]
+      ],
+      "group": "Track and review",
+      "sample": "The second brief contains only the missing check. I archived the first brief and log and kept the same branch.",
+      "reply": "One check is missing for boot-se. Should I fix it here or send it back?"
     },
     {
       "title": "Accept the work",
@@ -97,7 +113,10 @@
       "result": "Every step passes its check. The planner merges the task's branch only after your answer, stops if the merge conflicts, then offers to remove the task's working copy and branch. It never pushes.",
       "covers": [
         "accept"
-      ]
+      ],
+      "group": "Track and review",
+      "sample": "The branch merged cleanly. Nothing was pushed. Shall I remove the task’s working copy and branch?",
+      "reply": "All four steps passed. Do you want to merge the task branch?"
     },
     {
       "title": "The executor ran out too",
@@ -105,17 +124,26 @@
       "result": "The agent confirms the executor stopped, reads the task's brief and log, sees steps 1 to 3 are done, and carries on from step 4 as the executor would, using the same brief and branch.",
       "covers": [
         "continue"
-      ]
+      ],
+      "group": "Continue elsewhere",
+      "sample": "The executor stopped after step 3. I’ll resume on the same branch at step 4, which checks the bootstrap standard errors."
     },
     {
-      "title": "The other way round: Codex plans, Claude Code builds",
+      "title": "Switch which agent does the work",
       "prompt": "/raca-handoff the refactor of the survey reader",
-      "then": "Yes, write it for Claude Code.",
-      "result": "Here Codex is the one running low, so in Codex you type the same thing starting with $raca-handoff. It writes the same kind of brief, names Claude Code as the executor, and gives you the prompt to paste into Claude Code. Later, a review typed in Codex checks the work.",
+      "then": "Yes, write the brief for the other agent.",
+      "result": "The agent you start in plans the work. If you start in Codex, paste the brief into Claude Code. If you start in Claude Code, paste it into Codex. Return to the planner for the review.",
       "covers": [
         "codex-plans"
-      ]
+      ],
+      "group": "Continue elsewhere",
+      "sample": "The brief is ready in .handoff/reader/brief.md. Start a fresh session in the other agent and ask it to follow that brief and record each check in log.md.",
+      "reply": "I can hand off the reader refactor while keeping the interface decisions here. Shall I write the brief?"
     }
   ],
-  "sourceRevision": "fec1131ed532114b77b76f6f5c2a8edd3bc34503af6b90e79c1af3725cee4b47"
+  "sourceRevision": "fec1131ed532114b77b76f6f5c2a8edd3bc34503af6b90e79c1af3725cee4b47",
+  "agents": [
+    "claude",
+    "codex"
+  ]
 }

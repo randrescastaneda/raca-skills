@@ -4,7 +4,7 @@
   "icon": "dispatch",
   "summary": "Split a task among agents and choose a model and effort level for each part.",
   "intro": "Splitting big work among helpers keeps the main session's context clean, but each helper needs a model and an effort level. This skill makes the main session the coordinator. It first checks whether a part is worth a helper at all, since every helper has a start-up cost. For each part worth dispatching, it writes a brief that leaves almost no decisions: exact files, steps, a check per step, and when to stop and report. It scores what judgement is left after the brief. What the helper must know and decide sets the model; how much work, checking and risk there is sets the effort — which never starts below the model's own default unless a tested routing-table row allows low. A tested routing table in the project, written by raca-model-fit, wins over that scoring. The coordinator reviews against the brief's checks; a high-risk part also gets a fresh reviewer helper that hunts for errors a test would miss. It fixes small problems itself, and on a failure steps up one rung: more effort first, then a bigger model. Every helper's result goes into a log, so the routing can be tuned with evidence.",
-  "activation": "Runs only when you type its name, followed by the task to split, or alone to review its log. Type /raca-dispatch in Claude Code or $raca-dispatch in Codex. It is on trial: it stays typed-only until a comparison shows it saves tokens or time; after that, the plan is one rule in the owner's global CLAUDE.md pointing to it, not a per-project setting.",
+  "activation": "Describe the task to split, or leave the command bare to review the dispatch log. The skill is on trial and starts only by name. The examples assume the listed models are available. Otherwise the agent checks for alternatives.",
   "options": {
     "auto": "Route helpers while splitting a big task",
     "skip-small": "Do small parts without a helper",
@@ -25,7 +25,8 @@
       "covers": [
         "auto",
         "score"
-      ]
+      ],
+      "group": "Plan the work"
     },
     {
       "title": "A part too small for a helper",
@@ -33,7 +34,9 @@
       "result": "The main session sees that the whole change is three small edits, smaller than the start-up cost of one helper, and does it itself. It says why in one line.",
       "covers": [
         "skip-small"
-      ]
+      ],
+      "group": "Plan the work",
+      "sample": "Three small edits in known locations. I’ll make them here and run both affected tests."
     },
     {
       "title": "The project has a tested routing table",
@@ -41,7 +44,9 @@
       "result": "AGENTS.md has a Models for helpers section from an earlier raca-model-fit test. Its row for doc writing says haiku at low effort, so the main session uses that for all five helpers instead of its general scoring.",
       "covers": [
         "table"
-      ]
+      ],
+      "group": "Plan the work",
+      "sample": "The project’s routing table recommends Haiku at low effort for these documentation tasks. Each helper will edit one function’s documentation."
     },
     {
       "title": "Review finds a small problem",
@@ -49,7 +54,9 @@
       "result": "Two helpers pass every check. The third forgot one error message the brief listed. The main session adds the message itself, which is cheaper than a new helper, and logs the part as Fix.",
       "covers": [
         "fix-here"
-      ]
+      ],
+      "group": "Check results",
+      "sample": "Two loaders passed. The third missed the message for a missing ID. I added it and reran the test. Logged as Fix."
     },
     {
       "title": "A helper fails, so it steps up one rung",
@@ -58,15 +65,18 @@
       "sample": "weights-fn  haiku  default  fail  step 0  trimming at 95%, brief says 99%\nweights-fn  haiku  high     pass  step 1",
       "covers": [
         "ladder"
-      ]
+      ],
+      "group": "Check results"
     },
     {
       "title": "The log suggests a cheaper setting",
       "prompt": "/raca-dispatch",
-      "result": "Typed on its own, it reviews the project's dispatch log. Seven R test-writing parts all passed on sonnet at its default effort, so it suggests trying sonnet at low effort for that kind of work, the way raca-model-fit's optional lower round would check, and asks before changing the routing table. Low effort needs a passing lower round before it can go in the table. Where evidence is thin, it suggests a /raca-model-fit test.",
+      "result": "Typed on its own, it reviews the project's dispatch log. Seven R test-writing parts all passed on sonnet at its default effort, so it suggests trying sonnet at low effort for that kind of work, the way raca-model-fit's optional lower round would check, and asks before changing the routing table. Low effort needs a passing lower round before it can go in the table. Where evidence is thin, it suggests a Model Fit test.",
       "covers": [
         "learn"
-      ]
+      ],
+      "group": "Routing and risk",
+      "sample": "Seven test-writing tasks passed with Sonnet at default effort. Shall I test lower effort before changing the routing table?"
     },
     {
       "title": "In an agent that cannot choose models",
@@ -74,7 +84,9 @@
       "result": "The agent checks whether it can start helpers with a chosen model, or run a command-line agent that can. If it cannot, it does the parts itself in order and says that dispatching was not available. Even a small high-risk part waits if its required fresh reviewer is unavailable.",
       "covers": [
         "no-helpers"
-      ]
+      ],
+      "group": "Routing and risk",
+      "sample": "This session can’t choose helper models or start a suitable command-line agent. I’ll handle the three parts in order and flag anything that needs an independent review."
     },
     {
       "title": "A high-risk part gets a second reviewer",
@@ -83,7 +95,8 @@
       "sample": "weights-2024  haiku  default  pass  step 0  \nweights-2024  opus   high     pass  step 0  hidden-error review: nothing found",
       "covers": [
         "hidden-errors"
-      ]
+      ],
+      "group": "Routing and risk"
     }
   ],
   "sourceRevision": "56895c5d46ce3620334ef7dc229afe8bfa2f452309702378f14d558ff494fe80"

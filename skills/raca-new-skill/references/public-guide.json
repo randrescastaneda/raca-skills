@@ -4,7 +4,7 @@
   "icon": "new",
   "summary": "Turn a task you keep repeating into a reusable agent skill.",
   "intro": "Agree on the job, name, and trigger. The agent writes the skill in the collection, checks it, and links it into your installed agents.",
-  "activation": "Ask to create or edit a raca- skill while working with the collection.",
+  "activation": "Work in the raca-skills repository. Describe the job, the trigger, and the result. Asking to create or edit a raca- skill can also start it automatically.",
   "options": {
     "automatic": "Create with a task-based trigger",
     "manual": "Create with an explicit trigger",
@@ -22,7 +22,9 @@
       "result": "The agent confirms the job, name, and task-based trigger before writing.",
       "covers": [
         "automatic"
-      ]
+      ],
+      "group": "Define the skill",
+      "sample": "Should the audit stop when it finds duplicate keys, or finish the merge checks and report every issue together?"
     },
     {
       "title": "Keep a skill on demand",
@@ -30,7 +32,9 @@
       "result": "The agent proposes an explicit-only trigger. Once you agree, it uses disable-model-invocation: true, adds the matching Codex setting, and writes examples that start the skill by name.",
       "covers": [
         "manual"
-      ]
+      ],
+      "group": "Define the skill",
+      "sample": "I’ll make raca-draft-review start only when explicitly selected. Should the output be a revised draft or a list of comments?"
     },
     {
       "title": "Refine an existing skill",
@@ -38,7 +42,9 @@
       "result": "The agent confirms the issue, keeps the name, updates the existing skill and its README row, then checks the guide and links.",
       "covers": [
         "edit"
-      ]
+      ],
+      "group": "Define the skill",
+      "sample": "I’ll keep the raca-explain name. Should the example be limited to two lines, or simply be shorter than the explanation?"
     },
     {
       "title": "Check for overlap",
@@ -46,39 +52,57 @@
       "result": "The agent finds the overlap with raca-explain and asks whether to change that skill.",
       "covers": [
         "similar"
-      ]
+      ],
+      "group": "Define the skill",
+      "sample": "raca-explain already covers this task. Would you like to refine it instead of maintaining two skills?"
     },
     {
       "title": "Use the creator available in your agent",
-      "prompt": "In Codex, create the agreed raca-survey-audit skill.",
+      "prompt": "Continue work on the raca-survey-audit skill we agreed on. Check what remains before publishing.",
       "result": "Codex uses its skill creator to write in the collection. Claude Code uses its own skill creator when available.",
       "covers": [
         "creator"
-      ]
+      ],
+      "group": "Build and install",
+      "sample": "I’ll use the available skill creator and put the draft in skills/raca-survey-audit/ for review.",
+      "then": "Create the agreed raca-survey-audit skill using your skill creator.",
+      "reply": "I have the audit criteria. Shall I check for a built-in skill creator?"
     },
     {
       "title": "Write the draft without a creator",
-      "prompt": "Create the agreed skill in this agent.",
+      "prompt": "Continue work on the raca-survey-audit skill we agreed on. Check what remains before publishing.",
       "result": "If the agent has no skill creator, it drafts the skill directly and follows the collection’s naming, location, and structure rules.",
       "covers": [
         "fallback"
-      ]
+      ],
+      "group": "Build and install",
+      "sample": "I don’t see a skill creator in this session. I’ll draft SKILL.md and a public guide in the collection, then run the checks.",
+      "then": "Create the agreed skill in this agent.",
+      "reply": "There’s no skill creator in this session. Should I draft the agreed files directly?"
     },
     {
       "title": "Make the skill available locally",
-      "prompt": "Finish setting up raca-survey-audit and show me how to try it.",
+      "prompt": "Continue work on the raca-survey-audit skill we agreed on. Check what remains before publishing.",
       "result": "The agent adds it to the README, writes its catalog guide, runs the repository checks, installs the links, and gives you a prompt to try.",
       "covers": [
         "finish"
-      ]
+      ],
+      "group": "Build and install",
+      "sample": "The checks passed and the links are in place. Try asking the agent to audit the merge between households.csv and weights.csv using hhid.",
+      "then": "Finish setting up raca-survey-audit and show me how to try it.",
+      "reply": "The draft is ready. Should I run the checks and link the skill to your agents?"
     },
     {
       "title": "Save and sync your change",
-      "prompt": "Commit and push the raca-survey-audit changes. Use a short commit message.",
+      "prompt": "Continue work on the raca-survey-audit skill we agreed on. Check what remains before publishing.",
       "result": "The agent has explicit authorization to commit and push the skill changes.",
       "covers": [
         "commit"
-      ]
+      ],
+      "group": "Build and install",
+      "sample": "I committed the approved files with the message “Add survey merge audit skill” and pushed the branch.",
+      "then": "Commit and push the raca-survey-audit changes. Use a short commit message.",
+      "reply": "The checks passed. Should I leave the changes local or commit and push them?"
     }
   ],
   "sourceRevision": "13c2ca6c002345b8239e8d3e8241f2ff9ed9e316abb987c5273c2e509000a070"

@@ -77,6 +77,9 @@ def require_text(item, fields, label):
             raise ValueError(f"{label}: {field} must be nonempty text")
 
 
+AGENTS = {"codex": "Codex", "claude": "Claude Code", "copilot": "Copilot (VS Code)", "other": "Other"}
+
+
 def read_guide(folder, review=False, *, review_copies=None):
     label = folder.name
     path = folder / GUIDE
@@ -89,6 +92,11 @@ def read_guide(folder, review=False, *, review_copies=None):
     if not isinstance(guide, dict):
         raise ValueError(f"{label}: guide must be a JSON object")
     require_text(guide, ("title", "category", "summary", "intro", "activation"), label)
+    supported = guide.get("agents", list(AGENTS))
+    if not isinstance(supported, list) or not supported or any(
+        not isinstance(key, str) or key not in AGENTS for key in supported
+    ):
+        raise ValueError(f"{label}: invalid supported agents")
     options = guide.get("options")
     if not isinstance(options, dict) or not options:
         raise ValueError(f"{label}: list the supported options")
@@ -104,6 +112,12 @@ def read_guide(folder, review=False, *, review_copies=None):
         if not isinstance(example, dict):
             raise ValueError(f"{context}: example must be a JSON object")
         require_text(example, ("title", "prompt", "result"), context)
+        if "requires" in example and example["requires"] not in supported:
+            raise ValueError(f"{context}: unknown agent")
+        if "group" in example:
+            require_text(example, ("group",), context)
+        if "reply" in example:
+            require_text(example, ("reply", "then"), context)
         if "sample" in example:
             require_text(example, ("sample",), context)
         if "then" in example:
@@ -188,6 +202,12 @@ def page(title, description, content, prefix="./", current="catalog"):
           <header>
             <div class="wrap bar">
               <a class="brand" href="{prefix}"><img src="{prefix}assets/mark.svg" width="36" height="36" alt="">RACA Skills</a>
+              <label class="agent" hidden>
+                Coding agent
+                <span><select id="agent" aria-label="Coding agent">
+                  {"".join(f'<option value="{key}">{value}</option>' for key,value in AGENTS.items())}
+                </select></span>
+              </label>
               <nav aria-label="Main navigation">
                 <a href="{prefix}"{nav("catalog")}>Skills</a>
                 <a href="{prefix}install/"{nav("install")}>Install</a>
@@ -195,6 +215,7 @@ def page(title, description, content, prefix="./", current="catalog"):
               </nav>
             </div>
           </header>
+          <div class="notice" role="status" hidden>Other uses a plain-language request. If your agent requires a command, select the named skill in its menu first.</div>
           <main id="main">{content}</main>
           <footer class="wrap"><span>RACA Skills by Andrés Castañeda</span><a href="{REPO}">View on GitHub</a></footer>
         </body>
@@ -208,12 +229,23 @@ def search_box(label):
       <kbd aria-hidden="true">/</kbd></label>"""
 
 
+def supported_command(guide, card=False):
+    slug = guide["slug"]
+    keys = guide.get("agents", [])
+    note = " or ".join(AGENTS[k] for k in keys)
+    if not card:
+        note = "Choose " + note + " to use this skill."
+    return (f'<span data-supported="{" ".join(keys)}">'
+            f'<code data-invoke="{slug}">{slug if card else "/" + slug}</code>'
+            f'<span data-support-note hidden>{note}</span></span>')
+
+
 def skill_card(guide):
     slug = guide["slug"]
     category = escape(guide["category"])
     # Keep the search index in guide order so a match can open its example.
     search = [" ".join([*(guide["options"][k] for k in example["covers"]),
-                        *(example.get(k, "") for k in ("title", "prompt", "then", "result"))])
+                        *(example.get(k, "") for k in ("title", "prompt", "then", "result", "group", "reply", "sample"))])
               for example in guide["examples"]]
     return f"""
       <article class="card" data-category="{category}"
@@ -221,7 +253,7 @@ def skill_card(guide):
         <div class="card-top">{badge(guide)}<span class="category">{category}</span></div>
         <h2><a href="skills/{slug}/">{escape(guide["title"])}</a></h2>
         <p>{escape(guide["summary"])}</p>
-        <div class="card-foot"><code>{slug}</code>
+        <div class="card-foot">{supported_command(guide, card=True)}
           <span>{icon("book")}{count(len(guide["examples"]), "example")}</span>
         </div>
       </article>"""
@@ -259,44 +291,76 @@ def home_page(guides):
       </section>""")
 
 
-def command(text, label="Prompt"):
+def command(text, label="Prompt", slug=None):
+    body = escape(text)
+    if slug:
+        # Only normalize the leading invocation. Never rewrite arguments or chat replies.
+        args = re.sub(r"^[/$]?" + re.escape(slug) + r"(?=\s|$)\s*", "", text)
+        body = f'<span data-invoke="{slug}">/{slug}</span>' + (" " + escape(args) if args else "")
+        label = f'{label} <span data-agent-name>Claude Code</span>'
     return f"""<div class="command">
       <div><span>{label}</span><button data-copy hidden>{icon("copy")}<span aria-live="polite">Copy</span></button></div>
-      <pre><code>{escape(text)}</code></pre>
+      <pre><code>{body}</code></pre>
     </div>"""
+
+
+def reply(text):
+    """Render plain text and simple pipe tables. Never accept HTML from guides."""
+    parts = []
+    lines = text.splitlines()
+    while lines:
+        if lines[0].startswith("|") and lines[0].endswith("|"):
+            rows = []
+            while lines and lines[0].startswith("|") and lines[0].endswith("|"):
+                cells = lines.pop(0)[1:-1].split("|")
+                tag = "td" if rows else "th"
+                row = "".join(f"<{tag}>{escape(cell.strip())}</{tag}>" for cell in cells)
+                rows.append(f"<tr>{row}</tr>")
+            parts.append(f'<div class="table-wrap" tabindex="0"><table>{"".join(rows)}</table></div>')
+        else:
+            line = lines.pop(0)
+            if line.strip():
+                parts.append(f'<p>{escape(line)}</p>')
+    return f'<section class="reply"><h3>{icon("chat")} Sample response</h3>{"".join(parts)}</section>'
 
 
 def example_panel(guide, example, index):
     options = " · ".join(guide["options"][key] for key in example["covers"])
-    sample = (f'<details class="sample"><summary>Sample output</summary><pre>{escape(example["sample"])}</pre></details>'
-              if "sample" in example else "")
-    follow = command(example["then"], "Follow-up in the same chat") if "then" in example else ""
+    conversation = command(example["prompt"], "Send to", guide["slug"])
+    if "reply" in example:
+        conversation += reply(example["reply"])
+    if "then" in example:
+        conversation += command(example["then"], "Your reply in the same chat")
+    if "sample" in example:
+        conversation += reply(example["sample"])
+    explanation = f'<p>{escape(example["result"])}</p><p class="options">{escape(options)}</p>'
+    if "sample" in example:
+        explanation = f'<details class="notes"><summary>How this example works</summary>{explanation}</details>'
+    required = example.get("requires")
+    supported = [required] if required else guide.get("agents", [])
     return f"""
-      <article class="example" id="example-{index}" tabindex="-1">
+      <article class="example" id="example-{index}" tabindex="-1" data-agents="{' '.join(supported)}">
         <div class="example-top">
           <span>Example {index} of {len(guide["examples"])}</span>
           <button data-link hidden>{icon("link")}<span aria-live="polite">Copy link</span></button>
         </div>
         <h2>{escape(example["title"])}</h2>
-        <p class="options">{escape(options)}</p>
-        {command(example["prompt"])}{follow}
-        <h3>What to expect</h3>
-        <p>{escape(example["result"])}</p>{sample}
+        <div class="agent-note" hidden></div>
+        {conversation}{explanation}
       </article>"""
 
 
 def skill_page(guide):
     title = escape(guide["title"])
     examples = guide["examples"]
-    links = "".join(f'<a href="#example-{i}">{escape(e["title"])}</a>'
-                    for i, e in enumerate(examples, 1))
-    slug = guide["slug"]
-    switch = ""
-    if any(e["prompt"].startswith("/" + slug) for e in examples) and "$" + slug in guide["activation"]:
-        switch = f"""<div class="switch" role="group" aria-label="Prompt syntax" data-slug="{slug}" hidden>
-          <button data-agent="/" aria-pressed="true">Claude Code</button>
-          <button data-agent="$" aria-pressed="false">Codex</button>
-        </div>"""
+    groups = []
+    for i, example in enumerate(examples, 1):
+        group = example.get("group", "")
+        if not groups or groups[-1][0] != group:
+            groups.append((group, []))
+        groups[-1][1].append(f'<a href="#example-{i}">{escape(example["title"])}</a>')
+    links = "".join(f'<div class="topic"><strong>{escape(name)}</strong>{"".join(items)}</div>'
+                    for name, items in groups)
     return page(f"{guide['title']} · RACA Skills", guide["summary"], f"""
       <div class="wrap guide">
         <div class="crumb"><a href="../../#catalog">All skills</a> / {escape(guide["category"])}</div>
@@ -304,7 +368,9 @@ def skill_page(guide):
         <p class="summary">{escape(guide["summary"])}</p>
         <div class="about">
           <details name="about"><summary>How it works</summary><p>{escape(guide["intro"])}</p></details>
-          <details name="about"><summary>How to start</summary><p>{escape(guide["activation"])}</p>
+          <details name="about"><summary>How to start</summary>
+            <p>{supported_command(guide)}</p>
+            <p>{escape(guide["activation"])}</p>
             <a href="../../install/">Installation instructions</a></details>
         </div>
         <div class="reader">
@@ -317,8 +383,10 @@ def skill_page(guide):
             </details>
           </aside>
           <div class="panels">
-            {switch}
             {"".join(example_panel(guide, e, i) for i, e in enumerate(examples, 1))}
+            <nav class="pager" aria-label="Browse matching examples" hidden>
+              <button data-prev>Previous example</button><button data-next>Next example</button>
+            </nav>
           </div>
         </div>
       </div>""", prefix="../../")
@@ -344,7 +412,7 @@ def install_page():
         {command("bash install.sh --agents claude,codex", "Selected agents only")}
         <p>For a custom list, combine <code>claude</code>, <code>codex</code>, <code>kilo</code>, and <code>posit</code> with commas and no spaces.</p>
         <h2>Try a skill</h2>
-        <p><a href="../#catalog">Choose a guide</a> and copy a prompt into your agent. If the guide offers an agent selector, choose yours before copying.</p>
+        <p><a href="../#catalog">Choose a guide</a> and copy a prompt into your agent. Choose your coding agent at the top of the page before copying.</p>
         <h2>Keep skills up to date</h2>
         <p>From the repository folder, pull the latest changes. Rerun the installer to link new skills, keeping the same <code>--agents</code> list if you used one.</p>
         {command(update, "Update all agents")}

@@ -4,7 +4,7 @@
   "icon": "review",
   "summary": "Find dead code, duplicate checks, and unnecessary steps in a project.",
   "intro": "Long projects built with AI agents grow in layers, and few layers are ever taken out. Three reviewers read the project at the same time, each looking for a different kind of excess, and a checker tries to prove each proposal wrong. Every suggestion must pass six tests, such as a real, recurring cost and a smaller project afterwards, so a lean project gets “Nothing worth changing” instead of busywork. By default nothing changes until you choose: you get a report of numbered items, you say which ones to apply, and they go on a new branch, one commit per item. A small memory file records what you kept and why, and how many past suggestions you applied.",
-  "activation": "Runs only when you type its name; describing the task in words does not start it. Type /raca-process-review in Claude Code or $raca-process-review in Codex, optionally followed by a project folder, a focus (the folders, stage or worry you want it to look at), and “apply all” if you want to skip choosing.",
+  "activation": "Add a project folder or a focus if you want to narrow the review. By default, you decide which changes to apply. Add “apply all” only if you want the agent to apply all recommended items without asking.",
   "options": {
     "current": "Review the project you are working in",
     "folder": "Review another project folder",
@@ -29,12 +29,14 @@
       "prompt": "/raca-process-review",
       "then": "Apply items 1, 2 and 4.",
       "result": "The agent reviews the project you are in, a survey-weighting project six months old. Three reviewers read it in the background while you keep working, and a checker challenges every proposal. The report lists numbered items, each marked Do it or Your call, and ends by asking which ones to apply. The second line is your answer: nothing changes before it. Only items 1, 2 and 4 go on a new branch, one commit each, with the tests run after each. It never merges or pushes.",
-      "sample": "Scorecard: lines 18,400 → about 15,900 · agent instructions 240 → 110 · checks 11 → 7\n4 Do it · 2 Your call · 9 considered and dropped (D1 to D9)\n\n1. Simplify: two of the three review rounds AGENTS.md requires (Do it)\n   - Why it is extra: in 31 saved reviews, rounds 2 and 3 found 1 issue\n   - Saving: about 20 minutes of agent time per change\n   - Risk if wrong: low, round 1 stays\n   - Checker: confirmed · Six tests: all pass\n\n2. Remove: R/old_weights.R and its test (Do it)\n   - Evidence: no call, string or settings entry names it; replaced by\n     R/weights.R in March\n   - Checker: confirmed, searched code, tests, CI and docs\n\nWhich items should I apply: all Do it items, all except some, a list\nof numbers, or none?",
+      "sample": "Items 1, 2, and 4 passed their checks on a new branch. Each has its own commit. Nothing was merged or pushed.",
       "covers": [
         "current",
         "report",
         "choose"
-      ]
+      ],
+      "group": "Review and choose",
+      "reply": "Scorecard: lines 18,400 → about 15,900 · agent instructions 240 → 110 · checks 11 → 7\n4 Do it · 2 Your call · 9 considered and dropped (D1 to D9)\n\n1. Simplify: two of the three review rounds AGENTS.md requires (Do it)\n   - Why it is extra: in 31 saved reviews, rounds 2 and 3 found 1 issue\n   - Saving: about 20 minutes of agent time per change\n   - Risk if wrong: low, round 1 stays\n   - Checker: confirmed · Six tests: all pass\n\n2. Remove: R/old_weights.R and its test (Do it)\n   - Evidence: no call, string or settings entry names it; replaced by\n     R/weights.R in March\n   - Checker: confirmed, searched code, tests, CI and docs\n\n4. Combine two identical row-count checks in the import script (Do it).\n\nWhich items should I apply?"
     },
     {
       "title": "Take everything except a few, and keep one on purpose",
@@ -45,7 +47,10 @@
         "folder",
         "choose",
         "keep"
-      ]
+      ],
+      "group": "Review and choose",
+      "sample": "I kept item 3 and recorded your reason in PROCESS-REVIEW.md. The secret scan stays in place. I’ll apply the remaining recommended items separately.",
+      "reply": "Three do-files are no longer called by master.do. Two scripts also build the same age groups. Which changes do you want to apply?"
     },
     {
       "title": "Bring back an idea the checker dropped",
@@ -54,7 +59,10 @@
       "result": "The report lists dropped ideas as D1, D2 and so on, each with the test it failed, and asks which items to apply. Your answer adds D2, merging two small plotting helpers, which was dropped because it saved too little. Before applying it, the agent tells you in one line which test it failed and what could break, and waits for your yes. Then it goes on the branch as its own commit.",
       "covers": [
         "bring-back"
-      ]
+      ],
+      "group": "Review and choose",
+      "sample": "D2 failed the savings test. Combining the helpers could change the legend order for two charts. Should I include it anyway?",
+      "reply": "Item 1 removes a duplicate scale. I dropped D2, combining two small plotting helpers, because the savings were small. Which items should I apply?"
     },
     {
       "title": "Look only at the stage you are in",
@@ -63,7 +71,10 @@
       "result": "The agent repeats the focus in one line. The scorecard lists each file with project plans once, including roadmaps inside other documents. Review history alone does not count. Reviewers still read the whole project, so nothing used elsewhere is cut by mistake, but they propose changes only in R/cleaning/. The report asks which items to apply, and your answer takes item 1: merge 5 checks that test the same ID rule. The check against duplicate households stays. A heavy part outside the focus shows up only under Signs to watch.",
       "covers": [
         "focus"
-      ]
+      ],
+      "group": "Review and choose",
+      "sample": "I combined the five overlapping ID checks in R/cleaning/. The duplicate-household check still runs. No files outside the selected folder changed.",
+      "reply": "I found five checks for the same ID rule. Item 1 combines them and keeps the distinct duplicate-household check. Apply it?"
     },
     {
       "title": "Steer the review with a worry, not a folder",
@@ -71,7 +82,9 @@
       "result": "With no folder named, the whole project is in scope, but the reviewers weigh your worry first. The report finds AGENTS.md at 240 lines: three rules repeat the README, and one rule is for a phase finished in March. Cutting them brings the instructions every session reads to 90 lines. You still choose which items to apply.",
       "covers": [
         "focus"
-      ]
+      ],
+      "group": "Set priorities",
+      "sample": "AGENTS.md repeats three README rules and still describes a phase that ended in March. Removing that text would reduce it from 240 lines to 90. Apply the edit?"
     },
     {
       "title": "Apply without choosing (only if you ask)",
@@ -79,7 +92,9 @@
       "result": "The review and the report are the same, but the agent does not stop to ask. It applies every Do it item on a new branch, one commit each, and runs the tests after each. Your call items are never applied this way: they wait in the report for you. You get the scorecard before and after, and the commands to merge or delete the branch, so the whole run can be undone.",
       "covers": [
         "apply-all"
-      ]
+      ],
+      "group": "Set priorities",
+      "sample": "Four recommended changes passed on the review branch. The two items marked Your call are still waiting for your decision."
     },
     {
       "title": "A small paper that is already lean",
@@ -87,7 +102,9 @@
       "result": "A Quarto paper with two R scripts and one short AGENTS.md. Three ideas were considered, such as merging two 10-line helpers, but none had a real cost or a saving worth a commit. The report says “Nothing worth changing”, lists the three with the test each failed, and skips the choice. With no proposals, it leaves the project alone and tells you when the next review is due.",
       "covers": [
         "nothing"
-      ]
+      ],
+      "group": "Project context",
+      "sample": "Nothing worth changing. Combining the two plotting helpers would save only a few lines and make each figure harder to edit. I left the project as it was."
     },
     {
       "title": "A project with no written plan",
@@ -95,7 +112,9 @@
       "result": "The project has no written roadmap. Your prompt already gives the goal and the phase, so the agent uses them and goes straight to the review. Without them, it would stop once, before the review, to ask those two questions. The reviewers judge each part against submission, and scripts for an abandoned second paper become a removal item.",
       "covers": [
         "no-roadmap"
-      ]
+      ],
+      "group": "Project context",
+      "sample": "I used journal submission as the next milestone. Two scripts serve the abandoned second paper. Should they be moved out of the replication package?"
     },
     {
       "title": "Narrow a very large repository",
@@ -104,7 +123,9 @@
       "covers": [
         "large",
         "focus"
-      ]
+      ],
+      "group": "Project context",
+      "sample": "I’ll limit proposals to model/ and tests/. I’ll still check other folders for callers before recommending a deletion."
     },
     {
       "title": "The second review, a month later",
@@ -112,7 +133,9 @@
       "result": "The report opens with the last review's track record: “9 proposed, 7 applied, 2 undone since”. The deleted check_ids.R came back after a duplicate-ID bug, so the bar was too low, and this review applies the six tests more strictly. Items you kept last time are not proposed again, and an item that would undo a decision you made recently becomes a question for you instead.",
       "covers": [
         "track-record"
-      ]
+      ],
+      "group": "Project context",
+      "sample": "Last time, 9 changes were proposed, 7 were applied, and 2 were later undone. The ID check came back after a duplicate slipped through. I’ll keep that check."
     },
     {
       "title": "Get reminded when the next review is due",
@@ -122,15 +145,21 @@
       "covers": [
         "reminder",
         "limits"
-      ]
+      ],
+      "group": "Reminders and limits",
+      "sample": "The reminder is installed. The next review is due at 40 commits, 3,000 changed lines, or 60 days, whichever comes first. It will ask before running.",
+      "reply": "I can add a session reminder to Claude Code settings. It will ask when a review is due. You can remove the hook to turn it off. Install it?",
+      "requires": "claude"
     },
     {
-      "title": "Use it in Codex or another agent",
+      "title": "Review without a session reminder",
       "prompt": "/raca-process-review ~/projects/health-survey",
-      "result": "In Codex, type $raca-process-review ~/projects/health-survey instead. The agent picks strong models for the reviewers if it can choose. If it cannot start helpers, it does the three reviews itself, then checks them in a separate pass, and the report says “checked by the same agent”. There is no session reminder: each review ends by saying when the next one is due.",
+      "result": "The agent picks strong models for the reviewers if it can choose. If it cannot start helpers, it does the three reviews itself, then checks them in a separate pass. Outside Claude Code, each review ends with a due date instead of a session reminder.",
       "covers": [
         "other-agents"
-      ]
+      ],
+      "group": "Reminders and limits",
+      "sample": "This session has no helper agents. I completed three passes and a separate check myself. The report records that the same agent checked the work."
     },
     {
       "title": "Review a folder without git",
@@ -138,7 +167,9 @@
       "result": "Without git the agent explains what it cannot check and gives you a report only. It leaves the project untouched even with “apply all”.",
       "covers": [
         "no-git"
-      ]
+      ],
+      "group": "Reminders and limits",
+      "sample": "This folder has no Git history. I can report duplicate steps, but I can’t verify when they became unused. No files were changed."
     }
   ],
   "sourceRevision": "8c2827388bfec7c1e966bc79eee059d500a38c41e6133b2a56016f30d36c0781"

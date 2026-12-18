@@ -77,7 +77,15 @@ For each new or changed skill:
    the expected result, and the corresponding option IDs in `covers`.
    Use fictional inputs and public-safe details. For a skill that runs only
    when typed, start every prompt with `/raca-<name>` and put a short
-   follow-up in the example's `then` field.
+   follow-up in the example's `then` field. Only the initial command changes
+   with the coding agent. Use `group` for a topic, `reply` for a sample
+   response before `then`, and `sample` for the final illustrative response.
+   Consecutive pipe-delimited rows render as a table with the first row as
+   headers. Plain text and older examples still work.
+   For limited support, set `agents` on the guide (an array) or `requires`
+   on an example (one key). The keys are `codex`, `claude`, `copilot`, and
+   `other`. The last option uses plain language and may require manual
+   skill selection in the agent.
 3. Compare the guide with `SKILL.md` and its supporting files, then record
    the review with `python3 site/build.py --review raca-<name>`.
 
