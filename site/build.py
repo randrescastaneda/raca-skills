@@ -5,9 +5,11 @@ import argparse
 import hashlib
 from html import escape
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 from textwrap import dedent
 
@@ -26,14 +28,38 @@ PRIVATE_DETAIL = re.compile(
 )
 
 
-def source_revision(folder):
+def untracked_review_copies():
+    """Only local comparison copies beside their originals can skip the guide check."""
+    try:
+        names = subprocess.check_output(
+            ["git", "ls-files", "--others", "-z", "--", ":(glob)skills/**/*-reviewed.*"],
+            cwd=ROOT, stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return set()  # Without Git confirmation, count every file as usual.
+
+    copies = set()
+    for name in names.split(b"\0"):
+        if not name:
+            continue
+        path = ROOT / os.fsdecode(name)
+        if path.stem.endswith("-reviewed"):
+            original = path.with_name(path.stem.removesuffix("-reviewed") + path.suffix)
+            if original.is_file():
+                copies.add(path)
+    return copies
+
+
+def source_revision(folder, review_copies=None):
     """Change whenever the skill or its support files change."""
+    if review_copies is None:
+        review_copies = untracked_review_copies()
     digest = hashlib.sha256()
     for path in sorted(folder.rglob("*")):
         relative = path.relative_to(folder)
         if path.is_symlink():
             raise ValueError(f"{folder.name}: symlinks are unsupported in skill folders")
-        if not path.is_file() or relative == GUIDE:
+        if not path.is_file() or relative == GUIDE or path in review_copies:
             continue
         if any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
             continue
@@ -51,7 +77,7 @@ def require_text(item, fields, label):
             raise ValueError(f"{label}: {field} must be nonempty text")
 
 
-def read_guide(folder, review=False):
+def read_guide(folder, review=False, *, review_copies=None):
     label = folder.name
     path = folder / GUIDE
     if not path.is_file():
@@ -91,7 +117,7 @@ def read_guide(folder, review=False):
     missing = options.keys() - covered
     if missing:
         raise ValueError(f"{label}: missing examples for {', '.join(sorted(missing))}")
-    revision = source_revision(folder)
+    revision = source_revision(folder, review_copies)
     if review:
         guide["sourceRevision"] = revision
         path.write_text(json.dumps(guide, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -340,16 +366,20 @@ def main():
         for folder in folders:
             if not folder.name.startswith("raca-") or not SLUG.fullmatch(folder.name):
                 raise ValueError(f"Invalid skill folder name: {folder.name}")
+        review_copies = untracked_review_copies()
         if args.review:
             folder = next((folder for folder in folders if folder.name == args.review), None)
             if folder is None:
                 raise ValueError(f"Unknown skill: {args.review}")
-            read_guide(folder, review=True)
+            read_guide(folder, review=True, review_copies=review_copies)
             print(f"Recorded documentation review for {folder.name}")
             return 0
         if not folders:
             raise ValueError("No skills found")
-        guides = sorted((read_guide(folder) for folder in folders), key=lambda g: g["title"].casefold())
+        guides = sorted(
+            (read_guide(folder, review_copies=review_copies) for folder in folders),
+            key=lambda g: g["title"].casefold(),
+        )
     except (OSError, ValueError) as error:
         print(f"Catalog build failed: {error}", file=sys.stderr)
         return 1
