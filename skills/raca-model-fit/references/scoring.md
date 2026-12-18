@@ -100,8 +100,9 @@ Write your answer to <judge file> in this shape:
 Verdict: ...
 Fix needed (if any): ...
 
-Do not change any file other than your answer. Reply with only the verdict
-line.
+Do not change any file other than your answer, and do not call outside
+services (ClickUp, GitHub, web APIs or other MCP servers). Reply with only
+the verdict line.
 ```
 
 ## The decision

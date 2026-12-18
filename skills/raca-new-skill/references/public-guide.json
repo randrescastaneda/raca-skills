@@ -13,7 +13,8 @@
     "creator": "Use the agent’s skill creator",
     "fallback": "Draft when no creator is available",
     "finish": "Check and link the new skill",
-    "commit": "Authorize a commit or push"
+    "commit": "Authorize a commit or push",
+    "outside-services": "Skills that call outside services"
   },
   "examples": [
     {
@@ -103,7 +104,17 @@
       "sample": "I committed the approved files with the message “Add survey merge audit skill” and pushed the branch.",
       "then": "Commit and push the raca-survey-audit changes. Use a short commit message.",
       "reply": "The checks passed. Should I leave the changes local or commit and push them?"
+    },
+    {
+      "title": "A skill that calls a task tracker",
+      "prompt": "Let's create raca-sprint-sync to copy finished GitHub issues into my task tracker each week.",
+      "result": "Because the skill calls outside services with shared limits, the agent adds an Outside calls section from the repo's checklist: one agent makes the calls, a call estimate before large syncs, safe reuse of recent reads, adjustable batches, a clean stop on a daily refusal without duplicate writes, honest counts, and tests with simulated replies instead of live calls.",
+      "covers": [
+        "outside-services",
+        "automatic"
+      ],
+      "group": "Define the skill"
     }
   ],
-  "sourceRevision": "13c2ca6c002345b8239e8d3e8241f2ff9ed9e316abb987c5273c2e509000a070"
+  "sourceRevision": "d32941d082fb84e3e6837b1957f04c0924f83e6ba79fd24ae449e4232fbf4f62"
 }

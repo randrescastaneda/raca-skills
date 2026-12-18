@@ -48,6 +48,11 @@ judgement-heavy part in Step 3.
 Writing the brief is real cost. Keep it short; point to files instead of
 copying them.
 
+Calls to outside services with shared limits (ClickUp, GitHub, paid
+APIs) stay with you, reviewers included. Give helpers the data they need
+in the brief. Switching between Claude and Codex gives no new allowance
+for those services.
+
 ## Step 3: Choose model and effort
 
 Always score R (cost of a mistake) with `references/routing.md`, even

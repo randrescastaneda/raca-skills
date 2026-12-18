@@ -45,9 +45,11 @@ Codex, as in T3 Code. With one provider, use its column and skip this.
    Your normal review in Step 5 is then a second provider's look at the
    work, at no extra cost. Models from different companies tend to make
    different mistakes, so one catches what the other misses.
-3. If that provider is at its usage limit, or cannot run the planned
+3. If that provider is at its own usage limit, or cannot run the planned
    model, use your own provider instead. Say so in the plan table and
-   write "same provider" in the log note.
+   write "same provider" in the log note. This is about the AI's usage
+   only. Never switch provider to get around an outside service's limit
+   (ClickUp, GitHub): those limits are shared by every app on the account.
 4. The class always comes from the score or the table. Never move to a
    costlier class to make the pairing work.
 

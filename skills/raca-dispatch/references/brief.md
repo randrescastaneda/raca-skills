@@ -24,6 +24,9 @@ Steps (in order; run each check before the next step):
 2. ...
 
 You may change: <files>. Everything else is read-only.
+Outside services: <none, or the exact calls allowed>. Do not call
+ClickUp, GitHub, web APIs or other MCP servers beyond that; the data
+you need is in this brief.
 Out of scope: <things that look related but must not be touched>
 
 Stop and report instead of guessing when:
@@ -41,5 +44,10 @@ What makes it work:
 - **A check per step.** A step without a check cannot be reviewed cheaply.
 - **Decisions with reasons.** Without the reason, an executor may undo a
   choice it does not understand.
+- **Outside calls stay with the coordinator.** Services such as ClickUp
+  have limits shared by every agent and app on the account. Ten helpers
+  that each read the same tasks spend ten times the calls. Read once,
+  put what the helper needs in the brief, and allow a call only when the
+  part cannot work without it.
 - **A stop rule.** A stopped executor costs little. A wrong guess costs a
   review, a redo, and a step up the ladder.

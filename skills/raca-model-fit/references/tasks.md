@@ -61,10 +61,17 @@ Instructions:
 - The required note below is also allowed. Do not commit. Leave your
   changes in the working folder.
 - Do not sign your work or name the model you are.
+- Do not call outside services (ClickUp, GitHub, web APIs or other MCP
+  servers). Everything you need is in the folder.
 Done means: <what must be true at the end>
 When done, write a short note in <copy folder>/.model-fit-note.md: what
 you did, and anything you could not do.
 ```
+
+The outside-services line is a safety limit, not a checklist item: a
+test must never spend a shared service limit or change live records. If
+a task cannot work without a live service, use a saved copy of the data
+in the folder instead.
 
 Do not tell the contestant it is being compared with other models. Do not
 give it hints that another contestant lacks.

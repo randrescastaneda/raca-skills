@@ -51,6 +51,11 @@ Give the creator these limits. They win over its own defaults:
 - Create only `SKILL.md`, plus `references/` files if really needed, and
   `agents/openai.yaml` for a skill that runs only when typed (rule 4 in
   `AGENTS.md`). Do not make a packaged `.skill` file.
+- If the skill reads from or writes to an outside service (an MCP server,
+  web API, task tracker, GitHub or a website), follow
+  `references/outside-services.md` from this skill. Its limits are often
+  shared by every app on the account, so one wasteful skill can block the
+  others.
 
 ## Step 4: Finish
 
