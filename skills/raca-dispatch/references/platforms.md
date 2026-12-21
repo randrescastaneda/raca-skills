@@ -8,6 +8,11 @@ R = 2 review, check for its fresh reviewer first (`models.md`). If a model does 
 accept an effort level, run it at its default and write "default (not
 supported)" in the log. Never guess token counts; write "unknown".
 
+Name the model for every helper you start, including helpers that only
+read or search while you plan. A helper started without one copies your
+model, so an Opus coordinator would start another Opus without anyone
+choosing it.
+
 ## Claude Code
 
 Start each helper with the Agent tool:
@@ -56,6 +61,13 @@ win where they differ from this section.
   `model` id from the live list (`opus` is `claude-opus-5-5` there), and
   `options` with the effort. Claude calls the effort option `effort`;
   Codex calls it `reasoningEffort`. Use `role: review` for a reviewer.
+- A GitHub Copilot helper (only as `preferences.md` allows):
+  `delegate_task` with Copilot's `providerInstanceId` from the live list,
+  the exact model id (never `auto`), and its effort option
+  (`reasoning_effort` when this was written; check the live list). Leave
+  its other options at their defaults. On its first use, check that it
+  could do what the brief asked (edit files, run checks); if not, report
+  and ask.
 - **Always send the effort level, default included.** A T3 helper that
   gets no effort option inherits yours, so "leave it out" would run it at
   the coordinator's effort. Send the model's default value from the live

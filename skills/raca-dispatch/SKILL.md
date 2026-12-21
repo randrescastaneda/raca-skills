@@ -1,6 +1,6 @@
 ---
 name: raca-dispatch
-description: Pick the model and effort for each helper agent when splitting a task among subagents. Writes a tight brief, scores the judgement left over, chooses the cheapest fit, reviews against the brief's checks, steps up only on failure, and logs results. Use only when I type raca-dispatch. Not for handing work to another app (use raca-handoff).
+description: Pick the model and effort for each helper when splitting a task among subagents. Writes a tight brief, chooses the cheapest fit within my model preferences, shows the plan for my OK, reviews against the brief's checks, steps up only on failure, and logs results. Use only when I type raca-dispatch. Not for handing work to another app (use raca-handoff).
 disable-model-invocation: true
 ---
 
@@ -72,23 +72,42 @@ both, as in T3 Code, choose the provider there too: by default the
 worker comes from the provider that is not you, so your own review in
 Step 5 is a second company's look at the work, at no extra cost.
 
-## Step 4: Show the plan, then dispatch
+Then apply my model preferences, if I have any
+(`references/preferences.md`). They can replace the pick, but not the
+safety rules listed there.
+
+## Step 4: Show the plan and wait for my OK
 
 Check availability first (`references/platforms.md`), including the
 reviewer for R = 2. If that review cannot run, flag the part and hold it
-until a fresh reviewer is available. Show me one short table, then go on
-without waiting unless I asked to approve dispatches:
+until a fresh reviewer is available.
 
-| Part | Model | Effort | Why (one line) |
+Then show me the plan and **wait for my reply** before starting any
+helper. I want to know in advance which model does what, and to change
+it if I disagree. Skip the wait only if I said so for this task or my
+preferences say so, or if no helper will start at all (say so in a line).
 
-When both providers can run, write the model with its provider
-(`codex:gpt-6.1-terra`), the effort as rung and level sent
-(`default; low`), and add a last column, Review: who checks the part.
+Open with one line: the coordinator (your model and effort) and the
+providers that can start helpers now. Then one table:
 
-Start the helpers as `references/platforms.md` says for this agent. Start
-independent parts at once. Record each helper's tokens, time and tool
-calls as soon as it finishes; in Claude Code they appear only in the
-finish notice.
+| Part | Worker | Effort | Why (one line) | Review | Flag |
+
+- Worker: `provider:model` (`codex:gpt-6.3-astra`), or "you".
+- Effort: the rung and the level sent (`default; medium`).
+- Review: who checks the part: you, plus the fresh reviewer for R = 2.
+- Flag: empty when nothing needs my attention. Otherwise
+  `your rule (skill: <its pick>)`, `<model> advised: <reason>`,
+  `untested` (a model outside `references/models.md`) or
+  `same provider` (no second company checks the part).
+
+Under the table, give one line per design choice you settled in a
+brief, so I can object before work starts. End with how to answer: `go`,
+or a change such as `part 2: astra high` (`references/preferences.md`).
+
+After my OK, start the helpers as `references/platforms.md` says for
+this agent. Start independent parts at once. Record each helper's
+tokens, time and tool calls as soon as it finishes; in Claude Code they
+appear only in the finish notice.
 
 ## Step 5: Review against the brief
 
@@ -99,12 +118,13 @@ cost what the helper saved.
 
 **High-risk parts get a second look.** If a part's R score (cost of a
 mistake) was 2, checks passing is not enough: a test can pass while the
-result is still wrong. Before the verdict, start one fresh reviewer
-helper as `references/models.md` says ("The R = 2 reviewer"): the large
-class at `high`, from the provider that did not do the work (in Claude
-Code alone, `opus` at `high`): "Check this change against its brief:
-<brief>. Check results: <actual results>. Look for an error that would pass every
-test and still give a wrong result. Report what you find, or that you
+result is still wrong. Before the verdict, start the fresh reviewer
+named in the plan. By default (`references/models.md`, "The R = 2
+reviewer") that is the large class at `high`, from the provider that did
+not do the work (in Claude Code alone, `opus` at `high`). Its brief:
+"Check this change against its brief: <brief>. Check results: <actual
+results>. Look for an error that would pass every test and still give a
+wrong result. Report what you find, or that you
 found nothing." Log it as its own line in `.dispatch/log.tsv`
 (`references/routing.md`); it feeds the verdict below but is not itself
 a try of the part. If it cannot finish, hold the verdict and say why.
@@ -173,4 +193,6 @@ After the review, tell me in a few lines: what each helper did, which
 provider did and reviewed it, the verdict, any step-ups, and total helper
 tokens. If the two providers disagreed, say on what and how the evidence
 settled it; agreement alone does not prove the work is right. Mention
-any routing change you suggest.
+any routing change you suggest. If I changed the plan in a way I have
+changed it before, offer to save that as a model preference
+(`references/preferences.md`).

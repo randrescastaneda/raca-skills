@@ -69,12 +69,14 @@ table uses. `step` is 0 for the first try, 1 and 2 for ladder steps.
 `verdict` is pass, fix or fail. Mark unscored fields on a tested row as
 `unknown`. Record tool calls in `note` when available.
 
-When both providers can run, write `model` with its provider:
-`claude:haiku`, `codex:gpt-6.1-terra`. A name without a provider means
+When more than one provider can run, write `model` with its provider:
+`claude:haiku`, `codex:gpt-6.1-terra`, `copilot:<model>`. A name without a provider means
 Claude, as in older lines. `effort` is the rung (`low`, `default`,
 `high`); add the level actually sent in brackets when it differs, such as
 `high (xhigh)`. Write "same provider" in `note` when the worker or
-reviewer could not come from the other provider (`models.md`).
+reviewer could not come from the other provider (`models.md`). When I
+changed the plan, add `owner: <old> → <new>` to `note`
+(`preferences.md`).
 
 A hidden-error review (Step 5, parts scored R = 2) logs its own line:
 same `project_part` and `kind`, the reviewer's actual model and effort
