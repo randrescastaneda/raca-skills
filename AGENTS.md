@@ -35,6 +35,10 @@ Run `./check.sh` after any change to `skills/` or `README.md`. It tests
 rules 1, 3, 4, 5, 6, 7 and 10 (version numbers only), and builds the skill
 catalog from each skill's public guide. Fix every FAIL before you commit.
 
+## Shipping
+
+Ship route: main. The version lives only in git tags and GitHub releases.
+
 ## Creating or changing a skill
 
 Use the `raca-new-skill` skill. It sets the location and the name, hands the
