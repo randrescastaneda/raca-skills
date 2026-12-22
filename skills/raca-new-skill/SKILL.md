@@ -1,6 +1,6 @@
 ---
 name: raca-new-skill
-description: Create or change a skill in the private raca-skills repo, with the raca- prefix and the repo's rules. Use when I say "let's create a new skill" or ask to add or edit a raca- skill. Not for skills in other projects.
+description: Create or change a skill in the raca-skills repo, with the raca- prefix and the repo's rules. Use when I say "let's create a new skill" or ask to add or edit a raca- skill. Not for skills in other projects.
 ---
 
 # Create or change a raca- skill

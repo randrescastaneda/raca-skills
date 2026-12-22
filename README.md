@@ -1,7 +1,7 @@
 # raca-skills
 
 My own agent skills, written for my work and my ideas. This repo is
-**private** for now. If the set becomes solid, it may become public.
+**public**: keep private details out of every file and commit.
 
 ## Rules
 
@@ -50,10 +50,10 @@ link it.
 ./check.sh   # tests the rules in AGENTS.md and builds the catalog
 ```
 
-## Before going public
+## License
 
-- Add a LICENSE.
-- Read every skill for personal paths or private details.
+[MIT](LICENSE). Anyone may use, change and share these skills if they keep
+the copyright notice.
 
 ## Public skill catalog
 

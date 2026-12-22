@@ -1,6 +1,6 @@
 # raca-skills: rules for agents
 
-This repo holds one person's private agent skills. This file is the one
+This repo holds one person's own agent skills. This file is the one
 place where the rules live. Claude Code reads it through `CLAUDE.md`.
 
 ## Rules
@@ -16,13 +16,14 @@ place where the rules live. Claude Code reads it through `CLAUDE.md`.
    example prompt in its public guide starts with `/raca-<name>`.
 5. Keep `SKILL.md` short (200 lines or fewer). Put long material in a
    `references/` folder next to it.
-6. No secrets, passwords, personal paths or work email in any skill. The repo
-   may become public.
+6. No secrets, passwords, personal paths, work email or private project
+   details in any skill or other tracked file. The repo is public.
 7. Add each new skill to the table in `README.md`.
 8. Never copy skills into agent folders. `./install.sh` links them.
-9. The repo is private. Do not make it public, and do not push to any other
-   remote. Commits use the GitHub private email already set in this repo's
-   git config. Do not change it.
+9. The repo is public: anyone can read every pushed file, commit message
+   and release, old versions included. Do not change its visibility, and do
+   not push to any other remote. Commits use the GitHub private email
+   already set in this repo's git config. Do not change it.
 10. No model version numbers in any skill. Write the name alone (`opus`,
     `sol`) and let the agent look up the newest version when it runs, as
     raca-dispatch's `references/models.md` says. The same goes for a
