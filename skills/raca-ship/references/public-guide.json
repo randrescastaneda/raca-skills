@@ -1,0 +1,121 @@
+{
+  "title": "Ship",
+  "category": "Workflow",
+  "icon": "github",
+  "summary": "Approve one plan and get your finished change documented, published and in sync.",
+  "intro": "When a change is finished, the agent shows what it will commit, document, version and publish. You reply “go” once. It pushes to main or opens a pull request, waits for the checks, and proves that your computer and GitHub match.",
+  "activation": "Say that a finished change should be shipped, or ask to commit and push, open a pull request or sync. The agent can also offer it when a feature or fix is finished. Nothing is committed before you approve the plan.",
+  "options": {
+    "plan": "Approve one plan",
+    "adjust": "Change the plan before it runs",
+    "go-now": "Approve in the first message",
+    "main": "Straight to main, with version and release",
+    "pr": "Pull request, up to ready to merge",
+    "solo-merge": "Merge your own pull request",
+    "docs": "Documentation always updated",
+    "other-work": "Leave other people’s changes alone",
+    "failing": "When a check keeps failing",
+    "sync": "Sync after a merge"
+  },
+  "examples": [
+    {
+      "title": "Ship a finished feature",
+      "prompt": "/raca-ship",
+      "group": "Approve the plan",
+      "result": "The agent reads the project’s rules, runs its checks, and shows one table with the commits, documentation, version, release and install. It changes nothing until you approve.",
+      "covers": [
+        "plan",
+        "main"
+      ],
+      "reply": "| Step | What the agent will do |\n|---|---|\n| Commits | 1. “Add weighted medians” (R/median.R, tests). 2. “Release 1.4.0” (DESCRIPTION, NEWS.md) |\n| Documentation | Help page of median_w, README example, NEWS.md |\n| Route | Main: only you can push, and the project rules say so |\n| Version | 1.3.2 to 1.4.0, minor: a new option, old code still works |\n| Install | Install the package and check that it reports 1.4.0 |\nReply “go”, or tell me what to change.",
+      "then": "go",
+      "sample": "Version 1.4.0 is released and installed on this computer. All GitHub checks passed. Main and GitHub match, and the folder is clean."
+    },
+    {
+      "title": "Change one part of the plan",
+      "prompt": "/raca-ship",
+      "group": "Approve the plan",
+      "result": "The agent updates the plan with your correction and carries it out.",
+      "covers": [
+        "adjust"
+      ],
+      "reply": "I propose version 1.4.0, because the weights option is new. Reply “go”, or tell me what to change.",
+      "then": "Make it a patch and skip the GitHub release. Then go.",
+      "sample": "Shipped as 1.3.3 without a release page. Main and GitHub match, and the folder is clean."
+    },
+    {
+      "title": "Approve in the same message",
+      "prompt": "/raca-ship go, straight to main, patch version",
+      "group": "Approve the plan",
+      "result": "The agent still shows the plan, then continues without waiting because you already approved. It asks again only if something falls outside the plan.",
+      "covers": [
+        "go-now",
+        "main"
+      ]
+    },
+    {
+      "title": "Work with colleagues",
+      "prompt": "Open a PR for the new price deflator and tell me when it is ready to merge.",
+      "group": "Choose the route",
+      "result": "After you approve the plan, the agent commits in stages on a branch and opens a pull request that explains what changes, why, how to check it and what could break. It fixes failing checks and gives one verdict. It does not merge a shared project unless you ask.",
+      "covers": [
+        "pr"
+      ],
+      "reply": "The plan has three commits, an updated methods page, and one pull request. The version stays the same. Reply “go”, or tell me what to change.",
+      "then": "go",
+      "sample": "Not ready: all 6 checks passed, but the project needs one approval from a colleague. The branch matches GitHub and the folder is clean."
+    },
+    {
+      "title": "Merge your own pull request",
+      "prompt": "/raca-ship as a PR, and merge it when the checks pass",
+      "group": "Choose the route",
+      "result": "In a project where only you can push, the agent merges after every check has passed. Then it updates main, removes the merged branch and, if the project publishes versions, continues with the release in the approved plan.",
+      "covers": [
+        "solo-merge",
+        "pr"
+      ]
+    },
+    {
+      "title": "Keep the documentation right",
+      "prompt": "I renamed the option year to reference_year. Ship it.",
+      "group": "What it protects",
+      "result": "The agent searches the project for the old name and updates every page and example that shows it. If nothing needs to change, it names the pages it read and says why they still hold.",
+      "covers": [
+        "docs"
+      ],
+      "sample": "The old name appeared in the help page, two README examples and the website guide. All four are in the plan, with a changelog entry that tells users how to update their code."
+    },
+    {
+      "title": "Two sessions in one folder",
+      "prompt": "/raca-ship",
+      "group": "What it protects",
+      "result": "The agent commits only the files that belong to this change. It lists the others and never deletes, hides or commits them for you.",
+      "covers": [
+        "other-work"
+      ],
+      "sample": "Shipped and in sync. The folder is not clean: scripts/clean_prices.R has changes that this session did not make. Is another session working on it, or should I look at it?"
+    },
+    {
+      "title": "A check that keeps failing",
+      "prompt": "Commit and push the new join, and open a PR.",
+      "group": "What it protects",
+      "result": "The agent looks for the cause and fixes it in new commits. After three real attempts it stops and explains. It never weakens a test to make it pass.",
+      "covers": [
+        "failing",
+        "pr"
+      ],
+      "sample": "Not ready: the Windows check still fails after three attempts. The cause seems to be the file encoding of the lookup table. Main has the same failure, so it is older than this change."
+    },
+    {
+      "title": "After a colleague merges",
+      "prompt": "/raca-ship sync",
+      "group": "Stay in sync",
+      "result": "The agent confirms the merge on GitHub, updates your local main, removes the merged local branch and checks that both copies match.",
+      "covers": [
+        "sync"
+      ],
+      "sample": "The pull request was merged this morning. Your main now matches GitHub, the merged branch is gone from this computer, and the folder is clean."
+    }
+  ],
+  "sourceRevision": "13a5464c62d7a0ce8ea5f65bba1a7d9d9ea5001d9db24ec5f5e30db2a8a0fe91"
+}
