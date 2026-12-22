@@ -155,6 +155,7 @@ Give a confidence label in plain words:
 
 ```
 # Model fit: <project>, <date>
+Versions tested: <short name = full id, for each contestant and judge>
 
 ## Answer
 | Kind of work | Use | Confidence | Instead of | Cost compared |
@@ -206,19 +207,27 @@ pointing to it:
 ```
 ## Models for helpers
 Tested on <date> with /raca-model-fit (<size>, <runs> runs each).
+Versions tested: haiku = <full id>; sonnet = <full id>; codex:terra = <full id>.
 | Work | Model | Effort | Step up when |
 | Small doc edits | haiku | low | the text needs judgement across files |
 | Shell and R checks | haiku | low | the change touches more than 2 files |
 | Long docs from a spec | sonnet | low | always review; effort to default first |
-| Long docs from a spec | codex:gpt-6.1-terra | default | always review |
+| Long docs from a spec | codex:terra | default | always review |
 Work not listed: score it with raca-dispatch.
-Re-test when the models change or the work changes.
+Re-test when a newer version comes out or the work changes.
 ```
 
-A model without a provider means Claude. Write Codex models as
-`codex:<model id>`. A kind of work may have one row per provider.
+Rows name models without a version, so the table keeps working after a
+release: raca-dispatch then runs the newest version and flags that the
+evidence is about an older one. The "Versions tested" line is what lets it
+notice, so never leave it out. If I ask to keep one exact version, say so
+in a line under the table.
 
-Each row requires confirmed effort of `low`, `default` or `high`.
+A model without a provider means Claude. Write Codex models as
+`codex:<name>`. A kind of work may have one row per provider.
+
+Each row requires a confirmed version and a confirmed effort of `low`,
+`default` or `high`.
 
 List only qualifying rows. Exclude named `low` runs from the table.
 Keep partial retries and fallback suggestions

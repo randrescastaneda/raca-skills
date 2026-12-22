@@ -3,14 +3,14 @@
   "category": "Workflow",
   "icon": "chart",
   "summary": "Test which model and effort level handle your project’s tasks at the lowest cost.",
-  "intro": "General advice about models and effort does not tell you what is enough for your project. This skill builds realistic test tasks from the project, often by replaying past commits so a known-good answer exists, and writes each one as a detailed brief, the way a coordinator briefs a helper. It first runs every task on Haiku, Sonnet and Opus at each model's own default effort, each in its own copy of the project, and measures tokens, time, failed checks and out-of-scope changes. Any model that fails a task tries again at high effort, because more effort should come before a bigger model; any model that passes every task of a kind can optionally be tried once more at low effort, which is the only way low earns a place in the routing table. Blind judges grade each output alone against a checklist fixed before any run, so polish and length earn nothing and extra work counts against a model. With comparable costs and verified effort, the answer is the cheapest qualifying setting. Unverified effort supports quality reporting only. The main product is a routing table, ready to paste into AGENTS.md, that raca-dispatch reads whenever your main session hands work to helpers. It costs many tokens, so it shows an estimate and waits for your OK first. In a tool that can start helpers from both Claude and Codex, such as T3 Code, the plan can add the Codex models on the same tasks. Each output then gets two blind judges, one from each provider, to cancel out a judge's taste for its own company's style; costs are ranked within each provider, and the result confirms or corrects which Codex model fits each size class. Contestants and judges never call outside services, so a test cannot spend a shared service limit or change live records.",
+  "intro": "General advice about models and effort does not tell you what is enough for your project. This skill builds realistic test tasks from the project, often by replaying past commits so a known-good answer exists, and writes each one as a detailed brief, the way a coordinator briefs a helper. It first runs every task on Haiku, Sonnet and Opus at each model's own default effort, each in its own copy of the project, and measures tokens, time, failed checks and out-of-scope changes. Any model that fails a task tries again at high effort, because more effort should come before a bigger model; any model that passes every task of a kind can optionally be tried once more at low effort, which is the only way low earns a place in the routing table. Blind judges grade each output alone against a checklist fixed before any run, so polish and length earn nothing and extra work counts against a model. With comparable costs and verified effort, the answer is the cheapest qualifying setting. Unverified effort supports quality reporting only. The main product is a routing table, ready to paste into AGENTS.md, that raca-dispatch reads whenever your main session hands work to helpers. It tests the newest version of each model unless you name another, and the table records which versions were tested, so raca-dispatch can tell you when a newer one has come out since. It costs many tokens, so it shows an estimate and waits for your OK first. In a tool that can start helpers from both Claude and Codex, such as T3 Code, the plan can add the Codex models on the same tasks. Each output then gets two blind judges, one from each provider, to cancel out a judge's taste for its own company's style; costs are ranked within each provider, and the result confirms or corrects which Codex model fits each size class. Contestants and judges never call outside services, so a test cannot spend a shared service limit or change live records.",
   "activation": "Choose light, standard, or deep. You can also specify the tasks, models, and effort levels to compare. The illustrated Claude models require access to Claude Code. Use manual mode for runs you manage yourself. Review the estimated cost before approving. Testing Codex models next to Claude needs a tool that can start both, such as T3 Code.",
   "options": {
     "standard": "Standard test (default)",
     "light": "Light test for a first signal",
     "deep": "Deep test with three runs each",
     "kinds": "Test only the kinds of work you name",
-    "contestants": "Choose your own models and efforts",
+    "contestants": "Choose your own models, versions and efforts",
     "ladder": "Step effort up before the model",
     "manual": "Run the tasks by hand in any agent",
     "judge": "Judge outputs you ran by hand",
@@ -103,7 +103,7 @@
         "keep",
         "standard"
       ],
-      "sample": "## Models for helpers\nTested on 2026-12-18 with raca-model-fit (standard, 2 runs each).\n| Work | Model | Effort | Step up when |\n| Small doc edits | haiku | low | the text needs judgement across files |\n| R data checks | haiku | low | the change touches more than 2 files |\n| Long docs from a spec | sonnet | low | always review; effort to default first |\nWork not listed: score it with raca-dispatch.",
+      "sample": "## Models for helpers\nTested on 2026-12-18 with raca-model-fit (standard, 2 runs each).\nVersions tested: the exact id of each model is listed here.\n| Work | Model | Effort | Step up when |\n| Small doc edits | haiku | low | the text needs judgement across files |\n| R data checks | haiku | low | the change touches more than 2 files |\n| Long docs from a spec | sonnet | low | always review; effort to default first |\nWork not listed: score it with raca-dispatch.",
       "group": "Use the results",
       "reply": "Here are the recommendations. Would you like to inspect a run before saving them to AGENTS.md?"
     },
@@ -125,7 +125,7 @@
       "prompt": "/raca-model-fit standard R data cleaning",
       "then": "Yes, include the Codex round.",
       "result": "Running in T3 Code, it sees that it can start both Claude and Codex helpers, so the plan offers the Codex small, mid and large models next to Haiku, Sonnet and Opus, and shows the larger cost estimate. Each output gets two blind judges, one Claude and one Codex. The report gives the cheapest passing setting for each provider, says how often the two judges agreed, and whether the Codex size classes held.",
-      "sample": "| Kind of work | Use | Confidence | Instead of | Cost compared |\n| R data cleaning | sonnet, default | Good | opus, default | about 1/4 of the usage |\n| R data cleaning | codex:gpt-6.1-terra, default | Some | codex:gpt-6.2-sol, default | about 1/3 of the usage |",
+      "sample": "| Kind of work | Use | Confidence | Instead of | Cost compared |\n| R data cleaning | sonnet, default | Good | opus, default | about 1/4 of the usage |\n| R data cleaning | codex:terra, default | Some | codex:sol, default | about 1/3 of the usage |",
       "covers": [
         "both-providers",
         "standard",
@@ -134,5 +134,5 @@
       "group": "Set up a comparison"
     }
   ],
-  "sourceRevision": "603a515371d3ca6f42e2c070dd95977e3071b824efbfedf04f6adbca15c82f7a"
+  "sourceRevision": "c86a0246fd892bbe9ab238bfc2a9a7c9ca3c3eb7ae00ba7691a3fa0606a23539"
 }

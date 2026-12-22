@@ -21,12 +21,28 @@ brief names. Keep the plan, key, raw results and usage records private.
 
 Name every run by its random code from the start (for example `K7`), never
 by model, so no path shows the model to a judge. Copies get the same code.
-`key.json` maps each code to task, model, effort and repeat number. Only
+`key.json` maps each code to task, full model id, effort and repeat number. Only
 the coordinator reads it. Record the actual effort and how it was confirmed.
 An omitted option may inherit a setting. Record `default` only if the
 platform or operator confirms the model default actually applied. When
 unverified, record `unknown` and retain the requested setting separately.
 Apply this rule to imported results without rewriting their records.
+
+## Versions
+
+Test the newest version of each model unless I named another. Follow
+raca-dispatch's `references/models.md`, "Which version runs", and its
+`references/platforms.md` for where each agent shows the live list and
+what to do when a short name such as `opus` starts an older version.
+
+A test is evidence about one exact version, so:
+- the plan, `key.json` and each `meta.json` hold full ids, never only
+  short names;
+- if a newer version comes out during the test, finish on the locked one
+  and say so in the report;
+- after each run, compare the version that ran with the plan. If they
+  differ, the run does not count for the planned version. If you cannot
+  confirm it, record `unknown`.
 
 ## Making the copies
 
@@ -74,7 +90,9 @@ hint.
 ## Claude Code
 
 Start each contestant as a background helper (the Agent tool) with:
-- `model`: `haiku`, `sonnet`, `opus` or `fable`;
+- `model`: `haiku`, `sonnet`, `opus` or `fable`, when that short name
+  starts the version in the plan ("Versions" above); if not, use the
+  command-line route with the full id;
 - `effort`: as the plan gives it (`low` or `high`); leave it out for
   `default`. This skill counts as an explicit instruction to set it;
 - a prompt that is the contestant brief, with the full path of its copy.
@@ -95,11 +113,11 @@ Any agent that can run shell commands can start a contestant as a separate
 program, inside its copy, and read its token count from the output. Check
 the current flags with `--help` before the first run. Flags change.
 
-- Claude Code CLI: `claude -p "<brief>" --model sonnet --effort low
+- Claude Code CLI: `claude -p "<brief>" --model <full id> --effort low
   --output-format json` run inside the copy. The JSON result reports usage, time and turns. It
   needs permission to edit files without asking; use the narrowest
   permission mode that allows edits in that folder.
-- Codex CLI: `codex exec -m <model> --json "<brief>"`, with the copy as its
+- Codex CLI: `codex exec -m <full id> --json "<brief>"`, with the copy as its
   working folder. Reasoning effort is a CLI setting; find the current flag
   in `codex exec --help` or the Codex configuration docs. The JSON events
   report token usage.
@@ -122,7 +140,7 @@ When this session can start helpers from both Claude and Codex, the plan
 offers a Codex round next to the Claude one. Use the size classes in
 raca-dispatch's `references/models.md`: round 1 adds the Codex small, mid
 and large class at their own default effort. The Codex classes there are
-provisional (ordered by version), so this test is what confirms or
+provisional (a judgement, not a test), so this test is what confirms or
 corrects them. Show the extra runs and judges in the cost estimate.
 
 - **Starting runs in T3 Code.** Call `orchestrator_capabilities` once, then
@@ -160,8 +178,8 @@ For an agent that cannot start helpers on a chosen model:
 1. Do Steps 1 to 3 as usual. Write each brief into its copy as
    `.model-fit-brief.md`. When using git in the copy, add that name to
    its `.git/info/exclude`. Without git use the file comparison above.
-2. Give me a table: code, model and effort to set (in Claude Code:
-   `/model`, then `/effort <level>`), and a prompt to paste in a
+2. Give me a table: code, full model id and effort to set (in Claude Code:
+   `/model <full id>`, then `/effort <level>`), and a prompt to paste in a
    new session of any agent, opened in that copy:
 
    ```

@@ -23,12 +23,16 @@ place where the rules live. Claude Code reads it through `CLAUDE.md`.
 9. The repo is private. Do not make it public, and do not push to any other
    remote. Commits use the GitHub private email already set in this repo's
    git config. Do not change it.
+10. No model version numbers in any skill. Write the name alone (`opus`,
+    `sol`) and let the agent look up the newest version when it runs, as
+    raca-dispatch's `references/models.md` says. The same goes for a
+    model's default effort, which changes between versions.
 
 ## Checking
 
 Run `./check.sh` after any change to `skills/` or `README.md`. It tests
-rules 1, 3, 4, 5, 6 and 7, and builds the skill catalog from each skill's
-public guide. Fix every FAIL before you commit.
+rules 1, 3, 4, 5, 6, 7 and 10 (version numbers only), and builds the skill
+catalog from each skill's public guide. Fix every FAIL before you commit.
 
 ## Creating or changing a skill
 

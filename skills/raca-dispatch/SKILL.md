@@ -67,10 +67,11 @@ Score what is left **after** the brief, not the task as first described.
 
 The score gives a size class (small, mid, large, top).
 `references/models.md` turns it into a model and effort for each
-provider (Claude or Codex). When this session can start helpers from
-both, as in T3 Code, choose the provider there too: by default the
-worker comes from the provider that is not you, so your own review in
-Step 5 is a second company's look at the work, at no extra cost.
+provider (Claude or Codex). Always use a model's newest version, looked
+up live, unless I name another. When this session can start helpers from
+both, as in T3 Code, choose the provider there too: by default the worker
+comes from the provider that is not you, so your own review in Step 5 is
+a second company's look at the work, at no extra cost.
 
 Then apply my model preferences, if I have any
 (`references/preferences.md`). They can replace the pick, but not the
@@ -87,18 +88,19 @@ helper. I want to know in advance which model does what, and to change
 it if I disagree. Skip the wait only if I said so for this task or my
 preferences say so, or if no helper will start at all (say so in a line).
 
-Open with one line: the coordinator (your model and effort) and the
-providers that can start helpers now. Then one table:
+Open with two lines: the coordinator (your model and effort) and the
+providers that can start helpers now; then the exact version behind each
+model name in the plan (`Versions: sol = <full id>`). Then one table:
 
 | Part | Worker | Effort | Why (one line) | Review | Flag |
 
-- Worker: `provider:model` (`codex:gpt-6.3-astra`), or "you".
+- Worker: `provider:model` (`codex:astra`), or "you".
 - Effort: the rung and the level sent (`default; medium`).
 - Review: who checks the part: you, plus the fresh reviewer for R = 2.
 - Flag: empty when nothing needs my attention. Otherwise
   `your rule (skill: <its pick>)`, `<model> advised: <reason>`,
-  `untested` (a model outside `references/models.md`) or
-  `same provider` (no second company checks the part).
+  `untested` (a model outside `references/models.md`), a version flag
+  from that file, or `same provider` (no second company checks the part).
 
 Under the table, give one line per design choice you settled in a
 brief, so I can object before work starts. End with how to answer: `go`,
@@ -156,12 +158,12 @@ Otherwise append one line per helper to `.dispatch/log.tsv` in the project
 When one kind has 5 or more executor lines, leave out reviews and count
 parts at their starting setting, with retries tied to the original try.
 Apply the same threshold to each starting setting separately, counting
-each provider and model on its own:
+each provider, model and version on its own:
 - all passed at the chosen level: suggest trying one step down;
 - two or more failed or needed a step up: suggest one step up.
 
 Propose the change to the routing table and make it only on my OK. If the
-evidence is thin, the models changed since the table was tested, or
+evidence is thin, a newer version came out since the table was tested, or
 Codex parts still rely on the provisional map in `references/models.md`,
 suggest `/raca-model-fit` in Claude Code or `$raca-model-fit` in Codex.
 A suggestion below default needs a passing optional lower round there

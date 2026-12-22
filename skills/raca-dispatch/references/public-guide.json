@@ -3,7 +3,7 @@
   "category": "Workflow",
   "icon": "dispatch",
   "summary": "Split a task among agents and choose a model and effort level for each part.",
-  "intro": "Splitting big work among helpers keeps the main session's context clean, but each helper needs a model and an effort level. This skill makes the main session the coordinator. It first checks whether a part is worth a helper at all, since every helper has a start-up cost. For each part worth dispatching, it writes a brief that leaves almost no decisions: exact files, steps, a check per step, and when to stop and report. It scores what judgement is left after the brief. What the helper must know and decide sets the model; how much work, checking and risk there is sets the effort — which never starts below the model's own default unless a tested routing-table row allows low. A tested routing table in the project, written by raca-model-fit, wins over that scoring. The coordinator reviews against the brief's checks; a high-risk part also gets a fresh reviewer helper that hunts for errors a test would miss. It fixes small problems itself, and on a failure steps up one rung: more effort first, then a bigger model. Every helper's result goes into a log, so the routing can be tuned with evidence. The score gives a size class, and a model map turns it into a Claude or a Codex model with that model's own effort levels. In a tool that can start helpers from both providers, such as T3 Code, the helper by default comes from the other provider than the coordinator, so the coordinator's review is a second company's look at the work; a high-risk part's fresh reviewer also comes from the provider that did not do the work. Calls to outside services with shared limits, such as a task tracker, stay with the coordinator: helpers get the data in their brief. Before any helper starts, the coordinator shows the plan and waits for your reply: each part's worker, effort, reason and reviewer, with a flag wherever something needs your attention. You can answer go, or change a row in a few words, such as giving one part to another model or keeping it with the coordinator. Standing choices, such as never letting the coordinator start a copy of its own model, or a preferred substitute for a strong model, live in a Model preferences section of your own instructions. They change the pick but never remove the safety rules. When a substitute replaces a model, the plan says whether the original is still advised for that part, and why. Models from GitHub Copilot can be used when you name them, marked untested, and the plan can suggest one as a reviewer from a third company. A change you make more than once is offered as a standing preference.",
+  "intro": "Splitting big work among helpers keeps the main session's context clean, but each helper needs a model and an effort level. This skill makes the main session the coordinator. It first checks whether a part is worth a helper at all, since every helper has a start-up cost. For each part worth dispatching, it writes a brief that leaves almost no decisions: exact files, steps, a check per step, and when to stop and report. It scores what judgement is left after the brief. What the helper must know and decide sets the model; how much work, checking and risk there is sets the effort — which never starts below the model's own default unless a tested routing-table row allows low. A tested routing table in the project, written by raca-model-fit, wins over that scoring. The coordinator reviews against the brief's checks; a high-risk part also gets a fresh reviewer helper that hunts for errors a test would miss. It fixes small problems itself, and on a failure steps up one rung: more effort first, then a bigger model. Every helper's result goes into a log, so the routing can be tuned with evidence. The score gives a size class, and a model map turns it into a Claude or a Codex model with that model's own effort levels. The map holds names without version numbers: for each plan the coordinator looks up the newest version of each model, and that version's effort levels, in the live list, and shows the exact version before anything starts. To use another version, name it in your reply or in your preferences. In a tool that can start helpers from both providers, such as T3 Code, the helper by default comes from the other provider than the coordinator, so the coordinator's review is a second company's look at the work; a high-risk part's fresh reviewer also comes from the provider that did not do the work. Calls to outside services with shared limits, such as a task tracker, stay with the coordinator: helpers get the data in their brief. Before any helper starts, the coordinator shows the plan and waits for your reply: each part's worker, effort, reason and reviewer, with a flag wherever something needs your attention. You can answer go, or change a row in a few words, such as giving one part to another model or keeping it with the coordinator. Standing choices, such as never letting the coordinator start a copy of its own model, or a preferred substitute for a strong model, live in a Model preferences section of your own instructions. They change the pick but never remove the safety rules. When a substitute replaces a model, the plan says whether the original is still advised for that part, and why. Models from GitHub Copilot can be used when you name them, marked untested, and the plan can suggest one as a reviewer from a third company. A change you make more than once is offered as a standing preference.",
   "activation": "Describe the task to split, or leave the command bare to review the dispatch log. The skill is on trial and starts only by name. The examples assume the listed models are available. Otherwise the agent checks for alternatives.",
   "options": {
     "auto": "Route helpers while splitting a big task",
@@ -17,6 +17,7 @@
     "hidden-errors": "A second reviewer checks high-risk parts",
     "two-providers": "Pair Claude and Codex in T3 Code",
     "plan-ok": "See and change the plan before helpers start",
+    "versions": "Use the newest version, or ask for another",
     "preferences": "Standing model preferences",
     "advised": "Say when the original model is still advised",
     "third-provider": "GitHub Copilot models and third-company reviewers",
@@ -111,7 +112,7 @@
       "title": "Claude and Codex check each other in T3 Code",
       "prompt": "/raca-dispatch add a trimming option to the survey weights function and update its tests and docs.",
       "result": "The coordinator runs on Claude in T3 Code, which can also start Codex helpers. It scores each part, turns each size class into a Codex model from its model map, and, after your go, sends the parts to Codex, so its own review is a second company's check. The weights part scores R = 2, so after its checks pass, a fresh Claude Opus reviewer at high effort looks for an error that would still pass every test. The plan says the Codex choices are provisional until a model-fit test confirms them.",
-      "sample": "| Part | Worker | Effort | Why | Review | Flag |\n| weights-trim | codex:gpt-6.2-sol | default; low | design choice on trimming (D1 K2), R = 2 | you + fresh claude:opus high | |\n| tests | codex:gpt-6-luna | default; medium | every case listed in the brief | you | |\n| docs | codex:gpt-6-luna | default; medium | exact text given | you | |",
+      "sample": "| Part | Worker | Effort | Why | Review | Flag |\n| weights-trim | codex:sol | default; low | design choice on trimming (D1 K2), R = 2 | you + fresh claude:opus high | |\n| tests | codex:luna | default; medium | every case listed in the brief | you | |\n| docs | codex:luna | default; medium | exact text given | you | |",
       "covers": [
         "two-providers",
         "score",
@@ -122,10 +123,10 @@
     {
       "title": "Change the plan before helpers start",
       "prompt": "/raca-dispatch add a trimming option to the survey weights function and update its tests and docs.",
-      "reply": "Coordinator: claude:opus (xhigh). Helpers can start from Claude, Codex and Copilot.\n\n| Part | Worker | Effort | Why | Review | Flag |\n| weights-trim | codex:gpt-6.2-sol | default; low | trimming rule set in the brief (D1 K2), R = 2 | you + fresh claude:opus high | |\n| tests | codex:gpt-6-luna | default; medium | every case listed | you | |\n| docs | codex:gpt-6-luna | default; medium | exact text given | you | |\n\nReply go, or change a row (for example: tests: haiku).",
+      "reply": "Coordinator: claude:opus (xhigh). Helpers can start from Claude, Codex and Copilot.\n\n| Part | Worker | Effort | Why | Review | Flag |\n| weights-trim | codex:sol | default; low | trimming rule set in the brief (D1 K2), R = 2 | you + fresh claude:opus high | |\n| tests | codex:luna | default; medium | every case listed | you | |\n| docs | codex:luna | default; medium | exact text given | you | |\n\nReply go, or change a row (for example: tests: haiku).",
       "then": "weights-trim: astra high",
       "result": "Nothing starts until you answer. You move one part to a stronger model. That change goes to the top class, a warning the plan had not shown, so the coordinator says why it matters and waits for go once more before starting.",
-      "sample": "| weights-trim | codex:gpt-6.3-astra | high; high | your choice | you + fresh claude:opus high | top class |\n\nAstra uses more of your Codex allowance than Sol. Reply go to start with this change.",
+      "sample": "| weights-trim | codex:astra | high; high | your choice | you + fresh claude:opus high | top class |\n\nAstra uses more of your Codex allowance than Sol. Reply go to start with this change.",
       "covers": [
         "plan-ok"
       ],
@@ -134,7 +135,7 @@
     {
       "title": "Standing preferences, and when Opus is still advised",
       "prompt": "/raca-dispatch add bootstrap intervals to the poverty gap function, with tests and a short method note.",
-      "reply": "Coordinator: claude:opus (xhigh). Your model preferences apply: Opus never starts Opus.\n\n| Part | Worker | Effort | Why | Review | Flag |\n| boot-fn | codex:gpt-6.3-astra | default; medium | large class at high (D1 K2, S1 C2 R2) | you + fresh claude:opus high | your rule (skill: codex:gpt-6.2-sol high) |\n| method-note | claude:sonnet | high; xhigh | large class at default (D2 K1) | you | your rule (skill: codex:gpt-6.2-sol); opus advised: the interval method is still a design choice, so I can write it here |\n| tests | codex:gpt-6-luna | default; medium | every case listed | you | |\n\nReply go, or change a row.",
+      "reply": "Coordinator: claude:opus (xhigh). Your model preferences apply: Opus never starts Opus.\n\n| Part | Worker | Effort | Why | Review | Flag |\n| boot-fn | codex:astra | default; medium | large class at high (D1 K2, S1 C2 R2) | you + fresh claude:opus high | your rule (skill: codex:sol high) |\n| method-note | claude:sonnet | high; xhigh | large class at default (D2 K1) | you | your rule (skill: codex:sol); opus advised: the interval method is still a design choice, so I can write it here |\n| tests | codex:luna | default; medium | every case listed | you | |\n\nReply go, or change a row.",
       "then": "method-note: you",
       "result": "Your global instructions hold a Model preferences section: the coordinator never starts its own model, and each Opus level has a substitute. The plan applies them and shows the skill's own pick beside each change. For the method note, a design choice is still open after the brief, so it says Opus is still advised and offers to do that part itself. You accept, and the two helpers start.",
       "sample": "Changed: method-note → you. Starting boot-fn and tests now; I will write the method note while they run.",
@@ -147,10 +148,10 @@
     {
       "title": "A reviewer from a third company",
       "prompt": "/raca-dispatch switch the poverty line deflator to the new price series and recompute the headcount tables.",
-      "reply": "| Part | Worker | Effort | Why | Review | Flag |\n| recompute | codex:gpt-6.3-astra | default; medium | R = 2: wrong numbers would be hard to spot | you + fresh reviewer | reviewer: claude:opus high by default; suggest copilot:gemini-4-hydrogen, untested, because the main risk is my splice choice in the brief and a fresh Opus may share my blind spots |\n\nReply go, or choose the reviewer.",
+      "reply": "| Part | Worker | Effort | Why | Review | Flag |\n| recompute | codex:astra | default; medium | R = 2: wrong numbers would be hard to spot | you + fresh reviewer | reviewer: claude:opus high by default; suggest copilot:gemini-hydrogen, untested, because the main risk is my splice choice in the brief and a fresh Opus may share my blind spots |\n\nReply go, or choose the reviewer.",
       "then": "use the Gemini reviewer",
       "result": "The part scores R = 2, so it needs a fresh reviewer. The main risk sits in a method choice the coordinator made in the brief, so the plan suggests a reviewer from a third company through GitHub Copilot, explains why, and marks it untested. You choose it. The plan already showed that warning, so the helper starts without a second question.",
-      "sample": "Reviewer for recompute: copilot:gemini-4-hydrogen at high (untested, your choice). Starting the helper; the reviewer runs after its checks pass.",
+      "sample": "Reviewer for recompute: copilot:gemini-hydrogen at high (untested, your choice). Starting the helper; the reviewer runs after its checks pass.",
       "covers": [
         "third-provider",
         "hidden-errors"
@@ -168,7 +169,20 @@
         "save-rule"
       ],
       "group": "Your control"
+    },
+    {
+      "title": "Use a version that is not the newest",
+      "prompt": "/raca-dispatch add the regional price adjustment to the income script and update its tests.",
+      "reply": "Coordinator: claude:opus (medium). Helpers can start from Claude.\nVersions: sonnet and haiku, each the newest on the live list (exact ids shown here).\n\n| Part | Worker | Effort | Why | Review | Flag |\n| price-adjust | sonnet | default | some judgement on the merge (D1 K1) | you | |\n| tests | haiku | default | every case listed in the brief | you | |\n\nReply go, or change a row.",
+      "then": "price-adjust: use the previous sonnet version, to match last month's run",
+      "result": "The skill holds no version numbers. It looks up the newest version of each model when it makes the plan, so a new release needs no change to the skill. You ask for an older version for one part. The coordinator uses exactly that version for this task, flags that a newer one exists, and logs the version that ran.",
+      "sample": "| price-adjust | sonnet, previous version | default | your choice | you | your version (a newer one exists) |\n\nStarting both helpers. The next task goes back to the newest version.",
+      "covers": [
+        "versions",
+        "plan-ok"
+      ],
+      "group": "Your control"
     }
   ],
-  "sourceRevision": "51fa0c0a3ce8baff6d6503085ff8f9372cd0596f18c936977b9869a5f0b77197"
+  "sourceRevision": "7b2fbaacf1c52962d1e6719bba75d24086f794cda1ae9f2b0ea3c4fba83e495f"
 }

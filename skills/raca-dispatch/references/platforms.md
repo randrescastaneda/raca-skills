@@ -17,15 +17,28 @@ choosing it.
 
 Start each helper with the Agent tool:
 - `model`: `haiku`, `sonnet`, `opus` or `fable`;
-- `effort`: the level `models.md` gives for the rung (`high` on Sonnet is
-  `xhigh`). Leave it out for the model's default. (This skill counts as
-  an explicit instruction to set effort.)
+- `effort`: the level for the rung (`models.md`, "What the effort words
+  mean"). Leave it out for the model's default. (This skill counts as an
+  explicit instruction to set effort.)
 - `prompt`: the brief.
 
 Independent parts go out in one message, so they run at once. The finish
 notice gives total tokens, time and tool uses; log them then.
 
-Two things to know:
+**Check that the short name gives the newest version.** `opus` runs the
+newest version *this installed program knows*, which can lag behind a
+release. Signs that it lags: you run on a newer version yourself, a live
+list shows a newer one, or an earlier helper's record shows an older one.
+If it lags:
+1. start the helper by its full id instead: `delegate_task` in T3 Code, or
+   `claude -p --model <full id>` from a shell;
+2. if neither works, flag `older version` in the plan and tell me to run
+   `claude update` and restart.
+
+The version that really ran is the `model` field in the helper's saved
+transcript, or `modelUsage` in the JSON result of `claude -p`. Log that one.
+
+Two more things to know:
 - A helper also loads the project rules and the owner's own instructions,
   so the brief need not repeat them.
 - Check the role's permissions (which tools it can use) and available
@@ -35,12 +48,14 @@ Two things to know:
 
 If Codex can start helpers with a chosen model, use that. Otherwise start
 a separate program per part with the Codex CLI, in the part's work folder:
-`codex exec -m <model> --json "<brief>"`. Reasoning effort is a setting of
+`codex exec -m <full id> --json "<brief>"`. `codex debug models` prints
+the live list: each full id, whether it is hidden or retiring, its effort
+levels and its default. Reasoning effort is a setting of
 the CLI; check `codex exec --help` and the Codex configuration docs for the
 current flag before the first run. The JSON events report token usage.
 
 For Claude models from any agent with a shell, the Claude Code CLI works
-the same way: `claude -p "<brief>" --model <model> --output-format json`,
+the same way: `claude -p "<brief>" --model <full id> --output-format json`,
 with the effort flag `--effort <level>` (check `claude --help`). Use the
 narrowest permission mode that lets it edit the work folder.
 
@@ -51,15 +66,17 @@ T3 Code can start helpers from Claude and from Codex, so `models.md`
 win where they differ from this section.
 
 - Once per session, before the first launch, call
-  `orchestrator_capabilities`. It lists each provider, its models, the
-  effort levels each model accepts and its default. Compare it with
-  `models.md`.
+  `orchestrator_capabilities`. This is the live list: each provider, its
+  models by full id, the effort levels each accepts and its default. It
+  can be a short list. If it says models were omitted, call it again with
+  `search` set to the model's name before deciding which is newest.
 - A helper from your own provider, the R = 2 reviewer included: use your
-  own helper tool, as in the Claude Code or Codex section above.
+  own helper tool, as in the Claude Code or Codex section above, when it
+  starts the version in the plan. If its short name gives an older one,
+  use `delegate_task` with the full id.
 - A helper from the other provider: `delegate_task` with `task` = the
   brief, and `target` = the provider (`providerInstanceId`), the full
-  `model` id from the live list (`opus` is `claude-opus-5-5` there), and
-  `options` with the effort. Claude calls the effort option `effort`;
+  `model` id from the live list, and `options` with the effort. Claude calls the effort option `effort`;
   Codex calls it `reasoningEffort`. Use `role: review` for a reviewer.
 - A GitHub Copilot helper (only as `preferences.md` allows):
   `delegate_task` with Copilot's `providerInstanceId` from the live list,

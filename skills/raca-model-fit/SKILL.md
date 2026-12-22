@@ -42,11 +42,10 @@ Type `/raca-model-fit` (Claude Code) or `$raca-model-fit` (Codex), then:
   (4 to 5 tasks, 2 runs each; the default), `deep` (6 tasks, 3 runs each).
 - words that name kinds of work ("R data cleaning and README writing"):
   build tasks only of those kinds.
-- contestants, written as model or model-effort (`haiku-low sonnet
-  terra opus-high`; a model alone runs at its default effort; Codex models
-  by short name). Without this, use the effort ladder in Step 2. A named
-  `low` test shows quality and cost. Only the optional lower round can
-  qualify `low` for the routing table.
+- contestants, as model or model-effort (`haiku-low sonnet opus-high`; a model
+  alone runs at its default effort). A name means its newest version; a full
+  id tests another. Without this, use the effort ladder in Step 2. A named `low`
+  test shows quality and cost. Only the lower round can qualify it for the table.
 - `manual`: for agents that cannot start helpers on a chosen model. Write the
   briefs and tell me how to run them by hand (`references/platforms.md`).
 - `judge <folder>`: resume at Step 5 with the locked plan and completed
@@ -104,10 +103,11 @@ Choose the contestants with the **effort ladder**, unless I named them:
   failed. A retry of only the failed tasks shows whether effort helped.
   It cannot qualify high effort for a whole kind unless it covered every task.
 
-Use the chosen size's repeat count in each round. Check available models
-and efforts first (`references/platforms.md`). If a model is missing, offer
-manual mode or a revised plan. Record unavailable controls. Avoid duplicate runs.
-Unverified effort is unknown. Only confirmed settings can earn a routing row.
+Use the chosen size's repeat count in each round. First check each model's
+newest version and efforts (`references/platforms.md`, "Versions"), and fix
+the exact ids in the plan. If a model is missing, offer manual mode or a revised
+plan. Record unavailable controls. Avoid duplicate runs. Unverified effort or
+version is unknown. Only confirmed settings can earn a routing row.
 
 Before writing in git, exclude `.model-fit/` locally (`git rev-parse --git-path info/exclude`).
 Check that git ignores it. Stop if it is tracked or exposed. Use a fresh date

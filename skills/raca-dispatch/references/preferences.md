@@ -17,12 +17,14 @@ A preference may set:
 - a substitute for a class and effort, such as "large at default →
   claude:sonnet at xhigh";
 - which provider or model to prefer for a kind of work;
+- an exact version to use instead of the newest (`models.md`, "Which
+  version runs"); a model name without a version means the newest;
 - who the fresh reviewer for R = 2 is, or when to suggest another one;
 - what to do when a provider cannot run.
 
 Effort words in my preferences and replies are the levels sent to the
-model, not the skill's rungs. For Sonnet, `high` is its default and
-`xhigh` is one level above.
+model, not the skill's rungs. A new version can have another default, so
+the same word may be a step up on one version and the default on the next.
 
 ## Which choice wins
 
@@ -87,6 +89,8 @@ it. I decide.
 I may reply in short form:
 - `go`: start as shown.
 - `<part>: <model> [effort]`: change one row, such as `tests: astra high`.
+  Add a version (`tests: opus <version>`) to use one that is not the
+  newest, for this task only.
 - `<part>: you`: you do that part yourself.
 - `<part> reviewer: <model>`: change only the fresh reviewer.
 - `no <model>`: replace it everywhere. Ask with what, unless my
@@ -112,7 +116,8 @@ T3 Code can also start helpers from GitHub Copilot, which offers models
 from several companies. `models.md` has no column for them, so the skill
 never picks one by itself. Use one when my preferences or my reply name
 it, or suggest one as a third-company reviewer. Mark it untested until
-`raca-model-fit` has tested it. Name the exact model; never use a
-provider's automatic choice (`auto`). For a second look at the work,
+`raca-model-fit` has tested it. Name the exact model, in its newest
+version unless I name another; never use a provider's automatic choice
+(`auto`). For a second look at the work,
 what counts is the company that made the model, not the service that
 runs it.

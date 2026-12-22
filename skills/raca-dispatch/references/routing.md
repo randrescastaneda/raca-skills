@@ -59,9 +59,9 @@ One line per helper in `.dispatch/log.tsv`, tab-separated, header first:
 
 ```
 date	project_part	kind	D	K	S	C	R	model	effort	tokens	seconds	verdict	step	note
-2026-12-18	clean-names	R edit	0	0	0	0	1	haiku	low	74210	31	pass	0	
-2026-12-18	weights-fn	R code	1	2	1	1	1	sonnet	default	96400	70	fail	0	wrong trimming
-2026-12-18	weights-fn	R code	1	2	1	1	1	sonnet	high	121300	95	pass	1	
+2026-12-18	clean-names	R edit	0	0	0	0	1	claude:<full id>	low	74210	31	pass	0	
+2026-12-18	weights-fn	R code	1	2	1	1	1	claude:<full id>	default	96400	70	fail	0	wrong trimming
+2026-12-18	weights-fn	R code	1	2	1	1	1	claude:<full id>	high	121300	95	pass	1	
 ```
 
 `kind` is a short name for the kind of work, the same names the routing
@@ -69,9 +69,12 @@ table uses. `step` is 0 for the first try, 1 and 2 for ladder steps.
 `verdict` is pass, fix or fail. Mark unscored fields on a tested row as
 `unknown`. Record tool calls in `note` when available.
 
-When more than one provider can run, write `model` with its provider:
-`claude:haiku`, `codex:gpt-6.1-terra`, `copilot:<model>`. A name without a provider means
-Claude, as in older lines. `effort` is the rung (`low`, `default`,
+`model` is the provider and the exact version that ran, by its full id:
+`claude:<full id>`, `codex:<full id>`, `copilot:<full id>`. The log is
+evidence, so it must say which version earned it. If you cannot confirm
+the version, write the short name (`claude:opus`) and "version unknown" in
+`note`. In older lines, a name without a provider means Claude, and a
+short name means the version is unknown. `effort` is the rung (`low`, `default`,
 `high`); add the level actually sent in brackets when it differs, such as
 `high (xhigh)`. Write "same provider" in `note` when the worker or
 reviewer could not come from the other provider (`models.md`). When I
@@ -94,11 +97,26 @@ A project section in AGENTS.md (or MODEL-GUIDE.md) in this shape:
 ```
 ## Models for helpers
 Tested on <date> with /raca-model-fit (<size>, <runs> runs each).
+Versions tested: haiku = <full id>; codex:luna = <full id>.
 | Work | Model | Effort | Step up when |
 | Small doc edits | haiku | low | the text needs judgement across files |
-| Small doc edits | codex:gpt-6-luna | default | the text needs judgement across files |
+| Small doc edits | codex:luna | default | the text needs judgement across files |
 Work not listed: score it with raca-dispatch.
 ```
+
+Rows name the model without a version, so they keep working after a
+release. The "Versions tested" line says what the evidence is about. When
+the newest version of a row's model is not the one tested, or the line is
+missing:
+- still use the row's model, in its newest version;
+- run a `low` row at `default`, because only a test can grant `low`, and
+  this version has not had one;
+- flag it `tested on <old id>`, and suggest a `light` raca-model-fit test
+  of that kind of work.
+
+A full id in the Model column of an older table is the version tested, not
+a request for it. Treat it the same way, unless the project's rules say to
+keep that version.
 
 A kind of work may have one row per provider. A model without a provider
 means Claude. `raca-model-fit` writes it from tests. `raca-dispatch` reads it and may
