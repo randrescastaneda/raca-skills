@@ -39,7 +39,7 @@ This links each skill into:
 | Codex | `~/.agents/skills` |
 | Kilo Code | `~/.kilo/skills` |
 | Posit Assistant | `~/.posit/assistant/skills` |
-| GitHub Copilot | reads `~/.claude/skills` and `~/.agents/skills` |
+| GitHub Copilot | reads the Codex folder, `~/.agents/skills` |
 
 After `git pull`, every agent has the new version of each linked skill at
 once. If the pull brings a newly added skill, run `./install.sh` again to

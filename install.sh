@@ -17,7 +17,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$HOME/.agents/backup-raca-skills-$STAMP"
 
-# agent name -> skills folder. GitHub Copilot reads ~/.claude/skills and
+# agent name -> skills folder. GitHub Copilot reads the Codex folder,
 # ~/.agents/skills, so it needs no folder of its own.
 agent_dir() {
   case "$1" in

@@ -407,7 +407,7 @@ def install_page():
         <p>Check which links and backups the installer would create before changing anything.</p>
         {command("bash install.sh --dry-run", "Dry run")}
         <h2>Choose one installation method</h2>
-        <p>Install for Claude Code, Codex, Kilo Code, and Posit Assistant together, or specify just the agents you use. GitHub Copilot reads the Claude Code or Codex folder.</p>
+        <p>Install for Claude Code, Codex, Kilo Code, and Posit Assistant together, or specify just the agents you use. GitHub Copilot reads the Codex folder, so keep <code>codex</code> in your list if you use Copilot.</p>
         {command("bash install.sh", "All agents")}
         {command("bash install.sh --agents claude,codex", "Selected agents only")}
         <p>For a custom list, combine <code>claude</code>, <code>codex</code>, <code>kilo</code>, and <code>posit</code> with commas and no spaces.</p>
