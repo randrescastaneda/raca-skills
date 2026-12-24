@@ -1,0 +1,143 @@
+{
+  "title": "Research Writing",
+  "category": "Research",
+  "icon": "list",
+  "summary": "Write and render papers and books with citations you can trust.",
+  "intro": "The agent finds out how your project works, writes from verified evidence in your voice, uses only citation keys that exist, and renders the result with Quarto or Pandoc. The bibliography belongs to Zotero’s automatic export, so nobody edits that file.",
+  "activation": "Ask to start, draft, revise or render a paper or book, or type the name. Name the file and the evidence to use. Quarto must be installed; Zotero can be closed.",
+  "options": {
+    "new-paper": "Start a paper",
+    "adopt": "Connect an existing project",
+    "book": "Write a book",
+    "draft": "Draft from an evidence table",
+    "revise": "Revise a passage",
+    "cite": "Add citations",
+    "render": "Render and check",
+    "pandoc": "Plain Pandoc Markdown",
+    "export": "Automatic bibliography",
+    "offline": "Work without Zotero",
+    "missing-evidence": "Mark missing evidence",
+    "safe-render": "Render without running code",
+    "audit": "Ask for an independent check",
+    "plain-request": "Start with a plain request"
+  },
+  "agents": [
+    "codex",
+    "claude"
+  ],
+  "examples": [
+    {
+      "title": "Draft a section from your evidence",
+      "prompt": "/raca-research-writing draft and render a methods section from the evidence table",
+      "result": "Each factual sentence comes from a row of the table. Gaps are marked, not filled from memory. Text already in the section stays. The agent renders the paper and reads the warnings.",
+      "covers": [
+        "draft",
+        "render",
+        "missing-evidence"
+      ],
+      "group": "Write",
+      "sample": "Drafted “Methods” in paper.qmd and rendered paper.html.\nCited: rivera2020 (p. 12), osei2021 (abstract only, so the sentence says “report”).\nOpen: [EVIDENCE NEEDED: response rate of the second survey]"
+    },
+    {
+      "title": "Ask in your own words",
+      "prompt": "Tighten the second paragraph of my introduction and keep the citations.",
+      "result": "Only that paragraph changes. Your argument, terms, citations and pages stay.",
+      "covers": [
+        "plain-request",
+        "revise"
+      ],
+      "group": "Write"
+    },
+    {
+      "title": "Start a paper from a collection",
+      "prompt": "/raca-research-writing start a Quarto paper called Poverty Lines from my collection Papers/Poverty lines",
+      "result": "The agent makes the smallest project that renders and connects the collection, so the bibliography updates itself.",
+      "covers": [
+        "new-paper",
+        "export"
+      ],
+      "group": "Set up",
+      "reply": "Folder: poverty-lines. Bibliography: references.bib, exported by Better BibTeX. One click for you: right-click the collection > Export Collection > Better BibTeX > Keep updated. Shall I start?",
+      "then": "Yes, and I made the export.",
+      "sample": "The paper renders. I corrected one page range in a test record, and references.bib changed within a few seconds."
+    },
+    {
+      "title": "Connect a paper you already have",
+      "prompt": "/raca-research-writing connect my paper in this folder to Zotero",
+      "result": "The present bibliography is not overwritten. The agent exports to a second file, compares both and lists what is missing.",
+      "covers": [
+        "adopt",
+        "export"
+      ],
+      "group": "Set up",
+      "sample": "Old file: 41 entries. New file: 38. Missing in Zotero: 3, listed below. The paper still uses the old file until you decide."
+    },
+    {
+      "title": "Work on a book",
+      "prompt": "/raca-research-writing set up a book with three chapters and one shared collection",
+      "result": "One Quarto book with one bibliography, unless a chapter must stand alone.",
+      "covers": [
+        "book"
+      ],
+      "group": "Set up"
+    },
+    {
+      "title": "Add citations to your text",
+      "prompt": "/raca-research-writing cite the Rivera article, page 12, in the last sentence of Results",
+      "result": "The key comes from the bibliography that applies to the file. If the source is missing, it goes through Zotero, not into the file by hand.",
+      "covers": [
+        "cite"
+      ],
+      "group": "Write",
+      "sample": "Poverty fell in both surveys [@rivera2020, p. 12]."
+    },
+    {
+      "title": "Render and find the problem",
+      "prompt": "/raca-research-writing render paper.qmd and fix the warnings",
+      "result": "A missing key is only a warning, so the agent also looks inside the output.",
+      "covers": [
+        "render"
+      ],
+      "group": "Render",
+      "sample": "Rendered with one warning: lopez2019 has no entry. In the text it shows as “lopez2019?”. I changed nothing, because two records could match."
+    },
+    {
+      "title": "Render a Pandoc file",
+      "prompt": "/raca-research-writing render notes.md as HTML with its references",
+      "result": "For plain Markdown the agent uses the Pandoc that comes with Quarto.",
+      "covers": [
+        "pandoc"
+      ],
+      "group": "Render"
+    },
+    {
+      "title": "Render a file from someone else",
+      "prompt": "/raca-research-writing render the draft my coauthor sent, without running its code",
+      "result": "The text and citations are rendered. The code does not run, and the report says so.",
+      "covers": [
+        "safe-render"
+      ],
+      "group": "Render"
+    },
+    {
+      "title": "Write while Zotero is closed",
+      "prompt": "/raca-research-writing continue the discussion section. Zotero is not available today.",
+      "result": "The agent works with the bibliography in the project and lists what must be checked later.",
+      "covers": [
+        "offline"
+      ],
+      "group": "Write"
+    },
+    {
+      "title": "Get an independent check",
+      "prompt": "/raca-research-writing draft the conclusion from the evidence table, then have it audited",
+      "result": "After drafting, the citation audit reads the sources again and reports separately.",
+      "covers": [
+        "audit",
+        "draft"
+      ],
+      "group": "Render"
+    }
+  ],
+  "sourceRevision": "b5ba68ae6b498d34c4624f5b857cca509a98881712e49d0c3995c8627b3aa1e2"
+}

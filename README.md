@@ -24,6 +24,9 @@ My own agent skills, written for my work and my ideas. This repo is
 | `raca-ship` | Ships a finished change with one approval. Shows a short plan (commits in logical stages, documentation, version, release, install), waits for your "go", then does it all. Pushes straight to main, or opens a clear pull request, fixes failing checks and says whether it is ready to merge; the project's own rules decide which. Always updates the documentation. Leaves other sessions' changes alone, and ends by proving that the local copy and GitHub match and the folder is clean. `sync` brings both together after a merge. Agents can offer it when a change is finished. |
 | `raca-zotero-setup` | Installs, checks, repairs, switches and rolls back the Zotero research setup for Codex and Claude Code: Pyzotero, Better BibTeX, Quarto and one shared connection. A script changes both agents together, tests them, and restores the old settings if a test fails. One provider may write; merging and permanent deletion stay blocked. |
 | `raca-zotero` | Finds, reads, adds, files, tags and tidies records in your Zotero library. Searches before it adds, keeps other collections and tags, and reads each record again after a change. |
+| `raca-literature-review` | Answers a question from several sources, starting in Zotero: a quick scan, a focused review or a structured one. Gives an evidence table, the disagreements and the gaps, and says what was not read. Imports nothing without asking. |
+| `raca-citation-audit` | Checks a draft: does every citation find its entry, and does the source support the claim? Gives a verdict, a page and the smallest fix for each claim. Read-only unless you ask for fixes. |
+| `raca-research-writing` | Sets up a paper or book in Quarto or Pandoc Markdown, drafts and revises from verified evidence, uses only citation keys that exist, renders and reads the warnings. |
 | `raca-new-skill` | Creates or changes a raca- skill in this repo: sets the name and place, uses the agent's own skill creator, then checks and installs it. |
 
 ## Install
@@ -46,6 +49,69 @@ This links each skill into:
 After `git pull`, every agent has the new version of each linked skill at
 once. If the pull brings a newly added skill, run `./install.sh` again to
 link it.
+
+## Research with Zotero
+
+Five skills work together: `raca-zotero-setup`, `raca-zotero`,
+`raca-literature-review`, `raca-citation-audit` and `raca-research-writing`.
+They support Codex and Claude Code.
+
+**Linking is not installing.** `./install.sh` only links instructions. It
+installs no program and never touches Zotero. The programs come from
+`raca-zotero-setup`, when you ask for it.
+
+### A new computer
+
+You need Git, Bash and one agent that works. On Windows, use Git Bash and
+read "Skill links" in `skills/raca-zotero-setup/references/install.md` first.
+Then open a new session and type the request:
+
+```bash
+git clone https://github.com/randrescastaneda/raca-skills.git
+cd raca-skills
+./install.sh --agents claude,codex
+```
+
+| Codex | Claude Code | What it does |
+|---|---|---|
+| `$raca-zotero-setup install` | `/raca-zotero-setup install` | Installs and connects what is missing, for both agents |
+| `$raca-zotero-setup status` | `/raca-zotero-setup status` | Checks everything, changes nothing |
+| `$raca-zotero status` | `/raca-zotero status` | Checks only the connection to the library |
+
+The words after the name are a request to the agent, not a terminal command.
+A few clicks stay with you: signing in, Zotero's setting for other programs,
+its approval window, and installing a plugin.
+
+### An ordinary day
+
+1. `/raca-zotero add 10.1234/example.2020 to Papers/Methods`
+2. `/raca-literature-review compare two poverty measures in the Methods collection`
+3. `/raca-research-writing draft and render a methods section from the evidence table`
+4. `/raca-citation-audit audit evidence in paper.qmd without editing`
+
+In Codex, type `$` instead of `/`. Plain requests also work, but a small model
+or a low effort in Codex often misses them. Then type the name, or ask
+`$raca-zotero-setup` for its short note on plain words.
+
+Agents can also read your Zotero group libraries: name the group in the
+request. They never change one, because other people use it.
+
+### If something breaks
+
+`/raca-zotero-setup repair` replaces only the broken part.
+`/raca-zotero-setup rollback` puts the previous connection back. Neither
+changes your library.
+
+### Which program connects to Zotero
+
+| Mode | Reads | Writes | Status |
+|---|---|---|---|
+| `pyzotero` | Pyzotero | Pyzotero | Default |
+| `hybrid` | Pyzotero and Zotero's own server | one of them | Prepared, tested only with a pretend server |
+| `official` | Zotero's own server | Zotero's own server | Waits for a stable Zotero release that includes it |
+
+`/raca-zotero-setup check official` looks at the current state. The skills do
+not depend on the mode.
 
 ## Check
 

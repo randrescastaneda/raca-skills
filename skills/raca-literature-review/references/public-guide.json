@@ -1,0 +1,140 @@
+{
+  "title": "Literature Review",
+  "category": "Research",
+  "icon": "search",
+  "summary": "Compare what your sources say about a question, with the evidence in one table.",
+  "intro": "The agent starts with your Zotero library, reads the sources and fills one table: question, method, finding, limits, page and how much of the text was read. Then it explains where the sources agree, where they differ and what is missing. It never imports sources without asking.",
+  "activation": "Ask what the research says about a question, or type the name. Name a collection to stay inside it. Searching outside your library is a separate choice.",
+  "options": {
+    "quick": "Quick scan",
+    "focused": "Focused review",
+    "structured": "Structured, repeatable review",
+    "collection": "Stay in one collection",
+    "outside": "Search outside Zotero",
+    "trace": "Follow citations",
+    "economics": "Economics and causal claims",
+    "arguments": "Philosophy and theology",
+    "abstract-only": "Sources without full text",
+    "save": "Save chosen sources",
+    "plain-request": "Start with a plain request",
+    "continue": "Continue an interrupted review"
+  },
+  "agents": [
+    "codex",
+    "claude"
+  ],
+  "examples": [
+    {
+      "title": "Compare two measures in a collection",
+      "prompt": "/raca-literature-review compare two poverty measures in the Methods collection",
+      "result": "The agent reads the collection, builds the evidence table and explains the disagreement. It says that only this collection was searched, and adds nothing to Zotero.",
+      "covers": [
+        "focused",
+        "collection"
+      ],
+      "group": "Choose the depth",
+      "sample": "| Key | Method | Finding | Where | Access |\n| rivera2020 | two surveys, descriptive | the rate falls, the gap does not | p. 12 | full text |\n| osei2021 | simulation | both fall | sec. 3 | abstract only |\n\nThey differ because one counts people and the other measures distance to the line. Confidence: moderate, one source was read only as an abstract."
+    },
+    {
+      "title": "Ask in your own words",
+      "prompt": "What do my sources say about cash transfers and school attendance?",
+      "result": "The question needs several sources, so the skill starts without its name.",
+      "covers": [
+        "plain-request",
+        "quick"
+      ],
+      "group": "Choose the depth"
+    },
+    {
+      "title": "Get a quick overview",
+      "prompt": "/raca-literature-review quick scan: price adjustment across regions",
+      "result": "A short answer from the closest five to ten sources, with a small table.",
+      "covers": [
+        "quick"
+      ],
+      "group": "Choose the depth"
+    },
+    {
+      "title": "Make a review that others can repeat",
+      "prompt": "/raca-literature-review structured review of proxy means tests since 2010",
+      "result": "The agent proposes the question, search words, limits and stopping point, and waits for your approval. It then records every search and the reason for each exclusion.",
+      "covers": [
+        "structured"
+      ],
+      "group": "Choose the depth",
+      "reply": "Included: field studies since 2010 with an error rate. Excluded: simulations only. Places: Zotero, then Semantic Scholar with your permission. Do you approve this plan?",
+      "then": "Yes, including Semantic Scholar.",
+      "sample": "Found 64, duplicates 9, excluded by abstract 31, excluded by text 10, included 14."
+    },
+    {
+      "title": "Search outside your library",
+      "prompt": "/raca-literature-review what is missing from my collection on asset indices? Search outside too.",
+      "result": "The agent says which words it sends and where. New sources come as a list; none is imported.",
+      "covers": [
+        "outside"
+      ],
+      "group": "Find more"
+    },
+    {
+      "title": "Follow citations",
+      "prompt": "/raca-literature-review who cites 10.1234/example.2020, and did they confirm its result?",
+      "result": "The agent follows citations of the central paper, reads what is available and separates confirmed, disputed and only mentioned.",
+      "covers": [
+        "trace",
+        "outside"
+      ],
+      "group": "Find more"
+    },
+    {
+      "title": "Separate cause from association",
+      "prompt": "/raca-literature-review do the studies in Transfers show a causal effect?",
+      "result": "For each study you see the source of comparison, what must hold for it, the sample and the uncertainty. Descriptive studies are not reported as causal.",
+      "covers": [
+        "economics"
+      ],
+      "group": "Read critically"
+    },
+    {
+      "title": "Compare arguments",
+      "prompt": "/raca-literature-review compare how the authors in Freedom answer the objection from chance",
+      "result": "The table shows thesis, premises, inference, objection and reply. The agent’s own evaluation is marked as such.",
+      "covers": [
+        "arguments"
+      ],
+      "group": "Read critically",
+      "sample": "Both authors accept the first premise. They disagree on the inference: the first needs control over the outcome, the second only over the choice."
+    },
+    {
+      "title": "Sources you cannot open",
+      "prompt": "/raca-literature-review summarize the three newest sources in Methods",
+      "result": "A source with only an abstract stays in the table with that mark, and supports only what the abstract says.",
+      "covers": [
+        "abstract-only"
+      ],
+      "group": "Read critically"
+    },
+    {
+      "title": "Save the best sources",
+      "prompt": "/raca-literature-review quick scan of school meals",
+      "result": "You choose which sources to keep. The agent files those with the Zotero skill and checks for copies first.",
+      "covers": [
+        "save",
+        "quick"
+      ],
+      "group": "Use the result",
+      "reply": "Two outside sources look useful: Lopez 2019 and Adeyemi 2022. Save any of them?",
+      "then": "Save Lopez in Papers/Meals.",
+      "sample": "Created: Lopez 2019, in Papers > Meals. The other one was not saved."
+    },
+    {
+      "title": "Continue tomorrow",
+      "prompt": "Continue the review of proxy means tests where we stopped.",
+      "result": "The search record and the table show the first unread source, so finished work is not repeated.",
+      "covers": [
+        "continue"
+      ],
+      "group": "Use the result"
+    }
+  ],
+  "sourceRevision": "d31ea3055b650cacbfc9caf79da8931afa5617172f1510a5df493d9d1dbcc155"
+}

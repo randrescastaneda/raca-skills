@@ -1,0 +1,140 @@
+{
+  "title": "Citation Audit",
+  "category": "Research",
+  "icon": "review",
+  "summary": "Check that your references resolve and that the sources support your claims.",
+  "intro": "The audit answers two questions: does every citation find its entry, and does the source really say what your sentence says? It reads the sources, gives a verdict for each claim with the page, and suggests the smallest fix. It changes nothing unless you ask.",
+  "activation": "Ask to check the citations or references of a draft, or type the name with a file or project folder. The key check needs Quarto. The evidence check needs the sources, from Zotero or from files.",
+  "options": {
+    "keys": "Check keys and bibliography",
+    "evidence": "Check the evidence",
+    "both": "Check both",
+    "book": "A book with several chapters",
+    "cross-references": "Figures, emails and code",
+    "causal": "Claims that are too strong",
+    "quotations": "Quotations, pages and editions",
+    "unreadable": "Sources that cannot be read",
+    "clusters": "Several sources in one citation",
+    "uncited": "Entries that are not cited",
+    "fix": "Apply chosen fixes",
+    "word": "Word and PDF drafts",
+    "plain-request": "Start with a plain request"
+  },
+  "agents": [
+    "codex",
+    "claude"
+  ],
+  "examples": [
+    {
+      "title": "Audit the evidence without editing",
+      "prompt": "/raca-citation-audit audit evidence in paper.qmd without editing",
+      "result": "The agent splits the text into claims, reads the cited passages and lists only what needs attention, with coverage.",
+      "covers": [
+        "evidence",
+        "causal"
+      ],
+      "group": "Choose the check",
+      "sample": "5 of 6 claims checked, 1 source without text.\n\n| Where | Claim | Key | Verdict | Smallest fix |\n| line 14 | transfers reduce poverty | rivera2020, p. 12 | partial | “are associated with lower poverty” |\n| line 22 | the gap doubled | osei2021 | unverifiable | obtain the article |\n\nNothing was edited."
+    },
+    {
+      "title": "Ask in your own words",
+      "prompt": "Before I submit: do all the references in my paper work?",
+      "result": "The question is about references, so the fast key check runs.",
+      "covers": [
+        "plain-request",
+        "keys"
+      ],
+      "group": "Choose the check",
+      "sample": "Missing: lopez2019 (did you mean lopez2018?). Repeated: none. Not cited: adeyemi2022, maybe on purpose."
+    },
+    {
+      "title": "Check everything",
+      "prompt": "/raca-citation-audit paper.qmd",
+      "result": "Keys first, then evidence. For a long paper the agent proposes an order, with causal claims and numbers first.",
+      "covers": [
+        "both"
+      ],
+      "group": "Choose the check"
+    },
+    {
+      "title": "Audit a whole book",
+      "prompt": "/raca-citation-audit check the keys of the book in this folder",
+      "result": "Quarto’s own settings decide which bibliography applies to each chapter, included files too.",
+      "covers": [
+        "book",
+        "keys"
+      ],
+      "group": "Choose the check"
+    },
+    {
+      "title": "A figure is not a missing reference",
+      "prompt": "/raca-citation-audit why does @fig-poverty have no entry?",
+      "result": "References to figures, tables and sections, emails and code are left out of the citation check.",
+      "covers": [
+        "cross-references"
+      ],
+      "group": "Understand the result",
+      "sample": "@fig-poverty points to a figure in your paper. It needs no entry."
+    },
+    {
+      "title": "Check quotations",
+      "prompt": "/raca-citation-audit check the quotations in chapter-2.qmd",
+      "result": "Each quotation is compared word by word, with its page and edition.",
+      "covers": [
+        "quotations"
+      ],
+      "group": "Understand the result",
+      "sample": "Line 31: the quotation leaves out “often”. The page fits the 1998 edition, but your entry is the 2015 edition."
+    },
+    {
+      "title": "One citation, two claims",
+      "prompt": "/raca-citation-audit does [@rivera2020; @osei2021] support both halves of line 18?",
+      "result": "The agent checks each source against each half and says where each key belongs.",
+      "covers": [
+        "clusters"
+      ],
+      "group": "Understand the result"
+    },
+    {
+      "title": "A source you cannot open",
+      "prompt": "/raca-citation-audit audit the evidence in section 3",
+      "result": "A source without text is “unverifiable”. It is never counted as wrong.",
+      "covers": [
+        "unreadable"
+      ],
+      "group": "Understand the result"
+    },
+    {
+      "title": "Entries you never cite",
+      "prompt": "/raca-citation-audit list the entries I don’t cite",
+      "result": "They come as a list, not as errors, and are never removed from an exported bibliography.",
+      "covers": [
+        "uncited",
+        "keys"
+      ],
+      "group": "Understand the result"
+    },
+    {
+      "title": "Apply two of the fixes",
+      "prompt": "/raca-citation-audit audit evidence in paper.qmd",
+      "result": "You choose the rows. The agent makes the smallest change in the draft and checks those sentences again. An exported bibliography is corrected in Zotero, not in the file.",
+      "covers": [
+        "fix"
+      ],
+      "group": "Act on it",
+      "reply": "Three rows need attention: 1 too strong, 2 missing page, 3 unverifiable. Which ones shall I fix?",
+      "then": "Fix 1 and 2.",
+      "sample": "Line 14: “reduce” is now “are associated with lower”. Line 20: added p. 45. Both checked again."
+    },
+    {
+      "title": "A Word draft",
+      "prompt": "/raca-citation-audit check the references in report.docx",
+      "result": "The agent matches the printed citations with the printed list, and says that this check is weaker than one with keys.",
+      "covers": [
+        "word"
+      ],
+      "group": "Choose the check"
+    }
+  ],
+  "sourceRevision": "f39d0dc3cd8d10b294fcaebb21e7868e113688c9073ac7fd2131c76346477dfb"
+}
