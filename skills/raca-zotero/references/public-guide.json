@@ -1,0 +1,216 @@
+{
+  "title": "Zotero",
+  "category": "Research",
+  "icon": "book",
+  "summary": "Find, add and organize sources in your Zotero library.",
+  "intro": "The agent searches your library before it adds anything, so an existing record is filed, not copied. It keeps other collections and tags, reads each record again after a change, and tells you exactly what happened. If the connection is missing, it uses the setup skill and then finishes your request.",
+  "activation": "Ask in your own words to look up, save or organize a source, or type the name. Say which collection you mean. Install the connection first with raca-zotero-setup.",
+  "options": {
+    "find": "Find a source",
+    "read": "Read notes, highlights and passages",
+    "groups": "Read a group library",
+    "citation-key": "Look up a citation key",
+    "add": "Add by DOI, ISBN or arXiv",
+    "file-existing": "File a source you already have",
+    "import": "Import BibTeX or CSL JSON",
+    "ris": "Import RIS",
+    "manual": "Add a record by hand",
+    "editions": "Tell versions and editions apart",
+    "collections": "Work with collections",
+    "tags-notes": "Add tags and notes",
+    "attach": "Attach a PDF",
+    "edit": "Correct a record",
+    "duplicates": "Review possible duplicates",
+    "setup-first": "Connection missing",
+    "plain-request": "Start with a plain request",
+    "unclear-write": "Recover from an interrupted change",
+    "status": "Check the connection"
+  },
+  "agents": [
+    "codex",
+    "claude"
+  ],
+  "examples": [
+    {
+      "title": "File a paper you may already have",
+      "prompt": "/raca-zotero find 10.1234/example.2020 and file it in Methods if already present",
+      "result": "The agent searches by DOI and by title, finds the record and adds it to the collection. It stays in its other collections, and no copy is made. If it were missing, the agent would say so and not add it.",
+      "covers": [
+        "file-existing",
+        "find"
+      ],
+      "group": "Find and add",
+      "sample": "| Title | Collection | Citation key | What happened |\n| Counting poor households (Rivera, 2020) | Papers > Methods | riveraCounting2020 | filed, already there |"
+    },
+    {
+      "title": "Look something up in your own words",
+      "prompt": "Do I have anything in Zotero by Osei about poverty lines?",
+      "result": "A lookup changes nothing. The agent reads every page of results and says how many records it checked.",
+      "covers": [
+        "plain-request",
+        "find"
+      ],
+      "group": "Find and add",
+      "sample": "Two records: “Where to draw the line” (Osei, 2021, article) and its working paper from 2019. I checked all 14 results for Osei."
+    },
+    {
+      "title": "Add several sources at once",
+      "prompt": "/raca-zotero add 10.1234/example.2021, ISBN 978-0-00-000000-2 and arXiv 2101.00001 to Papers/Methods",
+      "result": "The agent looks for each one first, then sends only the identifiers to the lookup services and files the new records. Sources that were not found are listed, never invented.",
+      "covers": [
+        "add"
+      ],
+      "group": "Find and add",
+      "sample": "Created: 2. Already there and filed: 1. The ISBN record has no publisher; please check the title page."
+    },
+    {
+      "title": "Import a bibliography file",
+      "prompt": "/raca-zotero import old-references.bib into Papers/Archive",
+      "result": "The agent counts the entries, searches for matches and imports in batches. It explains that an imported BibTeX entry brings its own citation key, and lists fields that Zotero could not keep.",
+      "covers": [
+        "import"
+      ],
+      "group": "Find and add",
+      "reply": "23 entries, 6 already in your library. Imported entries keep the citation keys of the file. Does a paper already cite those keys?",
+      "then": "Yes, keep them.",
+      "sample": "Created 17, filed 6. Dropped field: “timestamp” in 17 entries."
+    },
+    {
+      "title": "Import a RIS file",
+      "prompt": "/raca-zotero import export.ris",
+      "result": "No tool here reads RIS. The agent checks for records you already have and gives you the exact clicks in Zotero.",
+      "covers": [
+        "ris"
+      ],
+      "group": "Find and add",
+      "sample": "In Zotero: File > Import > A file > export.ris. Tell me when it is done and I’ll check for duplicates and file the records."
+    },
+    {
+      "title": "Add a policy report by hand",
+      "prompt": "/raca-zotero add the report in annual-report.pdf. It has no DOI.",
+      "result": "The agent takes each field from the title page, leaves unknown fields empty and says where each one came from.",
+      "covers": [
+        "manual"
+      ],
+      "group": "Find and add"
+    },
+    {
+      "title": "Choose the right version",
+      "prompt": "/raca-zotero which version of “Counting poor households” should I cite?",
+      "result": "The agent shows the working paper and the published article as two records and compares them. It does not merge them.",
+      "covers": [
+        "editions"
+      ],
+      "group": "Find and add",
+      "sample": "| Version | Year | Differs in |\n| Working paper | 2018 | one survey |\n| Article | 2020 | two surveys, new Table 3 |\n\nCite the article, unless your page numbers come from the working paper."
+    },
+    {
+      "title": "Read your notes and highlights",
+      "prompt": "/raca-zotero show my highlights in riveraCounting2020 about the poverty gap",
+      "result": "The agent returns your own highlights and notes with pages, and the matching passages of the PDF text.",
+      "covers": [
+        "read"
+      ],
+      "group": "Read"
+    },
+    {
+      "title": "Look in a group library",
+      "prompt": "/raca-zotero what does the group library Survey Team have about inequality?",
+      "result": "The agent lists your group libraries, searches the one you named and says which library each result comes from. It can only read a group, because other people use it. In Codex, approve the command when it asks.",
+      "covers": [
+        "groups"
+      ],
+      "group": "Read",
+      "sample": "Survey Team (group library), 2 records:\n- “Inequality within villages” (Lopez, 2022)\n- “Who gains from growth?” (Osei, 2021)\n\nI did not look in your personal library."
+    },
+    {
+      "title": "Get the exact citation key",
+      "prompt": "/raca-zotero what is the citation key of the Osei 2021 article?",
+      "result": "The key comes from Zotero. The agent does not guess it from the name and year.",
+      "covers": [
+        "citation-key"
+      ],
+      "group": "Read"
+    },
+    {
+      "title": "Two collections with the same name",
+      "prompt": "/raca-zotero add 10.1234/example.2022 to Methods",
+      "result": "Two collections are called Methods, so the agent asks before writing.",
+      "covers": [
+        "collections"
+      ],
+      "group": "Organize",
+      "reply": "Which one: “Papers > Methods” or “Teaching > Methods”?",
+      "then": "Papers.",
+      "sample": "Created and filed in Papers > Methods."
+    },
+    {
+      "title": "Tag a set and add a note",
+      "prompt": "/raca-zotero tag the sources in Papers/Methods as “to read” and add a summary note to the Rivera article",
+      "result": "The agent keeps existing tags. The note starts by saying that an AI agent wrote it, and when.",
+      "covers": [
+        "tags-notes",
+        "collections"
+      ],
+      "group": "Organize"
+    },
+    {
+      "title": "Attach a PDF",
+      "prompt": "/raca-zotero attach rivera-2020.pdf to the Rivera article",
+      "result": "Zotero stores a copy. If the same file is already attached, nothing changes.",
+      "covers": [
+        "attach"
+      ],
+      "group": "Organize"
+    },
+    {
+      "title": "Correct a record",
+      "prompt": "/raca-zotero the pages of the Osei article are 101 to 129, not 10 to 129",
+      "result": "The agent reads the record, changes that field only and reads it again.",
+      "covers": [
+        "edit"
+      ],
+      "group": "Organize",
+      "sample": "Changed: pages, from 10-129 to 101-129. Nothing else changed."
+    },
+    {
+      "title": "Review possible duplicates",
+      "prompt": "/raca-zotero look for duplicates in Papers/Methods",
+      "result": "You get groups with the differences and a suggestion for each. The agent does not merge; you do that in Zotero.",
+      "covers": [
+        "duplicates"
+      ],
+      "group": "Organize"
+    },
+    {
+      "title": "Start with a missing connection",
+      "prompt": "/raca-zotero add 10.1234/example.2020 to Methods. Install whatever is needed.",
+      "result": "The agent repairs only the missing part for both agents, then runs your request once.",
+      "covers": [
+        "setup-first"
+      ],
+      "group": "When something goes wrong"
+    },
+    {
+      "title": "Recover from an interrupted import",
+      "prompt": "The import stopped with a timeout. Did it work?",
+      "result": "The agent searches the library first. It finishes only what is missing, so there is one record at the end.",
+      "covers": [
+        "unclear-write"
+      ],
+      "group": "When something goes wrong",
+      "sample": "9 of 10 records are there. I added the missing one. No duplicates."
+    },
+    {
+      "title": "Check the connection",
+      "prompt": "/raca-zotero status",
+      "result": "The agent looks at the connection of both agents and makes one reading call. It changes nothing. If something is missing, it names the setup request that fixes it.",
+      "covers": [
+        "status"
+      ],
+      "group": "When something goes wrong",
+      "sample": "Codex and Claude Code reach the same library through Pyzotero, which is also the only writer. 48 collections found. Nothing is missing."
+    }
+  ],
+  "sourceRevision": "278d7a78ea9c3bcb4edc42f0424b03970e37a2ae1f38d54e05b03433a3834ce7"
+}

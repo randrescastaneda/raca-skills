@@ -1,0 +1,133 @@
+{
+  "title": "Zotero Setup",
+  "category": "Research",
+  "icon": "link",
+  "summary": "Install, check and repair the Zotero connection for Codex and Claude Code.",
+  "intro": "Linking the skills gives your agents instructions. This skill installs the programs behind them: Pyzotero, Better BibTeX, Quarto and one shared connection to your Zotero library. Only one program may change the library, merging and permanent deletion stay blocked, and every change of settings can be undone. A small script looks first, changes both agents together, tests the result and puts the old settings back if a test fails.",
+  "activation": "Type the name with a request such as install or status, on the computer where Zotero runs. A request to set up or fix the Zotero environment also starts it. Mentioning Zotero does not. Have ready: a few minutes for the approval windows of Zotero and your system.",
+  "options": {
+    "status": "Check without changing anything",
+    "install": "Install on a new computer",
+    "repair": "Repair what is broken",
+    "resume": "Fix a missing part and resume a request",
+    "official": "Check Zotero’s official server",
+    "compare": "Compare providers",
+    "switch": "Change the provider",
+    "rollback": "Undo the last change",
+    "verify": "Test both agents",
+    "read-only": "Read without permission to write",
+    "plain-request": "Start with a plain request"
+  },
+  "agents": [
+    "codex",
+    "claude"
+  ],
+  "examples": [
+    {
+      "title": "See what works and what is missing",
+      "prompt": "/raca-zotero-setup status",
+      "result": "The agent looks at programs, plugins, connections and skill links in both agents. It changes nothing and names the one command that closes the gaps.",
+      "covers": [
+        "status"
+      ],
+      "group": "Check",
+      "sample": "Works: Zotero, Better BibTeX, Quarto, both agents.\nMissing: Pyzotero, and access from other programs is off in Zotero.\nMode: none yet. Next: /raca-zotero-setup install"
+    },
+    {
+      "title": "Set up a new computer",
+      "prompt": "/raca-zotero-setup install",
+      "result": "The agent shows what it will add and from where, keeps healthy programs, installs the rest in order and connects both agents. It collects the clicks that only you can make, then tests a real call in a new session of each agent.",
+      "covers": [
+        "install"
+      ],
+      "group": "Install and repair",
+      "reply": "| Part | Why | New or kept |\n| Pyzotero | connects the agents to Zotero | new |\n| Better BibTeX | stable citation keys | new |\n| Quarto | renders papers | kept |\n\nTwo clicks from you in Zotero: Settings > Advanced > Allow other applications, and Tools > Plugins > Install Plugin From File.",
+      "then": "Both done.",
+      "sample": "| Check | Codex | Claude Code |\n| Connection | passed | passed |\n| Reads the library | passed | passed |\n| Merging blocked | passed | passed |\n\nMode: pyzotero. One writer: Pyzotero. Reopen sessions that were already open."
+    },
+    {
+      "title": "Ask in your own words",
+      "prompt": "My Zotero connection stopped working in both agents. Please fix it.",
+      "result": "The request is about the environment, so the skill starts without its name. The agent finds the broken part, replaces only that and tests again.",
+      "covers": [
+        "plain-request",
+        "repair"
+      ],
+      "group": "Install and repair",
+      "sample": "The connection pointed to a program that no longer exists. I installed it again from its official source. Your other settings are as they were. Both agents read the library again."
+    },
+    {
+      "title": "Use the library without letting agents change it",
+      "prompt": "/raca-zotero-setup install, reading only",
+      "result": "Both agents get the reading tools. The tools that change records are not started at all, and Zotero is not asked for permission to write.",
+      "covers": [
+        "read-only",
+        "install"
+      ],
+      "group": "Install and repair"
+    },
+    {
+      "title": "Repair a missing connection and finish the import",
+      "prompt": "/raca-zotero add 10.1234/example.2020 to Methods. Install whatever is needed.",
+      "result": "The Zotero skill finds that its connection is missing. Because you asked for whatever is needed, the setup procedure repairs that part in both agents, and the import runs once. A search first makes sure that an earlier try did not already add the record.",
+      "covers": [
+        "resume"
+      ],
+      "group": "Install and repair",
+      "sample": "Repaired: the Zotero connection, in both agents.\nAdded: “Counting poor households”, Rivera and Osei, 2020, in Papers > Methods. One record, no copy."
+    },
+    {
+      "title": "Ask whether Zotero’s own server is ready",
+      "prompt": "/raca-zotero-setup check official",
+      "result": "The agent looks for a stable Zotero release that really includes the server. A proposal, a beta or a separate bridge does not count. Nothing changes.",
+      "covers": [
+        "official"
+      ],
+      "group": "Providers",
+      "sample": "Not ready: no stable Zotero release includes the server. Your setup stays with Pyzotero. Ask again after the next Zotero release."
+    },
+    {
+      "title": "Compare the providers before deciding",
+      "prompt": "/raca-zotero-setup compare",
+      "result": "You get one table per job, with worked, listed but not tried, missing or unknown for each provider and agent, and one recommendation.",
+      "covers": [
+        "compare",
+        "official"
+      ],
+      "group": "Providers",
+      "sample": "| Job | Pyzotero | Official |\n| Search | worked | listed, not tried |\n| Add by DOI | worked | missing |\n| Citation key | worked | missing |\n\nRecommendation: stay with Pyzotero."
+    },
+    {
+      "title": "Change the provider safely",
+      "prompt": "/raca-zotero-setup switch hybrid",
+      "result": "The agent shows the change first, saves the settings of both agents, gives the right to write to one provider, and tests both. If a test fails, the previous settings return.",
+      "covers": [
+        "switch"
+      ],
+      "group": "Providers",
+      "reply": "Hybrid: both providers read, only Pyzotero writes. Deleting and merging stay blocked in both agents. Shall I switch?",
+      "then": "Yes.",
+      "sample": "Switched and tested in both agents. Close and reopen your sessions before changing the library: open ones still have the old tools."
+    },
+    {
+      "title": "Go back to the previous setup",
+      "prompt": "/raca-zotero-setup rollback",
+      "result": "The connection and its blocks return to the last saved state in both agents. Library content and other settings are not touched. A second rollback undoes the first.",
+      "covers": [
+        "rollback"
+      ],
+      "group": "Providers"
+    },
+    {
+      "title": "Test after an update",
+      "prompt": "/raca-zotero-setup verify",
+      "result": "The agent checks the parts and makes one real reading call in a new session of each agent. It creates no test records.",
+      "covers": [
+        "verify"
+      ],
+      "group": "Check",
+      "sample": "| Check | Codex | Claude Code |\n| Same connection and writer | passed | passed |\n| Real reading call | passed | passed |"
+    }
+  ],
+  "sourceRevision": "f4ebbf6ae29f76a42354353382a032af6cb42d5065ce530871d29a653dd5c905"
+}
