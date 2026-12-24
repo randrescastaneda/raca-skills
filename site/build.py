@@ -182,6 +182,13 @@ def count(number, noun):
     return f"{number} {noun}" + ("" if number == 1 else "s")
 
 
+def asset_name(name):
+    """Prevent cached scripts or styles from running against newer markup."""
+    path = SITE / "assets" / name
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    return f"{path.stem}.{digest}{path.suffix}"
+
+
 def page(title, description, content, prefix="./", current="catalog"):
     def nav(key):
         return ' aria-current="page"' if key == current else ""
@@ -195,8 +202,8 @@ def page(title, description, content, prefix="./", current="catalog"):
           <meta name="description" content="{escape(description)}">
           <title>{escape(title)}</title>
           <link rel="icon" href="{prefix}assets/mark.svg" type="image/svg+xml">
-          <link rel="stylesheet" href="{prefix}assets/style.css">
-          <script src="{prefix}assets/site.js" defer></script>
+          <link rel="stylesheet" href="{prefix}assets/{asset_name('style.css')}">
+          <script src="{prefix}assets/{asset_name('site.js')}" defer></script>
         </head>
         <body>
           <a class="skip" href="#main">Skip to content</a>
@@ -634,6 +641,9 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SITE / "assets", DIST / "assets")
+    # Retain plain filenames for links from previously cached catalog pages.
+    for name in ("site.js", "style.css"):
+        shutil.copyfile(SITE / "assets" / name, DIST / "assets" / asset_name(name))
     write_page("index.html", home_page(guides))
     write_page("install/index.html", install_page())
     write_page(".nojekyll", "")

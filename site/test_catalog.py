@@ -134,6 +134,12 @@ class CatalogTest(unittest.TestCase):
             self.assertIn('data-filter="Research &amp; data"', home)
             self.assertIn('href="skills/raca-demo/"', home)
             self.assertIn("1 example", home)
+            for name in ("site.js", "style.css"):
+                asset = build.asset_name(name)
+                self.assertNotEqual(asset, name)
+                self.assertIn(f"./assets/{asset}", home)
+                self.assertEqual((dist / "assets" / asset).read_bytes(),
+                                 (build.SITE / "assets" / name).read_bytes())
             page = (dist / "skills/raca-demo/index.html").read_text()
             self.assertIn('aria-label="Coding agent"', page)
             self.assertIn('data-invoke="raca-demo"', page)
