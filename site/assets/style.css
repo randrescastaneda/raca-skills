@@ -309,8 +309,13 @@ td { border-top: 1px solid var(--line); }
 .card-top .version { margin-right: auto; }
 .stories h1 { font-size: clamp(2.5rem, 5vw, 4rem); }
 .story-card .card-top { color: var(--green); font-size: .92rem; font-weight: 650; }
-.story-icons { display: flex; gap: .22rem; }
-.story-icons .badge { width: 2rem; height: 2rem; border-radius: .6rem; }
+.story-card .category { font-size: .875rem; white-space: nowrap; }
+.step .reply { padding: .85rem 1rem; background: #eef6f1; border-radius: 0 .65rem .65rem 0; margin-block: 1rem .65rem; }
+.step .reply p { font-size: 1rem; }
+.step .table-wrap { background: white; margin-block: .45rem .1rem; }
+.step .try-step summary { width: fit-content; }
+.try-step[open] summary { margin-bottom: -.6rem; }
+.story-body > div { min-width: 0; }
 .story-card h2 { line-height: 1.2; margin-block: 1.2rem .7rem; }
 .story-card .card-foot { color: var(--green); font-weight: 500; line-height: 1.7; }
 .story { max-width: 64rem; }

@@ -138,6 +138,8 @@ until tagged. Without tags the site shows the skill revision instead.
 combine skills in short, worked projects. To add one, append an entry to
 `site/scenarios.json`. Keep its slug stable. Give each step the skill folder
 name, a heading, the reason for the step and a prompt without the invocation.
+Show how one result informs the next decision. Use `sample` for an illustrative
+result or pipe table, and `followup` for a second invocation of the same skill.
 The build supplies agent syntax, versions, topic filters and links in both
 directions. It checks that each scenario combines at least two known skills
 with a common coding agent. Review the narrative when a skill changes behavior.

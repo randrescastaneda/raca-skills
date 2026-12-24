@@ -2,287 +2,140 @@
   {
     "slug": "poverty-weights",
     "topic": "Economics",
-    "title": "One survey, two poverty rates",
-    "summary": "Your table says 20%. A colleague gets 40% from the same households. Who went into each denominator?",
-    "setup": "Open poverty.do and the draft table note. Assume one row per household and a household expansion weight. Start with a pencil check before anyone reruns the survey.",
+    "title": "One survey, three poverty rates",
+    "summary": "The brief says 20%. The dashboard says 33.3%. Reproduce both numbers and find out why the answer to the policy question is 40%.",
+    "setup": "How many people live in poor households? Try five households of sizes 4, 1, 1, 2 and 2, all with equal survey weights. Only the first is poor. The dashboard joins a district lookup before it computes the rate. Follow the calculation in poverty.R and check the definition in brief.qmd.",
     "steps": [
       {
         "skill": "raca-code-story",
-        "title": "Follow one household",
-        "text": "A line that defines who is poor can be correct even when the table counts the wrong units. Trace the weight all the way to the mean.",
-        "prompt": "Read poverty.do. Show where it defines poverty, how household size enters the weight and which units end up in the denominator."
+        "title": "Trace the denominator",
+        "text": "Start with the script that builds both tables. Follow the calculation past the district join. A correct poverty flag can survive a bad merge.",
+        "prompt": "Read poverty.R without running it. Trace the poverty flag, household weight and household size into both estimates. Point to the lines that change the unit or could multiply rows.",
+        "sample": "The brief averages the flag across households. The dashboard weights each row by household size after joining on district alone. We still need to test whether the join changes any counts."
       },
       {
         "skill": "raca-explain",
-        "title": "Shrink the country to ten people",
-        "text": "Give the agent a case where the two answers must diverge. You can now check its reading of the code by hand.",
-        "prompt": "Explain that weighting step using five equally weighted households. The one poor household has four members. The other four have six members between them. Show both fractions."
+        "title": "Predict the error by hand",
+        "text": "Suppose the last household’s district appears in two survey years. Calculate the consequences before looking at any test output. This gives the next skill a target it cannot adjust after the fact.",
+        "prompt": "Explain the last join for five equally weighted households of sizes 4, 1, 1, 2, 2. Only the first is poor. If the last household matches twice, show the household rate and the person rates before and after the join.",
+        "sample": "|Calculation|Fraction|Rate|\n|Households|1 / 5|20%|\n|People before join|4 / 10|40%|\n|People after join|4 / 12|33.3%|"
+      },
+      {
+        "skill": "raca-dispatch",
+        "title": "Try to disprove the diagnosis",
+        "text": "Give one helper the five-row example and another the lookup contract. A corrected percentage alone would miss a different bug that happens to cancel out.",
+        "prompt": "Plan two independent checks. In tests/test-poverty.R reproduce the three fractions above with synthetic rows. Separately inspect the district lookup contract and test uniqueness by district and year. Show assignments first. Leave production code alone.",
+        "sample": "District alone yields six rows. Adding year restores five unique IDs and ten weighted people. Before adopting that key, verify that each interview has exactly one matching district-year record."
+      },
+      {
+        "skill": "raca-citation-audit",
+        "title": "Check what the brief promised",
+        "text": "The test explains the arithmetic. It cannot tell you which indicator the report promised. Use the cited methods annex to settle that question.",
+        "prompt": "Audit the indicator definition in brief.qmd against its cited survey annex. Check the edition, the unit, the denominator and the weighting rule. Give the page and verdict. Treat an inaccessible annex as unverifiable. Do not edit.",
+        "sample": "If the annex defines a share of people, 20% answers a different question. If it defines a share of households, keep 20% and correct the dashboard label or calculation."
       },
       {
         "skill": "raca-review-loop",
-        "title": "Put the unit in the headline",
-        "text": "Once you confirm which calculation produced each number, make the caption carry that distinction into the brief.",
-        "prompt": "Review table-note.md light. Check the title, population and denominator against the confirmed calculation. Agree the criteria with me before editing a copy."
+        "title": "Decide what can go public",
+        "text": "For this example, the annex specifies people. Give the reviewer the audit and the actual rerun log after the analyst fixes the join. Keep the five-household calculation clearly labeled as a test.",
+        "prompt": "Review brief.qmd and dashboard-note.md together against the audit and rerun log. Agree on release criteria first. Require consistent units, matched IDs, unchanged weighted population and a clear distinction between synthetic and survey results. Flag any missing evidence."
       }
     ],
-    "outcome": "One of five households is poor (20%). Four of ten people live in a poor household (40%). Both figures can stand if the table names the unit. The toy calculation alone cannot certify the survey estimate."
-  },
-  {
-    "slug": "real-wages",
-    "topic": "Economics",
-    "title": "Did the pay rise buy more?",
-    "summary": "Pay rose 8% while prices rose 10%. Turn a tempting headline into a defensible sentence about purchasing power.",
-    "setup": "Start with wages.R, a Quarto brief and the source notes for the earnings and price series. Check that the periods, currency and population match.",
-    "steps": [
-      {
-        "skill": "raca-code-story",
-        "title": "Find the price adjustment",
-        "text": "A wage index and a price index can both start at 100. The order of division determines what the chart means.",
-        "prompt": "Walk through wages.R. Locate the base period, the price index and the calculation behind the published real wage growth series."
-      },
-      {
-        "skill": "raca-research-writing",
-        "title": "Write from the verified series",
-        "text": "Check the figures against the source notes and supply those rows as evidence. Keep the calculation visible to the reader.",
-        "prompt": "Use the verified rows in sources.md to draft a short paragraph in wages.qmd. Give the dates and deflator, show the ratio of growth factors and flag missing evidence."
-      },
-      {
-        "skill": "raca-citation-audit",
-        "title": "Check the reach of the claim",
-        "text": "An index for formal employees cannot speak for every worker. Check the coverage of the sentence as carefully as the numbers.",
-        "prompt": "Audit the new paragraph in wages.qmd against both sources. Check dates, worker coverage and price series separately. Leave the draft untouched."
-      }
-    ],
-    "outcome": "With comparable series, 1.08 divided by 1.10 gives 0.982. A reader can now see why an 8% pay rise left the covered workers with about 1.8% less purchasing power."
-  },
-  {
-    "slug": "tutoring-evidence",
-    "topic": "Research",
-    "title": "When two tutoring studies disagree",
-    "summary": "One paper reports a gain and another finds little change. Check who received tutoring and when each test took place.",
-    "setup": "You have a Zotero collection called Tutoring and a blank evidence section in review.qmd. One abstract mentions the end of term. The other mentions a follow-up a year later.",
-    "steps": [
-      {
-        "skill": "raca-zotero-setup",
-        "title": "Check access before screening",
-        "text": "On a new machine, confirm the connection first. Resolve missing components before counting a library search as complete.",
-        "prompt": "status"
-      },
-      {
-        "skill": "raca-zotero",
-        "title": "Pair the reports",
-        "text": "The working paper and journal article might describe the same pupils. Match the sample, authors and study dates.",
-        "prompt": "List records and available full texts in Tutoring. Flag likely versions of the same trial for my review. Change nothing."
-      },
-      {
-        "skill": "raca-literature-review",
-        "title": "Line up the measurements",
-        "text": "Confirm the pairs, then ask for one row per trial and follow-up. A blank cell should stay blank.",
-        "prompt": "Run a focused review of Tutoring. Compare assignment, take-up, test scale, follow-up time, effect and uncertainty by trial. Include page references and access limits."
-      },
-      {
-        "skill": "raca-research-writing",
-        "title": "Write the comparison",
-        "text": "Use only rows with comparable outcomes to describe disagreement. Separate the remaining findings by time horizon.",
-        "prompt": "Draft the evidence section in review.qmd from that table. Separate end-of-term results from later follow-ups. Mark comparisons that the evidence cannot support."
-      }
-    ],
-    "outcome": "If the studies measured different pupils at different times, the review can describe both results. To claim that a gain faded, look for comparable early and late estimates within the same study."
-  },
-  {
-    "slug": "citation-trail",
-    "topic": "Research",
-    "title": "The citation works. Does the claim?",
-    "summary": "A referee circles the word “caused” in your paper. Trace it back to the study design before replying.",
-    "setup": "Open paper.qmd and its bibliography. The disputed sentence says a training course caused higher earnings. The cited paper compares volunteers with people who chose to stay out.",
-    "steps": [
-      {
-        "skill": "raca-citation-audit",
-        "title": "Isolate the disputed verb",
-        "text": "A successful render proves very little about the argument. Find the exact passage and the comparison behind it.",
-        "prompt": "Audit the training claim in paper.qmd. Check the key, study design, identifying assumptions and supporting page. Give the smallest defensible edit without changing files."
-      },
-      {
-        "skill": "raca-zotero",
-        "title": "Look for the missing appendix",
-        "text": "The main text may point to an identification strategy in a supplement. Check that it belongs to the cited edition.",
-        "prompt": "Find the audited record in Zotero and inspect its attachments for the methods appendix. Report the edition and any selection adjustment you can verify, with pages."
-      },
-      {
-        "skill": "raca-research-writing",
-        "title": "Narrow the sentence",
-        "text": "Decide what the evidence supports before editing. Tell the agent exactly how much of your prose may change.",
-        "prompt": "Using those verified passages, revise only the disputed training sentence in paper.qmd. Preserve the key and sample, render the paper and show the change."
-      }
-    ],
-    "outcome": "If only the raw comparison is supported, a suitable revision is “Participants earned more on average than nonparticipants in this sample.” Give the referee the page and explain why selection remains a concern."
+    "outcome": "In the five-household example, 40% answers the question about people. The 20% figure describes households. The 33.3% figure counts two people twice. Publish a survey correction only after the full rerun reconciles the IDs, weights and denominator."
   },
   {
     "slug": "expert-testimony",
-    "topic": "Philosophy",
-    "title": "Can two experts count as one witness?",
-    "summary": "Two scholars agree, but both rely on the same report. Test what their agreement adds to your reasons for belief.",
-    "setup": "Bring a Zotero collection called Testimony and an essay draft. Imagine two historians who cite the same diary. One also authenticates the handwriting.",
+    "topic": "Philosophy & research",
+    "title": "Do two experts count as two witnesses?",
+    "summary": "Two historians agree that a vote took place. Both cite the same diary. One also authenticates the handwriting. How much should your confidence rise?",
+    "setup": "Your draft, testimony.qmd, says that two independent accounts confirm the vote. In this fictional case, your Testimony collection contains the diary, a preprint, its journal version and a second historian’s report. Start by counting sources, then decide what each one establishes.",
     "steps": [
       {
-        "skill": "raca-literature-review",
-        "title": "Separate the kinds of agreement",
-        "text": "Trace the source of each claim. Independent judgment about a document can coexist with dependence on a single account of the event.",
-        "prompt": "Compare arguments in Testimony about corroboration and expert dependence. For each author, list the conclusion, premises, strongest objection and supporting pages."
+        "skill": "raca-zotero",
+        "title": "Count the underlying accounts",
+        "text": "Four records can look like four voices. Pair the preprint with the article and keep any differences in their footnotes visible.",
+        "prompt": "In Testimony, compare authors, dates, identifiers and attached texts. Pair likely versions without merging them. Identify the diary edition each historian used and list any missing attachments. Keep the library unchanged.",
+        "sample": "The preprint and article are versions of historian A’s work. Historian B cites the same diary. Only the journal version gives a page for the vote."
       },
       {
-        "skill": "raca-research-writing",
-        "title": "Try the diary case",
-        "text": "Make the example your own thought experiment. Attribute a premise to a philosopher only when the evidence table warrants it.",
-        "prompt": "Draft a section in testimony.qmd from this table. Introduce my diary example separately. Distinguish confidence in the handwriting from confidence in the event described."
+        "skill": "raca-literature-review",
+        "title": "Break agreement into smaller claims",
+        "text": "Use the record pairs to avoid counting the same argument twice. Map each conclusion to its evidence. Ask specifically what B could establish without relying on the diarist’s account.",
+        "prompt": "Run a focused review of Testimony using the confirmed version pairs. For each conclusion, record its premise, the underlying evidence, page, access limits and strongest objection. Separate the vote, the author’s identity and the interpretation of the entry.",
+        "sample": "|Claim|Evidence|Independent contribution|\n|A vote occurred|One diary entry|One reported observation|\n|The diarist wrote it|B’s comparison with signed letters|Evidence of authorship|\n|The entry describes a vote|A and B read the same wording|Possibly independent interpretations|"
       },
       {
-        "skill": "raca-review-loop",
-        "title": "Give the critic a fair chance",
-        "text": "A critic might grant the shared source and still defend independent interpretation. Ask where that objection changes the conclusion.",
-        "prompt": "Review testimony.qmd. Test the inference from agreement to independent evidence. Preserve the strongest objection and identify what my reply still assumes."
-      }
-    ],
-    "outcome": "The second historian adds a reason to trust the diary’s authenticity. The essay still owes the reader an argument for trusting the diarist’s account. Those are two different conclusions."
-  },
-  {
-    "slug": "fairness",
-    "topic": "Philosophy",
-    "title": "Who should get the last grant?",
-    "summary": "One proposal helps the poorest household. Another creates a larger total gain. Find the moral premise behind the ranking.",
-    "setup": "Open allocation.md and the Ethics collection in Zotero. In your thought experiment, grant A adds two units of welfare to the worst-off household. Grant B adds five to a better-off household. Assume comparable units and no other effects.",
-    "steps": [
-      {
-        "skill": "raca-literature-review",
-        "title": "State each rule precisely",
-        "text": "A commitment to giving poorer people extra weight leaves open how much weight. Identify which theories settle the choice.",
-        "prompt": "Compare maximin, prioritarian and total-welfare arguments in Ethics. Extract each decision rule, its assumptions and a supporting passage. Flag any missing rule."
+        "skill": "raca-citation-audit",
+        "title": "Put one sentence on trial",
+        "text": "The evidence table tells you where to look. Return to the actual passages to check the two claims hidden in the phrase “independent accounts confirm the vote.”",
+        "prompt": "Audit the contested sentence in testimony.qmd. Check the keys and editions, then test each citation separately for the occurrence of the vote and independence of the accounts. Quote the shortest relevant passage with a page, give separate verdicts and suggest a minimal correction. No edits.",
+        "sample": "Both keys resolve. The papers support agreement about the diary’s wording. Neither identifies a second eyewitness. If a paper is unavailable, record that gap before judging its contribution."
       },
       {
         "skill": "raca-explain",
-        "title": "Locate the missing premise",
-        "text": "Use the last answer to see why an appeal to priority can still leave both grants in play.",
-        "prompt": "Explain the last comparison with grants A and B. If we give gains to the poorer household twice the weight, which grant wins? What weight would reverse it?"
+        "title": "Give the objection its full force",
+        "text": "A tempting revision says B adds nothing. Test that sentence against a forgery hypothesis. Then change the hypothesis to an honest mistake by the diarist.",
+        "prompt": "Explain the audit using two possibilities. In one case the diary is forged. In the other it is genuine but the diarist misunderstood the meeting. Which possibility does the handwriting comparison weaken, and what can it tell us about the vote?",
+        "sample": "A handwriting match may reduce the chance of forgery. A genuine diary can still be mistaken. Authentication can raise confidence in the vote indirectly without supplying a second observation."
       },
       {
         "skill": "raca-review-loop",
-        "title": "Challenge the recommendation",
-        "text": "Now check whether the memo actually defends the weight it uses. Give the opposing view its best case.",
-        "prompt": "Review allocation.md against the two-grant case. Separate the welfare estimates from my ethical assumptions and test whether the recommendation follows under each rule."
+        "title": "See whether the argument survives",
+        "text": "Give the reviewer both the audit and the counterexample. Preserve the distinction between a second witness and a second reason to trust a witness.",
+        "prompt": "Review testimony.qmd against the source table and the two objections. Agree on criteria first. Test whether the conclusion survives a genuine but mistaken diary. Protect the strongest objection and flag any claim that assigns a numerical probability without assumptions."
       }
     ],
-    "outcome": "Under this simple weighted sum, twice the weight gives A four points and B five. A wins only above a weight of 2.5. The memo must defend why that threshold should be crossed."
+    "outcome": "A defensible conclusion is “Both historians rely on one account of the vote. The handwriting comparison gives us an additional reason to trust its authorship.” If B also uncovered independent minutes, reopen the source table and reassess the conclusion."
   },
   {
     "slug": "prediction-leakage",
-    "topic": "Data science",
+    "topic": "Data science & data engineering",
     "title": "The model that saw the future",
-    "summary": "A churn model jumps from ordinary to near-perfect. Could the cancellation date have slipped into a feature?",
-    "setup": "Open features.py and your validation tests. The model scores accounts on January 1 and predicts who will leave during January. A new column records days since the last account change.",
+    "summary": "A churn model’s score jumps after a pipeline change. Catch the leak with two synthetic accounts, repair it across coding sessions and decide whether to release.",
+    "setup": "On January 1 the model predicts cancellations during January. Accounts A and B have identical histories through the cutoff. Only B cancels on January 12. That event can change B’s label. It should never change the January 1 inputs.",
     "steps": [
       {
         "skill": "raca-code-story",
-        "title": "Reconstruct the prediction date",
-        "text": "Trace each timestamp back to the query. A feature name can hide a join to the latest account state.",
-        "prompt": "Read features.py. Follow the last-change timestamp from the join to the feature matrix. Show where the January 1 cutoff is applied and what the code leaves uncertain."
+        "title": "Find the clock that matters",
+        "text": "Read the new feature from the final matrix back to the join. An event can be dated December 30 and still be unavailable on January 1 if it arrived late.",
+        "prompt": "Read features.py and trace days_since_change from the source query to the model matrix. Locate event time, ingestion time, the scoring cutoff and the selection of the latest row. Show the relevant lines without running code.",
+        "sample": "The query selects the latest state first. It has an event date but never checks when the row became available. Filtering the chosen row later could also discard a valid December state."
       },
-      {
-        "skill": "raca-dispatch",
-        "title": "Design a test that can fail",
-        "text": "Give two synthetic accounts identical histories up to the cutoff. Only one cancels later. Review the plan before running the checks.",
-        "prompt": "Plan a synthetic cutoff test and a separate review of the time split. Change only test files. Verify that a January 12 cancellation cannot alter January 1 features. Show the plan first."
-      },
-      {
-        "skill": "raca-explain",
-        "title": "Interpret a failed test",
-        "text": "Bring the actual test result back into the conversation before explaining the score to a product manager.",
-        "prompt": "Explain what this cutoff test establishes, what it leaves open about the score increase and what comparison we should run next."
-      }
-    ],
-    "outcome": "If the feature vectors differ, the test exposes a leak. To measure its effect on accuracy, rerun both versions on the same untouched time window. A failed test alone cannot explain the entire jump."
-  },
-  {
-    "slug": "survey-labels",
-    "topic": "Data science",
-    "title": "Which model can clean the next survey?",
-    "summary": "A low-cost coding agent renamed every column correctly and quietly turned “refused” into zero. Build that mistake into the benchmark.",
-    "setup": "Use a harmonization repository with completed survey waves, a codebook and synthetic fixtures. Keep the next wave out of the benchmark. The models here write data-cleaning code.",
-    "steps": [
       {
         "skill": "raca-model-fit",
-        "title": "Replay a closed task",
-        "text": "Freeze the grading rules before looking at outputs. Treat a lost missing-value code as a failed task even when the script runs.",
-        "prompt": "Light benchmark for survey recoding and tests. Replay a past wave with synthetic inputs. Require distinct zero, refused and unknown values. Show cost and grading criteria before starting."
+        "title": "Benchmark the coding task",
+        "text": "This pipeline has dozens of similar features. Before assigning the repairs, replay older fixes in isolated copies. Reserve the January example for the new work. If a current routing table already covers these tasks, use it and skip this benchmark.",
+        "prompt": "Standard benchmark for point-in-time joins and regression tests. Replay older commits with synthetic data. Lock the checks before blind grading. Require handling late arrivals and retaining the last eligible row. Exclude the current churn bug. Show the cost before running.",
+        "sample": "A candidate passes the test-writing tasks but loses the prior state on a late arrival. Use its passing result only for test writing. Check which model and effort passed every join task."
       },
       {
         "skill": "raca-dispatch",
-        "title": "Use the result on a fresh wave",
-        "text": "After the benchmark, the routing table tells Dispatch which tasks a model passed. Keep the new codebook authoritative.",
-        "prompt": "Use the project routing table for the next wave. Plan separate recode and fixture tasks. Require counts by missing reason and flag any category absent from the codebook."
-      },
-      {
-        "skill": "raca-review-loop",
-        "title": "Check the release note",
-        "text": "After approval and testing, give the verified counts to the person drafting the release note. Check what an analyst will infer from it.",
-        "prompt": "Review wave-note.md light against the verified counts. Check that it distinguishes true zeros from each missing reason and says which comparisons with the prior wave remain valid."
-      }
-    ],
-    "outcome": "A three-row fixture containing zero, refused and unknown must retain three distinguishable states. Approve the cheaper route only for the tasks that passed that check."
-  },
-  {
-    "slug": "duplicate-joins",
-    "topic": "Data engineering",
-    "title": "Where did 240 extra rows come from?",
-    "summary": "A join takes a file from 10,000 interviews to 10,240 rows. Trace the multiplication and turn the diagnosis into a reusable check.",
-    "setup": "Open merge.R. Each interview should have exactly one district code. The lookup now contains several years of district boundaries. Use a synthetic sample to reproduce the issue.",
-    "steps": [
-      {
-        "skill": "raca-code-story",
-        "title": "Find the join keys",
-        "text": "Trace whether the script joins on district alone or on district and year. Check for filters after the join before interpreting the final count.",
-        "prompt": "Explain the join in merge.R. Show the left-hand unit, the lookup keys, how unmatched rows are handled and where the script checks uniqueness."
-      },
-      {
-        "skill": "raca-explain",
-        "title": "Account for every extra match",
-        "text": "A single interview could match three lookup rows. Ask the agent to separate the surplus row count from the number of interviews affected.",
-        "prompt": "Explain the last join using one interview with three matches and one with a single match. What can 240 extra rows tell us about affected interviews?"
-      },
-      {
-        "skill": "raca-new-skill",
-        "title": "Keep the check for next month",
-        "text": "Once you confirm the intended key with the data owner, open the raca-skills repository. Use fictional rows and agree on the scope before creating a reusable skill.",
-        "prompt": "Design a manual raca-join-audit skill for expected many-to-one joins. Report duplicate lookup keys, unmatched IDs, affected left rows and surplus rows separately. Show me the design first."
-      }
-    ],
-    "outcome": "In the tiny example, two inputs produce four rows. One interview accounts for both extra rows. On the full file, count affected interview IDs directly before deciding how to repair the lookup."
-  },
-  {
-    "slug": "schema-change",
-    "topic": "Data engineering",
-    "title": "Retire a column without breaking exports",
-    "summary": "The warehouse now uses region_id. A quarterly export still promises region_code. Plan the change across two coding sessions.",
-    "setup": "The old and new fields use an approved one-to-one crosswalk. Your current agent is near its usage limit. Keep the public CSV header stable until the next contract change.",
-    "steps": [
-      {
-        "skill": "raca-process-review",
-        "title": "Find the last consumer",
-        "text": "A legacy adapter can look redundant when you read only the warehouse models. Include scheduled exports in the review.",
-        "prompt": "Review the regional export stage only, report only. Identify duplicate mappings and show which consumers still rely on region_code, including quarterly jobs."
+        "title": "Make the failure reproducible",
+        "text": "Use that routing table to assign separate work. One helper builds the test. Another independently traces the production query. Compare their findings before settling on a repair.",
+        "prompt": "Use the routing table. Plan a synthetic regression test in tests/test_cutoff.py and a separate read-only query review. Compare A and B on January 1, then add a December 30 event ingested January 3. Confirm both retain the last eligible state, preserve accounts with no history and keep the outcome label out of the features. Show the plan before running.",
+        "sample": "|Test|Expected January 1 inputs|Example failure|\n|January 12 cancellation|A and B identical|B uses the cancellation|\n|Late December record|Keep prior state|B uses the late record|\n|No eligible history|Use documented fallback|Account disappears|"
       },
       {
         "skill": "raca-handoff",
-        "title": "Pass on a settled decision",
-        "text": "Keep the adapter at the CSV boundary. Once you agree on the change, send the brief to the other agent and review its log when it finishes.",
-        "prompt": "Hand off the approved export change to the other agent. Limit edits to export.py and its tests. Keep region_code in the CSV, use the approved crosswalk and compare with the quarterly fixture."
+        "title": "Move a settled fix to another session",
+        "text": "Your session is nearly out of usage. After review, commit the failing tests on your working branch. Ask for a self-contained brief, approve it and paste the generated executor prompt into the other agent. Return to the planner for review when the log is complete.",
+        "prompt": "Prepare a handoff named cutoff. Change only features.py. Require event and ingestion times at or before the scoring instant before choosing the latest eligible row. Preserve fallback behavior, labels and schema. Run the committed cutoff tests and log the commands, results and diff.",
+        "followup": "review cutoff"
+      },
+      {
+        "skill": "raca-explain",
+        "title": "Separate the bug from its impact",
+        "text": "After accepting the fix, rerun the same frozen model on the same holdout with both feature builders. Suppose the old AUC was 0.94 and the corrected AUC is 0.79. Last quarter’s published score was 0.76.",
+        "prompt": "Explain the paired AUC comparison of 0.94 versus 0.79. State what stayed fixed, why 0.76 from another quarter is a different comparison and what still needs retraining before release.",
+        "sample": "Changing the feature builder lowered AUC by 0.15 on this holdout. The earlier quarter used different accounts. The repaired system still needs clean training features and an untouched evaluation window."
       },
       {
         "skill": "raca-ship",
-        "title": "Protect the public contract",
-        "text": "Review the diff, integrate the approved work and verify the header, values and row count. Only then prepare the release.",
-        "prompt": "Prepare to ship the reviewed export change as a pull request. Document the compatibility rule and fixture results. Show the plan and wait for my approval."
+        "title": "Make the release decision",
+        "text": "Keep the pipeline fix separate from model promotion. Once the tests and review pass, document the old score’s limitation in the pull request.",
+        "prompt": "Prepare a pull request for the reviewed pipeline fix only. Include the failing and passing tests, the paired evaluation and a warning about the affected scores. Keep model promotion out of scope. Show the plan and wait for approval."
       }
     ],
-    "outcome": "The warehouse can use region_id while the CSV still delivers region_code. If the fixture preserves the header but changes a regional value, stop the release and inspect the crosswalk."
+    "outcome": "The code fix is ready for review when the future event changes only the label, late arrivals leave the earlier state intact and no account disappears. The replacement model needs its own decision after retraining and evaluation on new data."
   }
 ]

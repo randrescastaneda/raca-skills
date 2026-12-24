@@ -309,6 +309,9 @@ def read_scenarios(path, skills):
             if not isinstance(step, dict):
                 raise ValueError(f"{label}: expected a step object")
             require_text(step, ("skill", "title", "text", "prompt"), label)
+            for field in ("sample", "followup"):
+                if field in step:
+                    require_text(step, (field,), label)
             name = step["skill"]
             if name not in skills:
                 raise ValueError(f"{label}: unknown skill {name}")
@@ -322,18 +325,19 @@ def read_scenarios(path, skills):
 
 def scenario_card(case, skills):
     steps = case["steps"]
-    names = " · ".join(escape(skills[s["skill"]]["title"]) for s in steps)
+    names = list(dict.fromkeys(s["skill"] for s in steps))
+    titles = " · ".join(escape(skills[name]["title"]) for name in names)
     topic = escape(case["topic"])
     search = escape(" ".join([case["setup"], case["outcome"]] +
                              [" ".join(s.values()) for s in steps]))
     return f"""
       <article class="card story-card" data-category="{topic}" data-intro="{search}">
         <div class="card-top"><span>{topic}</span>
-          <span class="story-icons" aria-hidden="true">{"".join(badge(skills[s["skill"]]) for s in steps)}</span>
+          <span class="category">{count(len(names), "skill")}</span>
         </div>
         <h2><a href="{case['slug']}/">{escape(case["title"])}</a></h2>
         <p>{escape(case["summary"])}</p>
-        <div class="card-foot">{names}</div>
+        <div class="card-foot">{titles}</div>
       </article>"""
 
 
@@ -341,7 +345,7 @@ def scenarios_page(cases, skills):
     topics = dict.fromkeys(c["topic"] for c in cases)
     filters = "".join(f'<button data-filter="{escape(t)}" aria-pressed="false">{escape(t)}</button>'
                       for t in topics)
-    summary = "Follow one question through several skills. Try each prompt and check the result."
+    summary = "See how each result shapes the next decision. Open any step’s prompts to try it yourself."
     return page("Project scenarios · RACA Skills", summary, f"""
       <section class="hero stories">
         <div class="wrap hero-inner">
@@ -373,14 +377,23 @@ def scenario_page(case, skills, cases):
         name = escape(guide["title"])
         title = escape(step["title"])
         links.append(f'<a href="#step-{i}">{badge(guide)}<span>{title}<small>{name}</small></span></a>')
+        sample = reply(step["sample"], "Worked example") if "sample" in step else ""
+        prompts = command(step["prompt"], "Send to", slug)
+        if "followup" in step:
+            prompts += command(step["followup"], "After the task finishes, return to", slug)
         sections.append(f"""
           <section id="step-{i}" class="step">
             <a class="skill-ref" href="../../skills/{slug}/">{name} {version_label(guide)}</a>
             <h2>{title}</h2>
             <p>{escape(step["text"])}</p>
-            {command(step["prompt"], "Send to", slug)}
+            {sample}
+            <details class="try-step">
+              <summary>{"Show prompts" if "followup" in step else "Show prompt"}</summary>
+              {prompts}
+            </details>
           </section>""")
-    others = [c for c in cases if c["topic"] == case["topic"] and c != case]
+    others = sorted((c for c in cases if c != case),
+                    key=lambda c: c["topic"] != case["topic"])[:2]
     related = "".join(f'<a href="../{c["slug"]}/">{escape(c["title"])}</a>' for c in others)
     return page(f"{case['title']} · RACA Skills", case["summary"], f"""
       <article class="wrap guide story" data-agents="{case["agents"]}">
@@ -389,15 +402,15 @@ def scenario_page(case, skills, cases):
         <p class="summary">{escape(case["summary"])}</p>
         <div class="story-body">
           <aside>
-            <nav aria-label="Project steps">{"".join(links)}<a href="#outcome">What to look for</a></nav>
+            <nav aria-label="Project steps">{"".join(links)}<a href="#outcome">The decision</a></nav>
             <a class="install-link" href="../../install/">Install the skills</a>
           </aside>
           <div>
             <p>{escape(case["setup"])}</p>
-            <p class="adapt">Adapt the sample files and figures to your project. Send one prompt at a time.</p>
+            <p class="adapt">These results are illustrative. Substitute your own files and check each result before continuing.</p>
             <div class="agent-note" role="status" hidden></div>
             {"".join(sections)}
-            <section id="outcome"><h2>What to look for</h2><p>{escape(case["outcome"])}</p></section>
+            <section id="outcome"><h2>The decision</h2><p>{escape(case["outcome"])}</p></section>
             <nav class="related" aria-label="More scenarios">{related}<a href="../">All scenarios</a></nav>
           </div>
         </div>
@@ -478,7 +491,7 @@ def command(text, label="Prompt", slug=None):
     </div>"""
 
 
-def reply(text):
+def reply(text, heading="Sample response"):
     """Render plain text and simple pipe tables. Never accept HTML from guides."""
     parts = []
     lines = text.splitlines()
@@ -495,7 +508,7 @@ def reply(text):
             line = lines.pop(0)
             if line.strip():
                 parts.append(f'<p>{escape(line)}</p>')
-    return f'<section class="reply"><h3>{icon("chat")} Sample response</h3>{"".join(parts)}</section>'
+    return f'<section class="reply"><h3>{icon("chat")} {escape(heading)}</h3>{"".join(parts)}</section>'
 
 
 def example_panel(guide, example, index):
@@ -648,6 +661,14 @@ def main():
     write_page("install/index.html", install_page())
     write_page(".nojekyll", "")
     write_page("scenarios/index.html", scenarios_page(cases, skills))
+    # Keep shared links from the first edition working after consolidation.
+    retired = {"real-wages", "tutoring-evidence", "citation-trail", "fairness",
+               "survey-labels", "duplicate-joins", "schema-change"}
+    for slug in retired - {case["slug"] for case in cases}:
+        write_page(f"scenarios/{slug}/index.html",
+                   '<!doctype html><html lang="en"><meta charset="utf-8">'
+                   '<meta http-equiv="refresh" content="0;url=../">'
+                   '<title>Project scenarios</title><a href="../">Browse project scenarios</a></html>')
     for case in cases:
         write_page(f"scenarios/{case['slug']}/index.html", scenario_page(case, skills, cases))
     for guide in guides:
