@@ -128,7 +128,19 @@ the copyright notice.
 
 The [skill catalog](https://randrescastaneda.github.io/raca-skills/) documents
 the collection with copyable examples. GitHub Actions builds it on pull
-requests and publishes it to GitHub Pages on pushes to `main`.
+requests and publishes it to GitHub Pages on pushes to `main` and when a
+release is published. The build reads the latest stable `vX.Y.Z` tag reachable
+from the checked-out commit. A skill and its public guide share that release
+when the reviewed guide matches the tag. Changes appear as **Unreleased**
+until tagged. Without tags the site shows the skill revision instead.
+
+[Project scenarios](https://randrescastaneda.github.io/raca-skills/scenarios/)
+combine skills in short, worked projects. To add one, append an entry to
+`site/scenarios.json`. Keep its slug stable. Give each step the skill folder
+name, a heading, the reason for the step and a prompt without the invocation.
+The build supplies agent syntax, versions, topic filters and links in both
+directions. It checks that each scenario combines at least two known skills
+with a common coding agent. Review the narrative when a skill changes behavior.
 
 The catalog reads every reviewed guide at build time. A new skill gets
 its own page, search entries, example links, and category filter automatically.

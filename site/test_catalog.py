@@ -50,8 +50,69 @@ class CatalogTest(unittest.TestCase):
                 subprocess.run(["git", "add", str(copy)], cwd=root, check=True)
                 self.assertNotEqual(build.source_revision(folder), baseline)
 
+    def test_versions_follow_releases_and_detect_pending_edits(self):
+        with TemporaryDirectory() as tmp, patch.object(build, "ROOT", Path(tmp)):
+            def git(*args):
+                subprocess.run(["git", *args], cwd=tmp, check=True, capture_output=True)
+
+            guide = {"slug": "raca-demo", "sourceRevision": "12345678abcd"}
+            path = Path(tmp) / "skills" / guide["slug"] / build.GUIDE
+            path.parent.mkdir(parents=True)
+            path.write_text("first")
+            self.assertIsNone(build.collection_version())
+            self.assertEqual(build.skill_version(guide, None), "Revision 12345678")
+            git("init", "-q")
+            git("add", "skills")
+            git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "test")
+            for tag in ("v1.9.0", "v1.10.0", "v2.0.0-rc1", "demo"):
+                git("tag", tag)
+            release = build.collection_version()
+            self.assertEqual(release, "v1.10.0")
+            self.assertEqual(build.skill_version(guide, release), release)
+            path.write_text("edited")
+            self.assertEqual(build.skill_version(guide, release), "Unreleased")
+            guide["slug"] = "raca-new"
+            self.assertEqual(build.skill_version(guide, release), "Unreleased")
+
+    def test_scenarios_are_linked_and_use_the_common_agents(self):
+        guides = {s: {"slug": s, "title": s, "version": "v1.0.0", "sourceRevision": "12345678"}
+                  for s in ("raca-one", "raca-two")}
+        guides["raca-two"]["agents"] = ["claude"]
+        case = {"slug": "one", "title": "A & B", "summary": "Sample", "topic": "Field",
+                "setup": "A < B", "outcome": "Done",
+                "steps": [{"skill": s, "title": "Step", "text": "Body", "prompt": "Check x < 3"}
+                          for s in guides]}
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cases.json"
+
+            def read(*items):
+                path.write_text(json.dumps(items))
+                return build.read_scenarios(path, guides)
+
+            cases = read(case)
+            markup = build.scenario_page(cases[0], guides, cases)
+            self.assertIn('data-agents="claude"', markup)
+            self.assertIn('data-invoke="raca-one"', markup)
+            self.assertIn('href="../../skills/raca-two/"', markup)
+            self.assertIn("Check x &lt; 3", markup)
+            self.assertIn("A &amp; B", build.scenarios_page(cases, guides))
+            self.assertIn('one/#step-2', build.scenario_links(guides["raca-two"], cases))
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                read(case, case)
+            with self.assertRaisesRegex(ValueError, "two skills"):
+                read(dict(case, steps=case["steps"][:1]))
+            with self.assertRaisesRegex(ValueError, "public scenarios"):
+                read(dict(case, setup="/home/example/private"))
+            guides["raca-one"]["agents"] = ["codex"]
+            with self.assertRaisesRegex(ValueError, "common agent"):
+                read(case)
+            del guides["raca-one"]
+            with self.assertRaisesRegex(ValueError, "unknown skill"):
+                read(case)
+
     @patch("sys.argv", ["build.py"])
-    def test_new_skill_needs_no_registration(self):
+    @patch.object(build, "read_scenarios", return_value=[])
+    def test_new_skill_needs_no_registration(self, _cases):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             folder = root / "skills" / "raca-demo"

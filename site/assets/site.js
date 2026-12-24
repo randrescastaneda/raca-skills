@@ -43,7 +43,7 @@ if (catalog) {
   const index = cards.map(card => ({
     title: card.textContent,
     intro: card.dataset.intro,
-    examples: JSON.parse(card.dataset.search),
+    examples: JSON.parse(card.dataset.search || "[]"),
     link: card.querySelector("a"),
   }));
   const filters = [...catalog.querySelectorAll("[data-filter]")];
@@ -64,7 +64,8 @@ if (catalog) {
       link.hash = match < 0 ? "" : "example-" + (match + 1);
       if (!card.hidden) total++;
     });
-    catalog.querySelector("[role=status]").textContent = total + (total === 1 ? " skill" : " skills");
+    const noun = catalog.dataset.noun || "skill";
+    catalog.querySelector("[role=status]").textContent = total + " " + noun + (total === 1 ? "" : "s");
     catalog.querySelector(".empty").hidden = total !== 0;
     const url = new URL(location.href);
     for (const [key, term] of [["q", search.value], ["category", value]]) {
@@ -241,7 +242,7 @@ function renderAgent() {
     note.hidden = !unavailable;
     if (unavailable) {
       const names = allowed.map(key => agentNames[key]).join(" or ");
-      note.textContent = "This example requires " + names + ". ";
+      note.textContent = (panel.matches(".story") ? "This scenario" : "This example") + " requires " + names + ". ";
       const use = document.createElement("button");
       use.textContent = "Switch to " + agentNames[allowed[0]];
       use.addEventListener("click", () => {
@@ -252,10 +253,12 @@ function renderAgent() {
     }
     panel.querySelectorAll("[data-copy]").forEach(button => { button.hidden = Boolean(unavailable); });
     panel.dataset.preview = unavailable ? allowed[0] : selected;
-    panel.querySelector("[data-agent-name]").textContent = agentNames[panel.dataset.preview];
+    for (const label of panel.querySelectorAll("[data-agent-name]")) {
+      label.textContent = agentNames[panel.dataset.preview];
+    }
   }
   for (const token of document.querySelectorAll("[data-invoke]")) {
-    const key = token.closest(".example")?.dataset.preview || selected;
+    const key = token.closest("[data-agents]")?.dataset.preview || selected;
     const name = token.dataset.invoke;
     if (key === "other") {
       token.textContent = token.closest(".card") ? name :

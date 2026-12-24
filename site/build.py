@@ -174,7 +174,8 @@ def badge(guide):
     key = guide.get("icon")
     if not isinstance(key, str) or key not in ICONS:
         key = "box"
-    return f'<span class="badge {key}">{icon(key)}</span>'
+    style = "magnifier" if key == "search" else key
+    return f'<span class="badge {style}">{icon(key)}</span>'
 
 
 def count(number, noun):
@@ -210,6 +211,7 @@ def page(title, description, content, prefix="./", current="catalog"):
               </label>
               <nav aria-label="Main navigation">
                 <a href="{prefix}"{nav("catalog")}>Skills</a>
+                <a href="{prefix}scenarios/"{nav("scenarios")}>Scenarios</a>
                 <a href="{prefix}install/"{nav("install")}>Install</a>
                 <a href="{REPO}" aria-label="GitHub">{icon("github")}<span>GitHub</span></a>
               </nav>
@@ -240,6 +242,170 @@ def supported_command(guide, card=False):
             f'<span data-support-note hidden>{note}</span></span>')
 
 
+def collection_version():
+    """Use only reachable release tags, including annotated and lightweight tags."""
+    try:
+        tags = subprocess.check_output(
+            ["git", "tag", "--merged", "HEAD", "--sort=-version:refname"],
+            cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return next((t for t in tags.splitlines() if re.fullmatch(r"v\d+\.\d+\.\d+", t)), None)
+
+
+def skill_version(guide, release):
+    # The repository versions the entire collection, including public examples.
+    # Don't attribute a new or locally modified guide to an earlier release.
+    if release:
+        path = f"skills/{guide['slug']}/{GUIDE.as_posix()}"
+        previous = subprocess.run(["git", "show", f"{release}:{path}"], cwd=ROOT,
+                                  capture_output=True)
+        if (previous.returncode == 0 and
+                previous.stdout.splitlines() == (ROOT / path).read_bytes().splitlines()):
+            return release
+        return "Unreleased"
+    return "Revision " + guide["sourceRevision"][:8]
+
+
+def version_label(guide, detailed=False):
+    version = guide["version"]
+    revision = guide["sourceRevision"][:8]
+    text = f'<span class="version" title="Skill revision {revision}">{version}</span>'
+    if detailed and version.startswith("v"):
+        text = (f'<a href="{REPO}/tree/{version}/skills/{guide["slug"]}">RACA Skills {version}</a>'
+                f' · Skill revision <code>{revision}</code>')
+    elif detailed and version == "Unreleased":
+        text += f' · Skill revision <code>{revision}</code>'
+    return text
+
+
+def read_scenarios(path, skills):
+    source = path.read_text(encoding="utf-8")
+    cases = json.loads(source)
+    if not isinstance(cases, list) or not cases or PRIVATE_DETAIL.search(source):
+        raise ValueError("Expected a nonempty list of public scenarios")
+    seen = set()
+    for i, case in enumerate(cases, 1):
+        label = f"Scenario {i}"
+        if not isinstance(case, dict):
+            raise ValueError(f"{label}: expected an object")
+        require_text(case, ("slug", "topic", "title", "summary", "setup", "outcome"), label)
+        if not SLUG.fullmatch(case["slug"]) or case["slug"] in seen:
+            raise ValueError(f"{label}: invalid or duplicate slug")
+        seen.add(case["slug"])
+        if not isinstance(case.get("steps"), list):
+            raise ValueError(f"{label}: missing steps")
+        agents = set(AGENTS)
+        names = set()
+        for step in case["steps"]:
+            if not isinstance(step, dict):
+                raise ValueError(f"{label}: expected a step object")
+            require_text(step, ("skill", "title", "text", "prompt"), label)
+            name = step["skill"]
+            if name not in skills:
+                raise ValueError(f"{label}: unknown skill {name}")
+            names.add(name)
+            agents.intersection_update(skills[name].get("agents", AGENTS))
+        if len(names) < 2 or not agents:
+            raise ValueError(f"{label}: use at least two skills with a common agent")
+        case["agents"] = " ".join(key for key in AGENTS if key in agents)
+    return cases
+
+
+def scenario_card(case, skills):
+    steps = case["steps"]
+    names = " · ".join(escape(skills[s["skill"]]["title"]) for s in steps)
+    topic = escape(case["topic"])
+    search = escape(" ".join([case["setup"], case["outcome"]] +
+                             [" ".join(s.values()) for s in steps]))
+    return f"""
+      <article class="card story-card" data-category="{topic}" data-intro="{search}">
+        <div class="card-top"><span>{topic}</span>
+          <span class="story-icons" aria-hidden="true">{"".join(badge(skills[s["skill"]]) for s in steps)}</span>
+        </div>
+        <h2><a href="{case['slug']}/">{escape(case["title"])}</a></h2>
+        <p>{escape(case["summary"])}</p>
+        <div class="card-foot">{names}</div>
+      </article>"""
+
+
+def scenarios_page(cases, skills):
+    topics = dict.fromkeys(c["topic"] for c in cases)
+    filters = "".join(f'<button data-filter="{escape(t)}" aria-pressed="false">{escape(t)}</button>'
+                      for t in topics)
+    summary = "Follow one question through several skills. Try each prompt and check the result."
+    return page("Project scenarios · RACA Skills", summary, f"""
+      <section class="hero stories">
+        <div class="wrap hero-inner">
+          <div>
+            <h1>Project scenarios</h1>
+            <p>{summary}</p>
+            {search_box("Search projects, topics or skills")}
+          </div>
+          <img src="../assets/layers.svg" alt="" width="540" height="300">
+        </div>
+      </section>
+      <section class="wrap catalog" data-noun="scenario" aria-label="Scenarios">
+        <div class="toolbar" hidden>
+          <div class="filters" role="group" aria-label="Topic">
+            <button data-filter="" aria-pressed="true">All scenarios <span>{len(cases)}</span></button>{filters}
+          </div>
+        </div>
+        <p role="status" class="sr">{count(len(cases), "scenario")}</p>
+        <div class="cards">{"".join(scenario_card(c, skills) for c in cases)}</div>
+        <p class="empty" hidden>No matching scenarios. <button data-clear>Clear filters</button></p>
+      </section>""", prefix="../", current="scenarios")
+
+
+def scenario_page(case, skills, cases):
+    links, sections = [], []
+    for i, step in enumerate(case["steps"], 1):
+        slug = step["skill"]
+        guide = skills[slug]
+        name = escape(guide["title"])
+        title = escape(step["title"])
+        links.append(f'<a href="#step-{i}">{badge(guide)}<span>{title}<small>{name}</small></span></a>')
+        sections.append(f"""
+          <section id="step-{i}" class="step">
+            <a class="skill-ref" href="../../skills/{slug}/">{name} {version_label(guide)}</a>
+            <h2>{title}</h2>
+            <p>{escape(step["text"])}</p>
+            {command(step["prompt"], "Send to", slug)}
+          </section>""")
+    others = [c for c in cases if c["topic"] == case["topic"] and c != case]
+    related = "".join(f'<a href="../{c["slug"]}/">{escape(c["title"])}</a>' for c in others)
+    return page(f"{case['title']} · RACA Skills", case["summary"], f"""
+      <article class="wrap guide story" data-agents="{case["agents"]}">
+        <div class="crumb"><a href="../">All scenarios</a> / {escape(case["topic"])}</div>
+        <h1>{escape(case["title"])}</h1>
+        <p class="summary">{escape(case["summary"])}</p>
+        <div class="story-body">
+          <aside>
+            <nav aria-label="Project steps">{"".join(links)}<a href="#outcome">What to look for</a></nav>
+            <a class="install-link" href="../../install/">Install the skills</a>
+          </aside>
+          <div>
+            <p>{escape(case["setup"])}</p>
+            <p class="adapt">Adapt the sample files and figures to your project. Send one prompt at a time.</p>
+            <div class="agent-note" role="status" hidden></div>
+            {"".join(sections)}
+            <section id="outcome"><h2>What to look for</h2><p>{escape(case["outcome"])}</p></section>
+            <nav class="related" aria-label="More scenarios">{related}<a href="../">All scenarios</a></nav>
+          </div>
+        </div>
+      </article>""", prefix="../../", current="scenarios")
+
+
+def scenario_links(guide, cases):
+    links = "".join(f'<a href="../../scenarios/{c["slug"]}/#step-{i}">{escape(c["title"])}</a>'
+                    for c in cases for i, s in enumerate(c["steps"], 1) if s["skill"] == guide["slug"])
+    if not links:
+        return ""
+    return (f'<details name="about"><summary>Project scenarios</summary>'
+            f'<nav class="related" aria-label="Project scenarios">{links}</nav></details>')
+
+
 def skill_card(guide):
     slug = guide["slug"]
     category = escape(guide["category"])
@@ -250,7 +416,7 @@ def skill_card(guide):
     return f"""
       <article class="card" data-category="{category}"
                data-intro="{escape(guide['intro'])}" data-search="{escape(json.dumps(search, ensure_ascii=False))}">
-        <div class="card-top">{badge(guide)}<span class="category">{category}</span></div>
+        <div class="card-top">{badge(guide)}{version_label(guide)}<span class="category">{category}</span></div>
         <h2><a href="skills/{slug}/">{escape(guide["title"])}</a></h2>
         <p>{escape(guide["summary"])}</p>
         <div class="card-foot">{supported_command(guide, card=True)}
@@ -271,6 +437,7 @@ def home_page(guides):
             <h1>Skill library</h1>
             <p>{summary}</p>
             {search_box("Search skills and examples")}
+            <a class="explore" href="scenarios/">{icon("book")} See how skills work together</a>
           </div>
           <img src="assets/layers.svg" alt="" width="540" height="300">
         </div>
@@ -350,7 +517,7 @@ def example_panel(guide, example, index):
       </article>"""
 
 
-def skill_page(guide):
+def skill_page(guide, cases):
     title = escape(guide["title"])
     examples = guide["examples"]
     groups = []
@@ -365,6 +532,7 @@ def skill_page(guide):
       <div class="wrap guide">
         <div class="crumb"><a href="../../#catalog">All skills</a> / {escape(guide["category"])}</div>
         <div class="title">{badge(guide)}<h1>{title}</h1></div>
+        <p class="version-info">{version_label(guide, detailed=True)}</p>
         <p class="summary">{escape(guide["summary"])}</p>
         <div class="about">
           <details name="about"><summary>How it works</summary><p>{escape(guide["intro"])}</p></details>
@@ -372,6 +540,7 @@ def skill_page(guide):
             <p>{supported_command(guide)}</p>
             <p>{escape(guide["activation"])}</p>
             <a href="../../install/">Installation instructions</a></details>
+          {scenario_links(guide, cases)}
         </div>
         <div class="reader">
           <aside>
@@ -413,6 +582,12 @@ def install_page():
         <p>For a custom list, combine <code>claude</code>, <code>codex</code>, <code>kilo</code>, and <code>posit</code> with commas and no spaces.</p>
         <h2>Try a skill</h2>
         <p><a href="../#catalog">Choose a guide</a> and copy a prompt into your agent. Choose your coding agent at the top of the page before copying.</p>
+        <h2>Which version am I using?</h2>
+        <p>Skills share a collection release. Each guide links to the tagged files
+        and shows a short revision for that skill’s instructions and supporting files.
+        “Unreleased” means the skill or guide changed since the latest tag.
+        To identify your local checkout, run this in the repository folder.</p>
+        {command("git describe --tags --always --dirty", "Local version")}
         <h2>Keep skills up to date</h2>
         <p>From the repository folder, pull the latest changes. Rerun the installer to link new skills, keeping the same <code>--agents</code> list if you used one.</p>
         {command(update, "Update all agents")}
@@ -448,6 +623,11 @@ def main():
             (read_guide(folder, review_copies=review_copies) for folder in folders),
             key=lambda g: g["title"].casefold(),
         )
+        skills = {g["slug"]: g for g in guides}
+        cases = read_scenarios(SITE / "scenarios.json", skills)
+        release = collection_version()
+        for guide in guides:
+            guide["version"] = skill_version(guide, release)
     except (OSError, ValueError) as error:
         print(f"Catalog build failed: {error}", file=sys.stderr)
         return 1
@@ -457,10 +637,13 @@ def main():
     write_page("index.html", home_page(guides))
     write_page("install/index.html", install_page())
     write_page(".nojekyll", "")
+    write_page("scenarios/index.html", scenarios_page(cases, skills))
+    for case in cases:
+        write_page(f"scenarios/{case['slug']}/index.html", scenario_page(case, skills, cases))
     for guide in guides:
-        write_page(f"skills/{guide['slug']}/index.html", skill_page(guide))
+        write_page(f"skills/{guide['slug']}/index.html", skill_page(guide, cases))
     examples = sum(len(g["examples"]) for g in guides)
-    print(f"Built {count(len(guides), 'skill guide')} and {count(examples, 'example')}.")
+    print(f"Built {count(len(guides), 'skill guide')}, {count(examples, 'example')} and {count(len(cases), 'scenario')}.")
     return 0
 
 
