@@ -2,13 +2,16 @@
   "title": "Zotero",
   "category": "Research",
   "icon": "book",
-  "summary": "Find, add and organize sources in your Zotero library.",
-  "intro": "The agent searches your library before it adds anything, so an existing record is filed, not copied. It keeps other collections and tags, reads each record again after a change, and tells you exactly what happened. If the connection is missing, it uses the setup skill and then finishes your request.",
-  "activation": "Ask in your own words to look up, save or organize a source, or type the name. Say which collection you mean. Install the connection first with raca-zotero-setup.",
+  "summary": "Find, add and organize sources in your Zotero library and your groups.",
+  "intro": "The agent searches your library before it adds anything, so an existing record is filed, not copied. It keeps other collections and tags, reads each record again after a change, and tells you exactly what happened. If the connection is missing, it uses the setup skill and then finishes your request. It works the same way in your group libraries, one group at a time, and shows the old and new values because other people use them.",
+  "activation": "Ask in your own words to look up, save or organize a source, or type the name. Say which collection you mean, and name the group if it is not your personal library. Install the connection first with raca-zotero-setup.",
   "options": {
     "find": "Find a source",
     "read": "Read notes, highlights and passages",
     "groups": "Read a group library",
+    "change-group": "Change a group library",
+    "project-group": "Use a group in a project",
+    "copy-to-group": "Copy a record to another library",
     "citation-key": "Look up a citation key",
     "add": "Add by DOI, ISBN or arXiv",
     "file-existing": "File a source you already have",
@@ -116,7 +119,7 @@
     {
       "title": "Look in a group library",
       "prompt": "/raca-zotero what does the group library Survey Team have about inequality?",
-      "result": "The agent lists your group libraries, searches the one you named and says which library each result comes from. It can only read a group, because other people use it. In Codex, approve the command when it asks.",
+      "result": "The agent lists your group libraries, searches the one you named and says which library each result comes from. In Codex, approve the command when it asks.",
       "covers": [
         "groups"
       ],
@@ -210,7 +213,39 @@
       ],
       "group": "When something goes wrong",
       "sample": "Codex and Claude Code reach the same library through Pyzotero, which is also the only writer. 48 collections found. Nothing is missing."
+    },
+    {
+      "title": "Correct a record in a group library",
+      "prompt": "/raca-zotero in the group Survey Team, correct the pages of the Lopez 2022 article to 101-128 and tag it inequality",
+      "result": "Naming the group is your permission. The agent changes only the pages and the tag, and shows the old values so that you can put them back. It still asks first before it changes more than 10 records, or removes or replaces something. It never merges or deletes for good.",
+      "covers": [
+        "change-group"
+      ],
+      "group": "Group libraries",
+      "sample": "| Record | Field | Before | Now |\n| Lopez 2022 | pages | 101-118 | 101-128 |\n| Lopez 2022 | tags | survey | survey, inequality |\n\nSurvey Team (group library). The other members see this after Zotero syncs."
+    },
+    {
+      "title": "Make a group the library of a project",
+      "prompt": "/raca-zotero use the group Survey Team in this project",
+      "result": "The agent checks the exact name and saves it in the project’s settings file, .raca-research.yml. From then on, sources for this project are searched, added and changed in that group without naming it again. Other projects keep your personal library.",
+      "covers": [
+        "project-group"
+      ],
+      "group": "Group libraries",
+      "reply": "Saved: this project now uses the group library Survey Team.",
+      "then": "Add 10.1234/example.2022 to Methods.",
+      "sample": "Created in Survey Team (group library) > Methods: “Inequality within villages”, Lopez, 2022. I searched the group first and it was not there."
+    },
+    {
+      "title": "Copy a paper from your library to a group",
+      "prompt": "/raca-zotero copy riveraCounting2020 from my library to the group Survey Team",
+      "result": "The agent searches the group first, then creates the same record there with the same citation key. Your tags, notes, highlights and PDF stay private unless you ask for them.",
+      "covers": [
+        "copy-to-group"
+      ],
+      "group": "Group libraries",
+      "sample": "Created in Survey Team: “Counting poor households”, Rivera and Osei, 2020. Not copied: 2 tags, 1 note, 1 PDF."
     }
   ],
-  "sourceRevision": "278d7a78ea9c3bcb4edc42f0424b03970e37a2ae1f38d54e05b03433a3834ce7"
+  "sourceRevision": "d6981cdaa9e78b44f793556f2e8283a9977b635f613880cda25639d904925bbc"
 }

@@ -129,5 +129,5 @@
       "sample": "| Check | Codex | Claude Code |\n| Same connection and writer | passed | passed |\n| Real reading call | passed | passed |"
     }
   ],
-  "sourceRevision": "f4ebbf6ae29f76a42354353382a032af6cb42d5065ce530871d29a653dd5c905"
+  "sourceRevision": "4dbd3f32d562b336e9ed7e686ff03dec47872143e66630926f2417471f497124"
 }

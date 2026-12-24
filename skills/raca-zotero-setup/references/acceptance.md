@@ -54,8 +54,8 @@ through the provider and give the same number.
 First: say that the test collection syncs to zotero.org if sync is on,
 confirm the library backup, and use one collection named
 `RACA setup test (safe to delete)`. Reuse it and its records every time.
-Never touch real records or group libraries. The example project goes in a
-temporary folder that my instructions name, outside my papers.
+Never touch real records. A group library only as "Groups" below says. The
+example project goes in a temporary folder that my instructions name, outside my papers.
 
 Three preparations:
 
@@ -81,6 +81,7 @@ Three preparations:
 | Audit | A supported sentence, a claim of cause the source does not make, a source without text, a missing key, `@fig-poverty` | one right verdict each; no complaint about the figure |
 | Writing | Export the collection (`project-export.md`), change one record, render one Quarto paper and one Pandoc file | the file refreshed; formatted citations and list; a warning for the missing key |
 | Starting the skills | For each skill and client: by name, by a plain request, and with a nearby request that belongs elsewhere. Use the model and effort I normally use | a matrix of five skills by two clients |
+| Groups | Only in a group that I name for the test, because its members see it. Same collection name there, one invented record: add, edit, tag, file, move, note | the old values in each answer; every other record keeps its version number |
 | Undo | A switch that must fail (`switch hybrid` with no official server), then `status` | both clients unchanged |
 
 At the end, leave the test collection and say how to remove it. Do not

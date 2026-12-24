@@ -1,6 +1,6 @@
 ---
 name: raca-zotero
-description: Find, read, add, file, tag and tidy records in my Zotero library, including books, papers, notes, PDFs, collections and citation keys. Use when I ask to look up, save or organize a source in Zotero, or give a DOI, ISBN or BibTeX entry to add. Not for installing tools, reviewing a literature or checking a draft's citations.
+description: Find, read, add, file, tag and tidy records in my Zotero library or a group library, including papers, notes, PDFs, collections and citation keys. Use when I ask to look up, save or organize a source in Zotero, or give a DOI, ISBN or BibTeX entry to add. Not for installing tools, reviewing a literature or checking a draft's citations.
 ---
 
 # Work with my Zotero library
@@ -17,10 +17,11 @@ open the setup skill for ordinary work: only for a missing part or `status`.
 
 - **What:** a lookup, a new record, a change, or tidying. A lookup never
   changes anything.
-- **Library:** personal, unless I name a group. The Zotero tools serve only
-  the personal library. Read a group as `references/shared-rules.md`, "Group
-  libraries", says. Agents do not change a group library: other people use
-  it. If I ask for a change there, say so and stop before writing.
+- **Library:** the one I name; else the one set for this project in
+  `.raca-research.yml`; else my personal one. The Zotero tools serve only the
+  personal library. For a group, do every job below through the setup script,
+  as `references/shared-rules.md` says in "Which library", "Group libraries"
+  and "Changing a group". To set a group for a project, see "Which library".
 - **Collection:** list the collections and match the full path
   (`Papers/Poverty/Methods`). If I gave the full path, use exactly that one
   and do not ask. If I gave only a name, count the collections with it: when
@@ -59,7 +60,7 @@ Search the PDF text only for a question about content. Quote with the page if
 the tool gives one; otherwise say that the page is unknown.
 
 **Add.** Reuse a record that already exists: file it in the collection
-(`if_exists="file"`) and keep its other collections and tags. That does not
+(`if_exists="file"`; in a group, the job `file`) and keep its other collections and tags. That does not
 make a copy, so never report it as "added". For a new record choose the path
 in `references/records.md` (DOI, ISBN, arXiv, BibTeX, CSL JSON, RIS or by
 hand). **Send at most 10 records in one call, also when I approved more:** 25
@@ -80,6 +81,9 @@ why. Do not merge: I do that in Zotero (Duplicate Items). Ask before a change
 to more than 10 records, before removing records from a collection, and
 before any change to a citation key.
 
+**Copy to another library.** `references/records.md`, "Copy a record to
+another library". Moving is a copy; I delete the original in Zotero.
+
 **Look the same up twice?** Reuse the earlier answer for planning, and read
 again just before and after a change.
 
@@ -90,6 +94,8 @@ Read each changed record once more. Then report:
 | Title | Identifier | Library / collection | Item key | Citation key | What happened |
 |---|---|---|---|---|---|
 
+- For a group, show old and new values: `before` in the script's answer has
+  the old ones. Say that the others see the change after Zotero syncs.
 - "What happened" is one of: found, created, filed (already there), changed
   (which fields), unchanged, failed, unclear.
 - Give the citation key only if the tool returned it. Better BibTeX may need

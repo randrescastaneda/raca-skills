@@ -20,10 +20,17 @@ so a change of provider does not change the skills.
   by Codex (`disabled_tools`) and by Claude Code (a deny rule). Only asked:
   that agents respect my choice of collection, and that other installed
   Zotero plugins stay out of changes. Say which is which when reporting.
-- **Group libraries are only read.** Pyzotero serves one library per
-  connection. `zotero_env.py group` starts it for one group, for one call,
-  without write tools. Nothing is registered, so a session does not carry
-  one more set of tools for each group.
+- **Group libraries go through the script.** Pyzotero serves one library per
+  connection. `zotero_env.py group` and `group-change` start it for one group,
+  for one call. Nothing is registered, so a session does not carry one more
+  set of tools for each group. Two commands, so that a client can allow the
+  reading one without allowing changes. Enforced in `group-change`: writing is
+  on and Pyzotero is the recorded writer, the group's full name, no merging or
+  deleting, the old values in the answer, no new text over a change that
+  somebody made meanwhile, and adding never alters a record that exists. One
+  gap: Pyzotero cannot protect the name of a collection that somebody renames
+  in the same second. Only asked: that I wanted the change. In `hybrid` with the official server as the writer, and in
+  `official`, groups can only be read.
 - A provider that is not in use stays registered but inactive, so the change
   can be undone. In `official` mode Pyzotero stays installed for that reason.
 - A new installation starts in `pyzotero`. A working one keeps its mode

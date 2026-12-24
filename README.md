@@ -24,7 +24,7 @@ My own agent skills, written for my work and my ideas. This repo is
 | `raca-coordinate` | Lets short agent sessions move a project forward by themselves, within limits you approve. Setup reads the project and proposes an agreement: what agents decide alone, what needs an independent check, what is always yours. Then each session, started by a timer or by "continue the project", reads a one-page state file, claims one task, does and checks it, and writes down what the next one needs. Questions wait with a number while other work goes on, and one report covers everything. A small script gives each task to one session only, keeps the pause and your answers, and gives out no work if the agreement is not the text you approved. If you allow it there, sessions start helpers through `raca-dispatch`. Works in T3 Code, Claude Code and Codex; without a timer you start each session. Creates no schedule without your yes. Setup runs only when you type its name (`/raca-coordinate` in Claude Code). |
 | `raca-ship` | Ships a finished change with one approval. Shows a short plan (commits in logical stages, documentation, version, release, install), waits for your "go", then does it all. Pushes straight to main, or opens a clear pull request, fixes failing checks and says whether it is ready to merge; the project's own rules decide which. Always updates the documentation. Leaves other sessions' changes alone, and ends by proving that the local copy and GitHub match and the folder is clean. `sync` brings both together after a merge. Agents can offer it when a change is finished. |
 | `raca-zotero-setup` | Installs, checks, repairs, switches and rolls back the Zotero research setup for Codex and Claude Code: Pyzotero, Better BibTeX, Quarto and one shared connection. A script changes both agents together, tests them, and restores the old settings if a test fails. One provider may write; merging and permanent deletion stay blocked. |
-| `raca-zotero` | Finds, reads, adds, files, tags and tidies records in your Zotero library. Searches before it adds, keeps other collections and tags, and reads each record again after a change. |
+| `raca-zotero` | Finds, reads, adds, files, tags and tidies records in your Zotero library and your group libraries. A project can have a group as its library. Searches before it adds, keeps other collections and tags, and reads each record again after a change. |
 | `raca-literature-review` | Answers a question from several sources, starting in Zotero: a quick scan, a focused review or a structured one. Gives an evidence table, the disagreements and the gaps, and says what was not read. Imports nothing without asking. |
 | `raca-citation-audit` | Checks a draft: does every citation find its entry, and does the source support the claim? Gives a verdict, a page and the smallest fix for each claim. Read-only unless you ask for fixes. |
 | `raca-research-writing` | Sets up a paper or book in Quarto or Pandoc Markdown, drafts and revises from verified evidence, uses only citation keys that exist, renders and reads the warnings. |
@@ -94,8 +94,10 @@ In Codex, type `$` instead of `/`. Plain requests also work, but a small model
 or a low effort in Codex often misses them. Then type the name, or ask
 `$raca-zotero-setup` for its short note on plain words.
 
-Agents can also read your Zotero group libraries: name the group in the
-request. They never change one, because other people use it.
+Agents can also read and change your Zotero group libraries: name the group in
+the request, or say once "use the group Survey Team in this project". The other
+members see every change after Zotero syncs, so the agent shows the old and new
+values. Merging and permanent deletion stay with you, in Zotero.
 
 ### If something breaks
 

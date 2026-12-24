@@ -4,7 +4,7 @@
 
 | I give | Job | Check afterwards |
 |---|---|---|
-| DOI, arXiv number | `add-identifier` with `if_exists="file"` when I name a collection, otherwise `"skip"` | type, authors, year; is it the version I meant? |
+| DOI, arXiv number | `add-identifier` with `if_exists="file"` when I name a collection, otherwise `"skip"` (always `"skip"` in a group) | type, authors, year; is it the version I meant? |
 | ISBN | `add-identifier`, same setting | edition, publisher, all authors; library catalogs are often incomplete |
 | BibTeX | `import`, format `bibtex` | `droppedFields`; the citation key (below) |
 | CSL JSON | `import`, format `csljson` | `droppedFields` |
@@ -40,6 +40,24 @@ guess.
 - **Not sure:** same title but other year, type or authors. Show both and ask.
 - An ISBN belongs to one format of one edition, so paperback and hardback
   differ. That alone is not a second work: ask.
+
+## Copy a record to another library
+
+For "put this one in the group too". A key belongs to one library, so the copy
+is a new record there.
+
+1. Search the other library first, as always: `create` does not look for
+   duplicates.
+2. Read the record with `get-item`, and `create` it in the other library with
+   the same `itemType`, `creators` and fields from `data`. Leave out `key`,
+   `version`, `dateAdded`, `dateModified`, `collections`, `relations` and
+   `tags`. Keep `citationKey`, so that a paper can cite either copy. Do not copy
+   through BibTeX: it turns reports and web pages into other types.
+3. Tags, notes, highlights and PDFs stay behind. Say so, and copy one only if I
+   ask: in a group everybody sees it. From `extra` copy only lines that identify
+   the work, such as a DOI or the original year. Leave the rest out and say so.
+
+To move a record, copy it, check the copy, and ask me to delete the original.
 
 ## Citation keys
 

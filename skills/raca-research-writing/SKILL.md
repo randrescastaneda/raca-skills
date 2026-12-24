@@ -76,7 +76,11 @@ a claim stronger, check its source again.
 - A source that is missing: find or add the record through
   `../raca-zotero/SKILL.md`, file it in the project's collection, wait for the
   export, and use the key from the file. Never type an entry into an exported
-  file.
+  file. Before waiting, make sure that the export reads the collection where the
+  record is: a project can change its library later. If the project's files do
+  not show it, ask me to look at Zotero > Settings > Better BibTeX > Automatic
+  export. If it reads another one, the record never arrives: set up a new export
+  first.
 - Match the work, the edition and the version, not only the author and year.
 - In brackets write `[@key]`, or `[@key, p. 14]` with a page. As part of the
   sentence write `@key finds …`. Never write `(@key)`: it prints the brackets

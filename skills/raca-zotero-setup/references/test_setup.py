@@ -23,6 +23,7 @@ import zotero_env as env
 
 FAKE = str(Path(__file__).with_name("fake_zotero.py"))
 CODEX_START = 'model = "x"\n\n# a comment\n[mcp_servers.other]\ncommand = "keep"\n\n[projects."/a b"]\ntrust_level = "trusted"\n'
+GROUPS = {"11": "Team A", "12": "Team A and B", "13": "Libros"}
 
 
 def run(*argv):
@@ -98,17 +99,128 @@ class Switching(unittest.TestCase):
         calls = (self.root / "library.json.calls").read_text().splitlines()
         self.assertEqual([json.loads(c)["tool"] for c in calls], ["list_collections", "list_collections", "get_item"])
 
-    def test_a_group_library_can_be_read_and_never_changed(self):
+    def test_the_reading_command_never_changes_a_group(self):
         run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
-        groups = {"11": "Team A", "12": "Team A and B", "13": "Libros"}
-        with patch.object(env, "group_libraries", return_value=groups), \
+        with patch.object(env, "group_libraries", return_value=GROUPS), \
                 patch.object(env, "one_call", wraps=env.one_call) as made:
             for name, job, code in (("team a", "search", 0), ("13", "collections", 0), ("libr", "search", 0),
                                     ("team", "search", 1), ("nobody", "search", 1),
-                                    ("13", "add", 1), ("13", "tag", 1), ("13", "merge", 1)):
+                                    ("13", "add-identifier", 1), ("13", "tag", 1), ("13", "merge", 1)):
                 self.assertEqual(run("group", name, job, "--exe", self.exe), code, (name, job))
         self.assertEqual([c.args[0][1:] for c in made.call_args_list],
                          [["--group", "11"], ["--group", "13"], ["--group", "13"]])
+
+    def change(self, name, job, arguments):
+        """Change the pretend group. Returns the exit code, the report and the tools that were called."""
+        log, shown = self.root / "library.json.calls", io.StringIO()
+        log.write_text("")
+        with patch.object(env, "group_libraries", return_value=GROUPS), open(os.devnull, "w") as quiet, \
+                patch.object(sys, "argv", ["x", "group-change", name, job, json.dumps(arguments), "--exe", self.exe]), \
+                patch.object(sys, "stdout", shown), patch.object(sys, "stderr", quiet):
+            code = env.main()
+        return code, json.loads(shown.getvalue() or "null"), [json.loads(c)["tool"] for c in log.read_text().splitlines()]
+
+    def pretend_group(self, **more):
+        (self.root / "library.json").write_text(json.dumps({
+            "collections": [{"key": "C1", "name": "Old name"}],
+            "items": [{"key": "A1", "itemType": "book", "title": "Old", "tags": ["x"], "collections": ["C1"]},
+                      {"key": "N1", "itemType": "note", "note": "their words"}], **more}))
+
+    def test_a_group_change_shows_the_old_values(self):
+        run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
+        self.pretend_group()
+        registered = self.settings()
+        for job, arguments, before in (
+                ("edit", {"key": "A1", "fields": {"title": "New", "date": "2020"}}, {"title": "Old", "date": None}),
+                ("tag", {"key": "A1", "tags": ["y"]}, {"tags": ["x"]}),
+                ("unfile", {"item_key": "A1", "collection_key": "C1"}, {"collections": ["C1"]}),
+                ("edit-note", {"key": "N1", "content": "mine"}, {"note": "their words"}),
+                ("new-collection", {"name": "Methods"}, None)):
+            code, report, _ = self.change("team a", job, arguments)
+            self.assertEqual((code, report["group"], report["before"]), (0, "Team A", before), job)
+        self.assertEqual(self.settings(), registered)
+        # The pretend server cannot rename a collection, but the old name must be there anyway.
+        code, report, _ = self.change("11", "edit-collection", {"key": "C1", "name": "New name"})
+        self.assertEqual((code, report["before"]), (1, {"name": "Old name", "parent": None}))
+        saved = {i["key"]: i for i in json.loads((self.root / "library.json").read_text())["items"]}
+        self.assertEqual((saved["A1"]["title"], saved["N1"]["note"]), ("New", "<p>mine</p>"))
+
+    def test_a_group_change_never_overwrites_a_change_made_meanwhile(self):
+        run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
+        for job, arguments in (("edit", {"key": "A1", "fields": {"title": "New"}}), ("edit-note", {"key": "N1", "content": "mine"})):
+            self.pretend_group(faults=[{"tool": "update_item", "call": 1, "kind": "human-edit"}])
+            code, report, _ = self.change("Libros", job, arguments)
+            saved = {i["key"]: i for i in json.loads((self.root / "library.json").read_text())["items"]}
+            self.assertEqual((code, saved["A1"]["title"], saved["N1"]["note"]), (1, "Old", "their words"), job)
+            self.assertIn("mismatch", report["answer"]["error"])
+
+    def test_a_group_change_shows_every_record_it_touches(self):
+        run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
+        self.pretend_group()
+        code, report, _ = self.change("Libros", "relate", {"key": "A1", "link": ["N1"]})
+        self.assertEqual((code, report["before"]), (0, {"A1": {"relations": None}, "N1": {"relations": None}}))
+        code, _, calls = self.change("Libros", "relate", {"key": "A1", "unlink": ["GONE"]})
+        self.assertEqual((code, set(calls)), (1, {"get_item"}))
+        # Adding must not change a record that Pyzotero finds by its title.
+        for job, arguments in (("import", {"data": "@article{x, title={Old}}", "tags": ["y"]}),
+                               ("add-identifier", {"identifiers": ["10.1/x"], "tags": ["y"]})):
+            self.assertEqual(self.change("Libros", job, {**arguments, "if_exists": "file"}), (1, None, []), job)
+        self.assertEqual(self.change("Libros", "import", {"data": "@article{x, title={Old}}", "tags": ["y"]})[0], 0)
+        self.assertEqual(json.loads((self.root / "library.json").read_text())["items"][0]["tags"], ["x"])
+
+    def test_a_new_record_in_a_group_is_always_new(self):
+        run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
+        self.pretend_group()
+        copied = {"key": "A1", "version": 0, "title": "New", "tags": [{"tag": "private"}]}
+        self.assertEqual(self.change("Libros", "create", {"item_type": "book", "fields": copied}), (1, None, []))
+        code, report, _ = self.change("Libros", "create", {"item_type": "book", "fields": {"title": "New"}, "tags": ["shared"]})
+        self.assertEqual((code, report["before"]), (0, None))
+        self.assertEqual(json.loads((self.root / "library.json").read_text())["items"][0]["title"], "Old")
+
+    def test_a_note_is_written_as_pyzotero_writes_it(self):
+        for text, note in (("a\n\nb", "<p>a</p><p>b</p>"), ("a\nb < \"c\"", "<p>a<br>b &lt; &quot;c&quot;</p>"),
+                           ("a\n \nb", "<p>a<br> <br>b</p>"), ("", "")):
+            self.assertEqual(env.note_html(text), note)
+
+    def test_a_refused_call_is_never_a_success(self):
+        run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
+        self.pretend_group()
+        self.assertEqual(run("call", "codex", "pyzotero", "get-item", "{}"), 1)
+        self.assertEqual(self.change("Libros", "new-collection", {})[0], 1)
+        code, report, _ = self.change("Libros", "add-identifier", {"identifiers": ["10.1/unknown"]})
+        self.assertEqual((code, report["answer"]["counts"]), (1, {"failed": 1}))
+        self.assertEqual(self.change("Libros", "edit-note", {"key": "N1", "content": ""})[0], 0)
+        for job, arguments in (("edit", {"key": "A1"}), ("edit-note", {"key": "N1"}), ("edit-note", {"key": "A1", "content": "x"})):
+            self.assertEqual(self.change("Libros", job, arguments), (1, None, ["get_item"]), job)
+
+    def test_a_group_change_needs_the_full_name_and_a_known_change(self):
+        run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
+        self.pretend_group()
+        edit = {"key": "A1", "tags": ["y"]}
+        for name, job, arguments, called in (
+                ("libr", "tag", edit, []), ("team", "tag", edit, []), ("nobody", "tag", edit, []),
+                ("13", "merge", {"keep_key": "A1", "duplicate_keys": ["N1"]}, []), ("13", "delete", {"key": "A1"}, []),
+                ("13", "search", {}, []), ("13", "tag", ["A1", "y"], []), ("13", "tag", {"key": "PERSONAL", "tags": ["y"]}, ["get_item"])):
+            code, _, calls = self.change(name, job, arguments)
+            self.assertEqual((code, calls), (1, called), (name, job))
+        self.assertEqual(self.change("Libros", "tag", edit)[2], ["get_item", "add_tags"])
+
+    def test_a_group_change_respects_reading_only(self):
+        run("switch", "pyzotero", "--exe", self.exe)
+        self.pretend_group()
+        self.assertEqual(self.change("Libros", "tag", {"key": "A1", "tags": ["y"]}), (1, None, []))
+
+    def test_a_lost_answer_keeps_the_old_values(self):
+        run("switch", "pyzotero", "--writes", "on", "--exe", self.exe)
+        self.pretend_group(faults=[{"tool": "add_tags", "call": 1, "kind": "lost-reply"}])
+        code, report, _ = self.change("Libros", "tag", {"key": "A1", "tags": ["y"]})
+        self.assertEqual((code, report["before"]), (1, {"tags": ["x"]}))
+        real = env.list_tools
+        with patch.object(env, "list_tools", side_effect=lambda command, **how: real(command, **how)
+                          if "--enable-writes" not in command else (_ for _ in ()).throw(env.Problem("no answer"))):
+            code, report, _ = self.change("Libros", "tag", {"key": "A1", "tags": ["z"]})
+        self.assertEqual((code, report["before"]), (1, {"tags": ["x", "y"]}))
+        self.assertIn("look before repeating", report["answer"])
 
     def test_a_call_waits_for_standard_input_only_when_asked(self):
         run("switch", "pyzotero", "--exe", self.exe)

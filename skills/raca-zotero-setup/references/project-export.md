@@ -37,7 +37,7 @@ Save the choices in `.raca-research.yml` in the project root. Only relative
 paths and no private details, because it may be shared:
 
 ```yaml
-library: personal          # or the group's name
+library: personal          # or a group's full name; also used by raca-zotero
 collection: Papers/Poverty lines
 bibliography: references.bib
 format: Better BibTeX
@@ -77,7 +77,7 @@ curl -s http://127.0.0.1:23119/better-bibtex/json-rpc -H 'Content-Type: applicat
   -d '{"jsonrpc":"2.0","id":1,"method":"autoexport.add","params":["//Papers/Poverty lines","Better BibTeX","<full path>/references.bib"]}'
 ```
 
-`//` means my personal library. This interface does not ask for Zotero's
+`//` means my personal library. For a group, use the clicks above. This interface does not ask for Zotero's
 permission to write. Use it only for `api.ready`, `item.citationkey` and
 `autoexport.add`. Never use its other methods to change the library, clear a
 collection or regenerate keys.

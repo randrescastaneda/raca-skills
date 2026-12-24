@@ -42,9 +42,10 @@ It needs Python 3.11 or newer. With an older one, or none, use
 too, check by hand with `command -v` and start at the top of
 `references/install.md`.
 
-`zotero_env.py group` lists my group libraries and reads one of them. For
-"can you reach my groups?", list them and make one reading call in each. To
-find something in a group, follow `raca-zotero`.
+`zotero_env.py group` lists my group libraries and reads one of them;
+`group-change` changes one. For "can you reach my groups?", list them and make
+one reading call in each. To find or change something in a group, follow
+`raca-zotero`.
 
 Codex runs shell commands in a sandbox that blocks Zotero's local address:
 ask for approval to run this script outside it. If I say no, run it inside.

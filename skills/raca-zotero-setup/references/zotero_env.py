@@ -9,6 +9,7 @@
                                             ARGS is JSON, or - to read it from standard input
   zotero_env.py group                       list my group libraries
   zotero_env.py group NAME JOB [ARGS]       one reading call in a group library; it cannot change it
+  zotero_env.py group-change NAME JOB ARGS  one change in a group library; shows the old values too
 
 Needs Python 3.11 or newer and nothing else. It talks only to this computer.
 It never opens the stored Zotero key, and never prints other settings.
@@ -17,6 +18,7 @@ It never opens the stored Zotero key, and never prints other settings.
 import argparse
 import concurrent.futures
 import datetime as dt
+import html
 import json
 import os
 from pathlib import Path
@@ -269,7 +271,8 @@ def list_tools(command, timeout=40, call=None):
         send({"jsonrpc": "2.0", "method": "notifications/initialized"})
         if call:
             answer = ask(2, "tools/call", {"name": call[0], "arguments": call[1]})
-            return "\n".join(part.get("text", "") for part in answer.get("content", []))
+            text = "\n".join(part.get("text", "") for part in answer.get("content", []))
+            return json.dumps({"error": text}) if answer.get("isError") else text
         tools, number, cursor = [], 2, None
         while True:
             page = ask(number, "tools/list", {"cursor": cursor} if cursor else {})
@@ -699,27 +702,49 @@ def call_command(args):
     return one_call([view["command"], *view["args"]], job, args.arguments)
 
 
-def one_call(command, job, given):
+def read_arguments(given):
     try:
         # Read standard input only when asked: an agent's shell may never close it.
         arguments = json.loads(sys.stdin.read() if given == "-" else given)
     except ValueError:
         raise Problem("the arguments are not valid JSON") from None
-    answer = list_tools(command, timeout=90, call=(job["tool"], arguments))
-    print(answer)
-    try:
-        failed = "error" in json.loads(answer)
-    except (ValueError, TypeError):
-        failed = False
-    if failed:
+    if not isinstance(arguments, dict):
+        raise Problem('the arguments must look like {"key": "ABCD2345"}')
+    return arguments
+
+
+def stop_on_error(answer, job):
+    if isinstance(answer, dict) and "error" in answer:
         raise Problem(f"{job['tool']} answered with an error. It takes: {job.get('args') or 'see the live tool list'}")
+    failed = isinstance(answer, dict) and (answer.get("counts") or {}).get("failed")
+    if failed:
+        raise Problem(f"{failed} of the entries failed. The answer has the status of each one; do not repeat the others")
+
+
+def as_json(text):
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text
+
+
+def one_call(command, job, given):
+    answer = list_tools(command, timeout=90, call=(job["tool"], read_arguments(given)))
+    print(answer)
+    stop_on_error(as_json(answer), job)
     return 0
 
 
 GROUP_NEXT = """
 To search a group, use this command again; the session's own Zotero tools see only the personal library:
   zotero_env.py group "NAME" search '{"query": "poverty", "limit": 25}'
-A group can be read, not changed."""
+To change one, first read "Changing a group" in raca-zotero/references/shared-rules.md."""
+
+# What each change of an existing record touches. The other changes only create something.
+OLD_VALUES = {"tag": ["tags"], "file": ["collections"], "unfile": ["collections"], "move": ["collections"],
+              "edit-note": ["note"], "relate": ["relations"], "edit-collection": ["name", "parent"]}
+# Zotero updates an existing record when a "new" one has its key. The rest would carry my tags and dates along.
+NOT_IN_A_NEW_RECORD = {"key", "version", "collections", "relations", "tags", "dateAdded", "dateModified"}
 
 
 def group_libraries(host=HOST):
@@ -732,28 +757,111 @@ def group_libraries(host=HOST):
     return {str(g["id"]): g["data"]["name"] for g in json.loads(body)}
 
 
+def find_group(name, full_name=False):
+    """The number and name of the one group that fits. Part of a name is enough only for reading."""
+    groups, wanted = group_libraries(), name.casefold()
+    found = [n for n, label in groups.items() if wanted in (n, label.casefold())]
+    if not found and not full_name:
+        found = [n for n, label in groups.items() if wanted in label.casefold()]
+    if len(found) != 1:
+        fits = ", ".join(f"{groups[n]} ({n})" for n in found or groups)
+        why = "several groups fit" if found else "no group has the full name" if full_name else "no group is called"
+        raise Problem(f"{why} {name!r}: {fits}")
+    return found[0], groups[found[0]]
+
+
+def group_jobs(access):
+    return {k: j for k, j in PROVIDERS[PY]["capabilities"].items() if j["access"] == access}
+
+
 def group_command(args):
     """Reading only: Pyzotero is started for one group without its write tools."""
-    groups = group_libraries()
     if not args.name:
-        for number, name in sorted(groups.items(), key=lambda g: g[1].casefold()):
+        for number, name in sorted(group_libraries().items(), key=lambda g: g[1].casefold()):
             print(f"{number:>10}  {name}")
         print(GROUP_NEXT)
         return 0
-    wanted = args.name.casefold()
-    found = [n for n, name in groups.items() if wanted in (n, name.casefold())] or \
-        [n for n, name in groups.items() if wanted in name.casefold()]
-    if len(found) != 1:
-        fits = ", ".join(groups[n] for n in found or groups)
-        raise Problem(f"{'several groups fit' if found else 'no group is called'} {args.name!r}: {fits}")
+    number, _ = find_group(args.name)
     # Pyzotero offers item-fields only together with its write tools.
-    jobs = {k: j for k, j in PROVIDERS[PY]["capabilities"].items() if j["access"] == "read" and k != "item-fields"}
+    jobs = {k: j for k, j in group_jobs("read").items() if k != "item-fields"}
     if args.tool not in jobs:
-        raise Problem(f"in a group library the jobs are: {', '.join(jobs)}")
-    code = one_call([args.exe or pyzotero_exe(), "--group", found[0]], jobs[args.tool], args.arguments)
+        raise Problem(f"this command only reads a group. Its jobs are: {', '.join(jobs)}")
+    code = one_call([args.exe or pyzotero_exe(), "--group", number], jobs[args.tool], args.arguments)
     if args.tool == "collections":
         print(GROUP_NEXT, file=sys.stderr)  # apart from the answer, which is JSON
     return code
+
+
+def group_record(command, key, collection=False):
+    """The present data of one record or collection of a group."""
+    reader = PROVIDERS[PY]["capabilities"]["collections" if collection else "get-item"]["tool"]
+    answer = as_json(list_tools(command, timeout=90, call=(reader, {} if collection else {"key": key})))
+    if collection:
+        answer = next(({"data": row} for row in answer if row["id"] == key), None) if isinstance(answer, list) else None
+    if not isinstance(answer, dict) or "data" not in answer:
+        raise Problem(f"this group has nothing with the key {key!r}, so nothing was changed. "
+                      f"The job {'collections' if collection else 'search'} shows the keys")
+    return answer["data"]
+
+
+def prepare_change(command, job, arguments):
+    """Returns the old values, the tool and its arguments. Old values are None if the job only creates something."""
+    tool = PROVIDERS[PY]["capabilities"][job]["tool"]
+    if arguments.get("if_exists") == "file":
+        # Pyzotero would pick the record by its title and change it without showing the old values.
+        raise Problem('in a group, leave out if_exists: "file". A record that exists comes back with its key; '
+                      "check that it is the same work, then use the jobs file and tag")
+    wrong = sorted(NOT_IN_A_NEW_RECORD.intersection(arguments.get("fields") or {})) if job == "create" else []
+    if wrong:
+        raise Problem(f"a new record cannot have these fields: {', '.join(wrong)}. "
+                      "Tags and collections have arguments of their own. Nothing was changed")
+    fields = list(arguments.get("fields") or {}) if job == "edit" else OLD_VALUES.get(job)
+    if fields is None:
+        return None, tool, arguments
+    key = arguments.get("key") or arguments.get("item_key")
+    if job == "relate":  # it changes the records on both sides
+        keys = [key, *(arguments.get("link") or []), *(arguments.get("unlink") or [])]
+        return {k: {"relations": group_record(command, k).get("relations")} for k in keys}, tool, arguments
+    data = group_record(command, key, collection=job == "edit-collection")
+    if job in ("edit", "edit-note"):
+        # These replace text. With the version just read, Zotero refuses if somebody changed the record since.
+        new = dict(arguments.get("fields") or {})
+        if job == "edit-note" and data.get("itemType") == "note" and isinstance(arguments.get("content"), str):
+            new = {"note": arguments["content"] if arguments.get("is_html") else note_html(arguments["content"])}
+        if not new:
+            raise Problem(f"nothing was changed. {job} takes: {PROVIDERS[PY]['capabilities'][job]['args']}")
+        tool = PROVIDERS[PY]["capabilities"]["edit"]["tool"]
+        arguments = {"key": key, "fields": {**new, "version": data["version"]}}
+    return {field: data.get(field) for field in fields}, tool, arguments
+
+
+def note_html(text):
+    """Plain text as a note, exactly as Pyzotero's own note tools write it."""
+    parts = [part.strip() for part in text.strip().split("\n\n") if part.strip()]
+    return "".join("<p>" + "<br>".join(map(html.escape, part.splitlines())) + "</p>" for part in parts)
+
+
+def group_change_command(args):
+    """One change in one group. Other people use a group and Zotero has no undo, so show the old values.
+
+    Merging and deleting are not among the jobs. The registered connections stay on the personal library.
+    """
+    recorded = read_json(state_dir() / "state.json")
+    if not recorded.get("writes") or recorded.get("writer") != PY:
+        raise Problem("the setup does not let Pyzotero change my libraries")
+    jobs = group_jobs("write")
+    if args.tool not in jobs:
+        raise Problem(f"the changes in a group are: {', '.join(jobs)}")
+    number, name = find_group(args.name, full_name=True)
+    reading = [args.exe or pyzotero_exe(), "--group", number]
+    before, tool, arguments = prepare_change(reading, args.tool, read_arguments(args.arguments))
+    report = {"group": name, "before": before, "answer": "none: look before repeating"}
+    try:
+        report["answer"] = as_json(list_tools([*reading, "--enable-writes"], timeout=90, call=(tool, arguments)))
+    finally:  # a lost answer must not hide the old values
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    stop_on_error(report["answer"], jobs[args.tool])
+    return 0
 
 
 def main():
@@ -789,6 +897,12 @@ def main():
     p.add_argument("arguments", nargs="?", default="{}", help="JSON, or - for standard input")
     p.add_argument("--exe", help="full path of pyzotero-mcp, if it is not found")
     p.set_defaults(run=group_command)
+    p = sub.add_parser("group-change")
+    p.add_argument("name", help="full name or number")
+    p.add_argument("tool", metavar="job")
+    p.add_argument("arguments", help="JSON, or - for standard input")
+    p.add_argument("--exe", help="full path of pyzotero-mcp, if it is not found")
+    p.set_defaults(run=group_change_command)
     args = parser.parse_args()
     try:
         return args.run(args)

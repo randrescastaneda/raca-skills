@@ -107,7 +107,12 @@ class Library:
                         "collections": targets, "tags": a.get("tags") or []}
                 self.data["items"].append(item)
                 results.append({"title": item.get("title", ""), "key": item["key"], "status": "created"})
-        return {"results": results}
+        return self.summary(results)
+
+    @staticmethod
+    def summary(results):
+        kinds = [r["status"] for r in results]
+        return {"counts": {k: kinds.count(k) for k in dict.fromkeys(kinds)}, "items": results}
 
     # ---- one method per tool ----
 
@@ -132,7 +137,7 @@ class Library:
 
     def full(self, item):
         hidden = ("fulltext", "indexed", "annotations")
-        return {"key": item["key"], "data": {k: v for k, v in item.items() if k not in hidden}}
+        return {"key": item["key"], "data": {"version": 0, **{k: v for k, v in item.items() if k not in hidden}}}
 
     def pdf_of(self, item):
         return {"key": "P" + item["key"][1:], "itemType": "attachment", "title": "Full Text PDF",
@@ -196,9 +201,8 @@ class Library:
         known = {r.get("DOI", r.get("ISBN")): r for r in self.data.get("registry", [])}
         records = [known[i] for i in a["identifiers"] if i in known]
         answer = self.add(records, a)
-        answer["results"] += [{"identifier": i, "status": "failed", "error": "not found"}
-                              for i in a["identifiers"] if i not in known]
-        return answer
+        return self.summary(answer["items"] + [{"identifier": i, "status": "failed", "error": "not found"}
+                                               for i in a["identifiers"] if i not in known])
 
     def import_items(self, a):
         text = a.get("data") or Path(a["file_path"]).read_text(encoding="utf-8")
@@ -221,11 +225,15 @@ class Library:
         return self.add(records, a)
 
     def create_item(self, a):
-        return self.add([{**(a.get("fields") or {}), "itemType": a["item_type"], "creators": a.get("creators", [])}],
+        made = self.add([{**(a.get("fields") or {}), "itemType": a["item_type"], "creators": a.get("creators", [])}],
                         {**a, "if_exists": "create"})
+        return {"created": made["items"][0]["key"], "itemType": a["item_type"]}
 
     def update_item(self, a):
-        self.item(a["key"]).update(a["fields"])
+        item = self.item(a["key"])
+        if a["fields"].get("version", item.get("version", 0)) != item.get("version", 0):
+            raise ValueError("Code: 412. Response: item version mismatch")
+        item.update({**a["fields"], "version": item.get("version", 0) + 1})
         return {"updated": a["key"], "fields": sorted(a["fields"])}
 
     def add_tags(self, a):
@@ -239,6 +247,12 @@ class Library:
             row["parent"] = self.collection(a["parent"])
         self.data["collections"].append(row)
         return {"created": row["key"]}
+
+    def set_related(self, a):
+        for other in a.get("link") or []:
+            for one, two in ((a["key"], other), (other, a["key"])):
+                self.item(one).setdefault("relations", []).append(two)
+        return {"key": a["key"]}
 
     def add_to_collection(self, a):
         item = self.item(a["item_key"])
@@ -276,6 +290,7 @@ class Library:
         if fault == "human-edit":
             item = self.item(a.get("key") or a.get("item_key"))
             item["tags"] = sorted({*item.get("tags", []), "added by hand"})
+            item["version"] = item.get("version", 0) + 1
             self.save()
         method = getattr(self, name, None)
         if method is None:
@@ -328,6 +343,11 @@ def main():
             else:
                 result = library.call(name, ask["params"].get("arguments") or {})
             answer = {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]}
+            lacking = [n for t in tools if t["name"] == name for n in t["inputSchema"]["required"]
+                       if n not in (ask["params"].get("arguments") or {})]
+            if lacking:  # the real server refuses these in plain text, with only a flag
+                answer = {"content": [{"type": "text", "text": f"Error executing tool {name}: {lacking[0]} Field required"}],
+                          "isError": True}
         elif method != "ping":
             print(json.dumps({"jsonrpc": "2.0", "id": ask["id"],
                               "error": {"code": -32601, "message": "unknown method"}}), flush=True)
