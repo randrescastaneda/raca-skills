@@ -345,7 +345,7 @@ def scenarios_page(cases, skills):
     topics = dict.fromkeys(c["topic"] for c in cases)
     filters = "".join(f'<button data-filter="{escape(t)}" aria-pressed="false">{escape(t)}</button>'
                       for t in topics)
-    summary = "See how each result shapes the next decision. Open any step’s prompts to try it yourself."
+    summary = "See how each result shapes the next decision. Copy the prompts to try each step yourself."
     return page("Project scenarios · RACA Skills", summary, f"""
       <section class="hero stories">
         <div class="wrap hero-inner">
@@ -387,8 +387,8 @@ def scenario_page(case, skills, cases):
             <h2>{title}</h2>
             <p>{escape(step["text"])}</p>
             {sample}
-            <details class="try-step">
-              <summary>{"Show prompts" if "followup" in step else "Show prompt"}</summary>
+            <details class="try-step" open>
+              <summary>{"Prompts" if "followup" in step else "Prompt"}</summary>
               {prompts}
             </details>
           </section>""")
