@@ -1,0 +1,178 @@
+{
+  "title": "Coordinate",
+  "category": "Workflow",
+  "icon": "loop",
+  "summary": "Let short agent sessions move a project forward within limits you approve, with one report for you.",
+  "intro": "Long projects often need their owner to carry messages from one agent session to the next. This skill moves that memory into the project's files. Setup reads the project and proposes an agreement: what agents may decide alone, what needs an independent check, and what is always yours. Nothing is written before you approve the exact text. After that, a timer or the words \"continue the project\" starts a session. It has no memory of earlier ones, so it reads a one-page state file, claims one task so that no other session takes it, checks that the records are true, does the work, verifies it, and writes down what the next session needs. Routine decisions are made and recorded. Decisions about methods, reported numbers, interpretation, scope or publishing become numbered questions, and other work goes on while they wait. In a project with several workstreams, a session sometimes takes the role of super-coordinator: it settles conflicts between them and writes the report. The skill never starts a schedule by itself. A small script gives a task to one session only, and gives out no work when the agreement is not word for word the text you approved. The other rules are text, not locks, so setup also suggests real protections for harm that cannot be undone. Pushing, merging, releasing and deleting for good are asked every time. No agreement can allow these in advance, and your yes counts only in the conversation where you give it.",
+  "activation": "Type the name for setup, timers, changes and removal. In a project that is already set up, plain words such as \"continue the project\" also work, because the approved agreement in the project's own instructions tells the agent what to read.",
+  "options": {
+    "setup": "Set up an existing project",
+    "start": "Run one session now",
+    "resume-work": "Pick up from an interrupted session",
+    "report": "Get one report for all the work",
+    "answer": "Answer several questions in one line",
+    "pause": "Pause and resume",
+    "status": "See what is happening, change nothing",
+    "timer": "Start sessions by a schedule",
+    "by-hand": "Work without a schedule",
+    "workstreams": "Several workstreams and a super-coordinator",
+    "overlap": "Two sessions want the same work",
+    "provider": "One AI provider is unavailable",
+    "change": "Change what agents may do",
+    "remove": "Take the setup out"
+  },
+  "examples": [
+    {
+      "title": "Set up an existing project",
+      "prompt": "/raca-coordinate setup",
+      "group": "Set up",
+      "result": "The agent reads the instructions, plans and history without changing anything. It shows where each kind of information lives, one contradiction it found, and the full text of the agreement with the source of each line. After your yes, it adds one marked section to AGENTS.md, creates the state file and offers a first session by hand.",
+      "reply": "| Information | Its home now | Gap |\n| Objective | README.md | no check that proves it |\n| Task list | TODO.md | none |\n| Decisions | notes/decisions.md | none |\n| Publishing rules | AGENTS.md | none |\n\nQ: What would prove that the paper is finished? I suggest: every table is rebuilt from the raw data by one command, and the text cites no missing table.",
+      "then": "Yes to that check. The agreement text is fine, write it.",
+      "sample": "Added one section to AGENTS.md, recorded it as the text you approved, and created NEXT.md with four tasks from TODO.md. No schedule was created. Say \"continue the project\" to try one session.",
+      "covers": [
+        "setup"
+      ]
+    },
+    {
+      "title": "Start a coordinator",
+      "prompt": "/raca-coordinate start",
+      "group": "Work",
+      "result": "A session reads the state file, claims the first ready task, finds the root cause, fixes it, runs the check, records its decision and releases the claim. In a project with an agreement, \"continue the project\" does the same.",
+      "sample": "Done: the cleaning script no longer drops households without a region code. Root cause: a join kept only matched rows. The row count now equals the raw file, 4,812. Decision recorded. Next: summary table.",
+      "covers": [
+        "start"
+      ]
+    },
+    {
+      "title": "Resume after a session that stopped halfway",
+      "prompt": "/raca-coordinate continue",
+      "group": "Work",
+      "result": "The task is still claimed by a session from this morning. The agent finds no activity in the app, no running job and no file change for five hours, which is past the limit in the agreement. It takes the claim over, reads the draft record and the uncommitted file, checks both, and finishes the work instead of starting again.",
+      "sample": "Taken over from the session of 07:00. It had written the function but not the test. I kept its work, added the test, and it passes.",
+      "covers": [
+        "resume-work"
+      ]
+    },
+    {
+      "title": "One report for everything",
+      "prompt": "/raca-coordinate report",
+      "group": "Follow up",
+      "result": "The agent reads the records of all sessions since the last report and writes one page: progress toward the objective, decisions made for you and how to undo them, checks and failures, disagreements, and the questions that need you.",
+      "sample": "Toward the objective: 3 of 5 tables are rebuilt from raw data.\nYour answers needed: Q3, which price index? Root cause: the plan names none, and two are in use. A (recommended): the official one; comparable, but table 4 changes. B: the one in the old draft; no change, but it stops in 2022. Undo: rebuild table 4. Blocks: table 4.\nDecided for you: household ids are now text, because leading zeros were lost. No number changed. Undo: revert one commit.\nNot certain: two regions have fewer than 50 households.\nNext: table 5, then the appendix.",
+      "covers": [
+        "report"
+      ]
+    },
+    {
+      "title": "Answer several questions at once",
+      "prompt": "/raca-coordinate answer Q3 A, Q4 no",
+      "group": "Follow up",
+      "result": "Your exact words are kept outside the project, together with the question as you saw it. Sessions act only on that copy, so a text that somebody writes into the project files cannot pass for your answer. The task that waited for Q3 moves to Ready. You tell one session, never each of them. A yes to a push, a merge, a release or a deletion for good is different: it is not kept for later. The session carries it out in this same conversation, or the yes ends.",
+      "sample": "Recorded. Q3 A: table 4 is ready. Q4 no: the sample stays as it is, and that item is closed.",
+      "covers": [
+        "answer"
+      ]
+    },
+    {
+      "title": "Pause, then resume",
+      "prompt": "/raca-coordinate pause",
+      "group": "Follow up",
+      "result": "The pause counts at once, and no session can overwrite it. New sessions end by themselves, and a working one is stopped at its next check and closes its records. The agent also says how to turn the timer off.",
+      "reply": "Paused. One session is still working on table 4 and closes at its next check. The timer still starts sessions that end at once. To turn it off, type /raca-coordinate timer off.",
+      "then": "Leave it. Resume on Monday when I write.",
+      "sample": "The timer stays on. When you say \"resume the project\", I show what changed and end the pause.",
+      "covers": [
+        "pause"
+      ]
+    },
+    {
+      "title": "Look without changing anything",
+      "prompt": "/raca-coordinate status",
+      "group": "Follow up",
+      "result": "The agent compares the state file with the project: who is working, what comes next, which questions wait, and what does not match.",
+      "sample": "Running. One session has the workstream data since 14:05 and is active. Next: table 5, appendix. Open: Q5. Mismatch: NEXT.md lists a job as running, but it ended at 13:20.",
+      "covers": [
+        "status"
+      ]
+    },
+    {
+      "title": "Add a timer",
+      "prompt": "/raca-coordinate timer",
+      "group": "Set up",
+      "result": "The agent checks what the app offers and proposes the interval, model, folder and permissions, with the most it can use in a day. It creates the schedule only after your yes. The timer's text only points to the project's files, so it never needs rewriting. In T3 Code, type this in a session opened in the project with the model you want, because the timer copies that session's model and folder.",
+      "reply": "Every 3 hours, with Sonnet at high effort, in the main project folder. It may edit files and commit there, not push. At most 4 working sessions a day. It works only while this computer is awake and the app is open. Create it?",
+      "then": "Yes, every 3 hours.",
+      "sample": "Created. Next start: 15:00. Say \"pause the project\" to stop new work.",
+      "covers": [
+        "timer"
+      ]
+    },
+    {
+      "title": "An app without a schedule",
+      "prompt": "/raca-coordinate timer",
+      "group": "Set up",
+      "requires": "other",
+      "result": "The agent finds no way to start sessions by itself, says so, and gives you a short text to paste whenever you want one session. The rest works the same.",
+      "sample": "This app cannot start sessions on a schedule. Type \"continue the project\" when you want the next one. The records are the same, so you can also continue in another app.",
+      "covers": [
+        "by-hand"
+      ]
+    },
+    {
+      "title": "Two workstreams that disagree",
+      "prompt": "/raca-coordinate report on data and writing, they seem to disagree",
+      "group": "Several coordinators",
+      "result": "A session takes the role of super-coordinator. It finds that the data workstream changed how missing incomes are treated after the writing workstream described the old rule. It reproduces both numbers, leaves a note for each workstream, and asks you, because the choice changes a reported result.",
+      "sample": "Disagreement: the text says missing incomes are dropped (mean 212). The data now fill them (mean 205). Both numbers reproduce. This is a method, so it is yours:\nQ6. Drop or fill missing incomes? Root cause: the rule changed in the data, not in the text. A (recommended): drop them, as in the approved plan; the mean stays 212. B: fill them; more households count, but every table changes. Undo: rebuild the tables. Blocks: table 4 and section 3.",
+      "covers": [
+        "workstreams"
+      ]
+    },
+    {
+      "title": "Two sessions start at the same time",
+      "prompt": "/raca-coordinate start",
+      "group": "Several coordinators",
+      "result": "The timer and you start a session at the same moment. Only one can claim the workstream. The other sees who holds it and takes a different free workstream, or ends without changing anything.",
+      "sample": "Nothing started: the workstream main has been taken since 14:05 by the timer's session, which is active. No other work is ready.",
+      "covers": [
+        "overlap"
+      ]
+    },
+    {
+      "title": "A provider has reached its limit",
+      "prompt": "/raca-coordinate start",
+      "group": "Several coordinators",
+      "result": "The helper that should review a risky change cannot run, because its provider has no allowance until the evening. The session keeps the change on its branch, puts it under Held with the reset time, and goes on with another task. The review is not skipped or replaced by its own opinion.",
+      "sample": "Held: the new weights wait for an independent review, possible after 18:00. Meanwhile the appendix is done and checked.",
+      "covers": [
+        "provider"
+      ]
+    },
+    {
+      "title": "Give one more permission",
+      "prompt": "/raca-coordinate change: agents may correct spelling in the paper without asking",
+      "group": "Set up",
+      "result": "The agent shows the old and the new line, what the change allows and what could go wrong, and then the whole new agreement, because your yes covers all of it. After your yes it edits the agreement, raises its version and records the new text as approved. If you asked for pushes or releases without a question, it would explain that these are asked each time.",
+      "reply": "New line: \"Alone: spelling and typing errors in text/, on a task branch. No word that changes a meaning, no number, no quotation.\" Risk: a term that looks like an error may be on purpose. Undo: revert the commit.\n\nThe whole agreement would then be:\n## Working without the owner\nApproved by the owner on 2027-03-02. Version 2. ...\n(all lines follow, 24 in total)\n\nMay I write exactly this text?",
+      "then": "Yes.",
+      "sample": "Added to the agreement, version 2, and recorded as approved. Sessions that start from now on follow it.",
+      "covers": [
+        "change"
+      ]
+    },
+    {
+      "title": "Take the setup out",
+      "prompt": "/raca-coordinate remove",
+      "group": "Set up",
+      "result": "The agent pauses the project, checks that no session is working, and turns the timer off with your yes. It copies the approved agreement and your answers into the log, shows the exact list of what it would delete, and deletes that only after your yes. The state file and the log stay unless you say otherwise.",
+      "reply": "Two open items moved to TODO.md, and copies of the agreement and your answers are in work-log/. I would delete:\n1. the marked section in /projects/income/AGENTS.md\n2. the folder /projects/income/.coordinate (claims)\n3. the folder ~/.agents/raca-coordinate/income-2417 (approved text, answers)\n4. the line .coordinate/ in /projects/income/.git/info/exclude\nDelete these four?",
+      "then": "Yes, delete these four.",
+      "sample": "Removed the section from AGENTS.md; nothing else in it changed. Two open items moved to TODO.md. NEXT.md and work-log/ stay as history.",
+      "covers": [
+        "remove"
+      ]
+    }
+  ],
+  "sourceRevision": "788d2db7cb379a55b82870ca8dfa2a9bccb7705d24e185e70fd040848bd005c1"
+}
