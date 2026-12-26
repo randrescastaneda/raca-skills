@@ -43,7 +43,8 @@ too, check by hand with `command -v` and start at the top of
 `references/install.md`.
 
 `zotero_env.py group` lists my group libraries and reads one of them;
-`group-change` changes one. For "can you reach my groups?", list them and make
+`group-change` changes one, and its job `untag` also takes a tag off a record of
+my personal library. For "can you reach my groups?", list them and make
 one reading call in each. To find or change something in a group, follow
 `raca-zotero`.
 

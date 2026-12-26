@@ -22,12 +22,14 @@ open the setup skill for ordinary work: only for a missing part or `status`.
   personal library. For a group, do every job below through the setup script,
   as `references/shared-rules.md` says in "Which library", "Group libraries"
   and "Changing a group". To set a group for a project, see "Which library".
-- **Collection:** list the collections and match the full path
+- **Collection:** list the collections with `{"limit": 100000}` (without a
+  limit only 100 come, and nothing says so) and match the full path
   (`Papers/Poverty/Methods`). If I gave the full path, use exactly that one
   and do not ask. If I gave only a name, count the collections with it: when
   "Methods" fits both `Papers/Methods` and `Teaching/Methods`, **change
   nothing, show both paths and ask**, even if one looks more likely. If none
-  matches, show the closest and ask before creating one. If I name no
+  matches, show the closest and ask before creating one. If I ask to create
+  one that is already in that place, use it and say so. If I name no
   collection, add to the library only and say so.
 
 ## Step 2: Search before anything else
@@ -59,9 +61,10 @@ open the setup skill for ordinary work: only for a missing part or `status`.
 Search the PDF text only for a question about content. Quote with the page if
 the tool gives one; otherwise say that the page is unknown.
 
-**Add.** Reuse a record that already exists: file it in the collection
-(`if_exists="file"`; in a group, the job `file`) and keep its other collections and tags. That does not
-make a copy, so never report it as "added". For a new record choose the path
+**Add.** Reuse a record that already exists: put it in the collection with
+`file` and keep its other collections and tags. That does not make a copy, so
+never report it as "added". An answer `exists` may be about another work:
+`references/records.md`, "When the answer is `exists`". For a new record choose the path
 in `references/records.md` (DOI, ISBN, arXiv, BibTeX, CSL JSON, RIS or by
 hand). **Send at most 10 records in one call, also when I approved more:** 25
 records are three calls of 10, 10 and 5. `file_path` sends the whole file, so
@@ -72,14 +75,19 @@ Attach a PDF only if I ask and have the right to it.
 
 **Change.** Read the record right before. Change only the fields I named.
 Never send the full list of tags or collections through `edit`: it replaces
-them. Use `tag`, `file`, `unfile` and `move`. If the record changed in the
+them. Use `tag`, `file`, `unfile` and `move`; to take a tag off, `untag`
+(`references/shared-rules.md`, "Remove a tag"). If the record changed in the
 meantime, keep the other person's change, and ask if both touch one field.
 For `edit-note`, which replaces the whole note, show me the new text first.
 
-**Tidy.** For duplicates, list the groups and say which record looks best and
-why. Do not merge: I do that in Zotero (Duplicate Items). Ask before a change
-to more than 10 records, before removing records from a collection, and
-before any change to a citation key.
+**Tidy.** For duplicates, list the groups and say which record to keep and why:
+first the one whose citation key a paper of mine uses, then the most complete
+one. The job finds only the same DOI, or the same type, title and first four
+characters of the date; add others that you notice. Do not merge: I do that in
+Zotero (Duplicate Items). The trash is mine too: never use it, also not through
+`edit`, and tell me which record to delete. Ask before removing records from a
+collection; for the rest that needs my yes, see "Ask before" in
+`references/shared-rules.md`.
 
 **Copy to another library.** `references/records.md`, "Copy a record to
 another library". Moving is a copy; I delete the original in Zotero.
@@ -89,7 +97,17 @@ again just before and after a change.
 
 ## Step 4: Read again and report
 
-Read each changed record once more. Then report:
+Read each changed or new record once more. First compare every value I asked for
+with what is saved. Zotero drops a value that does not fit its field, together
+with the old one, and still reports a success: an `accessDate`, for example,
+must look like `2025-12-15`. Send the value in the right form, or put the old
+one back, and tell me. Then tell me what Zotero itself changed besides. It may
+move a line of Extra, such as `DOI: ...`, into a field of its own. After `edit`
+or `relate` it may also rename the PDF, or give it a new title, often just
+"PDF". It does that a moment later, so read the files (`children`) last. A note
+or file that gets a parent leaves its collections, and Zotero files the parent
+there. These changes of its own are not an error and need no repair. Then
+report:
 
 | Title | Identifier | Library / collection | Item key | Citation key | What happened |
 |---|---|---|---|---|---|

@@ -10,6 +10,7 @@
   zotero_env.py group                       list my group libraries
   zotero_env.py group NAME JOB [ARGS]       one reading call in a group library; it cannot change it
   zotero_env.py group-change NAME JOB ARGS  one change in a group library; shows the old values too
+  zotero_env.py group-change personal untag ARGS   takes tags off a record of my personal library
 
 Needs Python 3.11 or newer and nothing else. It talks only to this computer.
 It never opens the stored Zotero key, and never prints other settings.
@@ -30,6 +31,7 @@ import subprocess
 import sys
 import threading
 import tomllib
+import unicodedata
 import urllib.error
 import urllib.request
 
@@ -257,6 +259,8 @@ def list_tools(command, timeout=40, call=None):
             except ValueError:
                 continue
             if reply.get("id") == number:
+                if "error" in reply and method == "tools/call":  # an answer too: the change may have been made
+                    return {"content": [{"text": str(reply["error"])}], "isError": True}
                 if "error" in reply:
                     raise Problem(f"{command[0]} answered with an error to {method}")
                 return reply["result"]
@@ -284,6 +288,8 @@ def list_tools(command, timeout=40, call=None):
         raise Problem(f"{command[0]} did not answer within {timeout} seconds") from None
     except OSError:
         raise Problem(f"{command[0]} stopped before answering") from None
+    except (AttributeError, KeyError, TypeError):
+        raise Problem(f"{command[0]} answered in a form that this script does not know") from None
     finally:
         proc.kill()
         proc.wait()
@@ -714,9 +720,12 @@ def read_arguments(given):
 
 
 def stop_on_error(answer, job):
+    if job["access"] == "write" and not (answer and isinstance(answer, dict)):  # as Pyzotero answers every change
+        raise Problem("this answer does not say whether the change was made. Look before repeating")
     if isinstance(answer, dict) and "error" in answer:
         raise Problem(f"{job['tool']} answered with an error. It takes: {job.get('args') or 'see the live tool list'}")
-    failed = isinstance(answer, dict) and (answer.get("counts") or {}).get("failed")
+    counts = answer.get("counts") if isinstance(answer, dict) else None
+    failed = isinstance(counts, dict) and counts.get("failed")
     if failed:
         raise Problem(f"{failed} of the entries failed. The answer has the status of each one; do not repeat the others")
 
@@ -740,11 +749,27 @@ To search a group, use this command again; the session's own Zotero tools see on
   zotero_env.py group "NAME" search '{"query": "poverty", "limit": 25}'
 To change one, first read "Changing a group" in raca-zotero/references/shared-rules.md."""
 
+# Pyzotero has no tool that takes a tag off a record, so this script does it, in my personal library too.
+UNTAG = {**PROVIDERS[PY]["capabilities"]["edit"], "args": "key*, tags* (exact names)"}
+# Through edit these would replace a whole list, make half a link, or put the record in the trash.
+NOT_THROUGH_EDIT = {"tags": "use tag and untag", "collections": "use file, unfile and move",
+                    "relations": "use relate", "key": "a record keeps its key",
+                    "version": "this script reads it", "deleted": "the trash is for the owner, in Zotero"}
+SAME_EVERYWHERE = ("item-fields is the same for every library, and this command does not have it: use the session's "
+                   "own Zotero tool, or zotero_env.py call CLIENT pyzotero item-fields. Pyzotero has it only while "
+                   "changes are allowed")
+# The kinds of the arguments of a change. All others are text.
+KINDS = {"fields": (dict, "an object"), "attach_pdf": (bool, "true or false"), "is_html": (bool, "true or false"),
+         **dict.fromkeys(("collections", "creators", "identifiers", "link", "tags", "unlink"), (list, "a list"))}
 # What each change of an existing record touches. The other changes only create something.
-OLD_VALUES = {"tag": ["tags"], "file": ["collections"], "unfile": ["collections"], "move": ["collections"],
-              "edit-note": ["note"], "relate": ["relations"], "edit-collection": ["name", "parent"]}
-# Zotero updates an existing record when a "new" one has its key. The rest would carry my tags and dates along.
-NOT_IN_A_NEW_RECORD = {"key", "version", "collections", "relations", "tags", "dateAdded", "dateModified"}
+OLD_VALUES = {"tag": ["tags"], "untag": ["tags"], "file": ["collections"], "unfile": ["collections"],
+              "move": ["collections"], "edit-note": ["note"], "relate": ["relations"], "edit-collection": ["name", "parent"]}
+# Zotero updates an existing record when a "new" one has its key. Type, creators, tags and collections have arguments
+# of their own: given twice, one of the two is lost. The rest would carry my dates along, or use the trash.
+NOT_IN_A_NEW_RECORD = {"key", "version", "itemType", "creators", "collections", "relations", "tags", "dateAdded",
+                       "dateModified", "deleted"}
+# Pyzotero stops at 100 collections when no limit is given, and does not say so. Zotero itself has no limit.
+ALL = 100000
 
 
 def group_libraries(host=HOST):
@@ -754,7 +779,10 @@ def group_libraries(host=HOST):
         why = {"blocked": "this sandbox blocks Zotero's local address", None: "Zotero is closed",
                403: "Zotero refuses other programs"}.get(code, f"Zotero answered {code}")
         raise Problem(f"cannot list the group libraries: {why}")
-    return {str(g["id"]): g["data"]["name"] for g in json.loads(body)}
+    try:
+        return {str(g["id"]): "" + g["data"]["name"] for g in json.loads(body)}
+    except (KeyError, TypeError, ValueError):
+        raise Problem("cannot list the group libraries: Zotero answered in a form that this script does not know") from None
 
 
 def find_group(name, full_name=False):
@@ -782,7 +810,8 @@ def group_command(args):
         print(GROUP_NEXT)
         return 0
     number, _ = find_group(args.name)
-    # Pyzotero offers item-fields only together with its write tools.
+    if args.tool == "item-fields":  # Pyzotero offers it only together with its write tools
+        raise Problem(SAME_EVERYWHERE)
     jobs = {k: j for k, j in group_jobs("read").items() if k != "item-fields"}
     if args.tool not in jobs:
         raise Problem(f"this command only reads a group. Its jobs are: {', '.join(jobs)}")
@@ -792,47 +821,160 @@ def group_command(args):
     return code
 
 
-def group_record(command, key, collection=False):
-    """The present data of one record or collection of a group."""
+def group_record(command, key, collection=False, timeout=90):
+    """The present data of one record or collection."""
     reader = PROVIDERS[PY]["capabilities"]["collections" if collection else "get-item"]["tool"]
-    answer = as_json(list_tools(command, timeout=90, call=(reader, {} if collection else {"key": key})))
-    if collection:
-        answer = next(({"data": row} for row in answer if row["id"] == key), None) if isinstance(answer, list) else None
-    if not isinstance(answer, dict) or "data" not in answer:
-        raise Problem(f"this group has nothing with the key {key!r}, so nothing was changed. "
-                      f"The job {'collections' if collection else 'search'} shows the keys")
-    return answer["data"]
+    answer = as_json(list_tools(command, timeout=timeout, call=(reader, {"limit": ALL} if collection else {"key": key})))
+    if collection and isinstance(answer, list):
+        answer = next(({"key": key, "data": row} for row in answer if row.get("id") == key), None)
+    # Pyzotero finds a key written in small letters too, but then writes to it as another one.
+    if isinstance(answer, dict) and answer.get("key") == key and isinstance(answer.get("data"), dict) and \
+            answer["data"].get("key", key) == key:
+        return answer["data"]
+    why = f" Zotero answered: {answer['error']}" if isinstance(answer, dict) and "error" in answer else ""
+    raise Problem(f"nothing was changed: {key!r} could not be read in this library.{why} "
+                  f"The job {'collections' if collection else 'search'} shows the exact keys")
+
+
+def files_of(command, key):
+    """Title and file name of a record's files. Zotero itself may change both after a change of the record."""
+    children = PROVIDERS[PY]["capabilities"]["children"]["tool"]
+    try:
+        answer = as_json(list_tools(command, timeout=20, call=(children, {"key": key})))
+        if not isinstance(answer, list):
+            return "could not be read"
+        rows = [row["data"] for row in answer if row["data"].get("filename")]
+        return {row["key"]: {"title": row.get("title"), "filename": row["filename"]} for row in rows}
+    except (Problem, AttributeError, KeyError, TypeError):
+        return "could not be read"
+
+
+def check_arguments(job, spec, arguments):
+    """Refuse what does not fit the job. Pyzotero would convert it, or ignore it, and then change something else
+    than this script looked at and showed."""
+    parts = [part.strip() for part in re.sub(r"\([^)]*\)", "", spec).split(",")]
+    names = [name for part in parts for name in part.split(" or ")]
+    given = {k: v for k, v in arguments.items() if v is not None}
+    wrong = [f"{k} is not one of its arguments" for k in given if k not in [name.rstrip("*") for name in names]]
+    wrong += [f"{name[:-1]} is missing" for name in names if name.endswith("*") and
+              not given.get(name[:-1]) and not (name == "content*" and given.get("content") == "")]
+    wrong += [f"give {part}, and only one" for part in parts if " or " in part and
+              sum(bool(given.get(name)) for name in part.split(" or ")) != 1]
+    for k, v in given.items():
+        kind, words = KINDS.get(k, (str, "text"))
+        part = dict if k == "creators" else str
+        if not isinstance(v, kind):
+            wrong.append(f"{k} must be {words}")
+        elif kind is list and not all(isinstance(one, part) and one for one in v):
+            wrong.append(f"every part of {k} must be {'an object' if part is dict else 'text'}")
+    if wrong:
+        raise Problem(f"nothing was changed. {'; '.join(wrong)}. {job} takes: {spec}")
+    return given
+
+
+def without_tags(data, gone):
+    """The tags of a record without the named ones. The others keep their kind (typed by hand or automatic)."""
+    tags = data.get("tags") or []
+    names = [t["tag"] for t in tags]
+    unknown = [tag for tag in gone if tag not in names]
+    if unknown:
+        raise Problem(f"nothing was changed. The record does not have {unknown}. Its tags: {names}")
+    return [t for t in tags if t["tag"] not in gone]
 
 
 def prepare_change(command, job, arguments):
-    """Returns the old values, the tool and its arguments. Old values are None if the job only creates something."""
-    tool = PROVIDERS[PY]["capabilities"][job]["tool"]
+    """Returns the old values, the tool, its arguments, and the records it touches as they are now.
+
+    The old values are None if the job only creates something.
+    """
+    tool = UNTAG["tool"] if job == "untag" else PROVIDERS[PY]["capabilities"][job]["tool"]
+    arguments = check_arguments(job, UNTAG["args"] if job == "untag" else
+                                PROVIDERS[PY]["capabilities"][job]["args"], arguments)
+    given, key = arguments.get("fields", {}), arguments.get("key") or arguments.get("item_key")
     if arguments.get("if_exists") == "file":
         # Pyzotero would pick the record by its title and change it without showing the old values.
         raise Problem('in a group, leave out if_exists: "file". A record that exists comes back with its key; '
                       "check that it is the same work, then use the jobs file and tag")
-    wrong = sorted(NOT_IN_A_NEW_RECORD.intersection(arguments.get("fields") or {})) if job == "create" else []
+    wrong = sorted(NOT_IN_A_NEW_RECORD.intersection(given)) if job == "create" else []
     if wrong:
         raise Problem(f"a new record cannot have these fields: {', '.join(wrong)}. "
-                      "Tags and collections have arguments of their own. Nothing was changed")
-    fields = list(arguments.get("fields") or {}) if job == "edit" else OLD_VALUES.get(job)
+                      f"create takes: {PROVIDERS[PY]['capabilities'][job]['args']}. Nothing was changed")
+    refused = [f"{f} ({why})" for f, why in NOT_THROUGH_EDIT.items() if f in given] if job == "edit" else []
+    if refused:
+        raise Problem(f"nothing was changed. edit does not take: {', '.join(refused)}")
+    fields = list(given) if job == "edit" else OLD_VALUES.get(job)
     if fields is None:
-        return None, tool, arguments
-    key = arguments.get("key") or arguments.get("item_key")
+        return None, tool, arguments, {}
     if job == "relate":  # it changes the records on both sides
-        keys = [key, *(arguments.get("link") or []), *(arguments.get("unlink") or [])]
-        return {k: {"relations": group_record(command, k).get("relations")} for k in keys}, tool, arguments
+        records = {k: group_record(command, k)
+                   for k in (key, *(arguments.get("link") or []), *(arguments.get("unlink") or []))}
+        return {k: {"relations": data.get("relations"), "files": files_of(command, k)}
+                for k, data in records.items()}, tool, arguments, records
     data = group_record(command, key, collection=job == "edit-collection")
-    if job in ("edit", "edit-note"):
-        # These replace text. With the version just read, Zotero refuses if somebody changed the record since.
-        new = dict(arguments.get("fields") or {})
-        if job == "edit-note" and data.get("itemType") == "note" and isinstance(arguments.get("content"), str):
-            new = {"note": arguments["content"] if arguments.get("is_html") else note_html(arguments["content"])}
-        if not new:
-            raise Problem(f"nothing was changed. {job} takes: {PROVIDERS[PY]['capabilities'][job]['args']}")
-        tool = PROVIDERS[PY]["capabilities"]["edit"]["tool"]
+    before = {field: data.get(field) for field in fields}
+    if job == "edit-collection":
+        return before, tool, arguments, {}
+    if job in ("edit", "edit-note", "untag"):
+        # These replace something. With the version just read, Zotero refuses if somebody changed the record since.
+        if job == "edit-note" and data.get("itemType") != "note":
+            raise Problem(f"nothing was changed: {key} is not a note")
+        new = given if job == "edit" else {"tags": without_tags(data, arguments["tags"])} if job == "untag" else \
+            {"note": arguments["content"] if arguments.get("is_html") else note_html(arguments["content"])}
+        tool = UNTAG["tool"]
         arguments = {"key": key, "fields": {**new, "version": data["version"]}}
-    return {field: data.get(field) for field in fields}, tool, arguments
+    if job == "edit" and data.get("itemType") not in ("note", "attachment", "annotation"):
+        before["files"] = files_of(command, key)
+    records = {key: data}
+    if job == "edit" and given.get("parentItem"):
+        # Zotero takes a note or file out of its collections when it gets a parent, and files the parent there.
+        # Nothing else that I allow makes it save a second record (Zotero 11, item.js).
+        parent = given["parentItem"]
+        records[parent] = group_record(command, parent)
+        before.update({"collections": data.get("collections"), "parent": {parent: {"collections": records[parent].get("collections")}}})
+    return before, tool, arguments, records
+
+
+def plain(field, value):
+    """A value in the form in which the sent one and the saved one must be equal. Zotero writes numbers as text, one
+    space for several, accents in one form, hyphens in an ISBN and tags in its own order, and leaves out what is
+    empty. Nothing else counts as equal: whether another difference is a loss, only a reader can say."""
+    if value is None or value is False or value in ([], {}):
+        return ""
+    if isinstance(value, list):
+        parts = [json.dumps(plain(field, part), sort_keys=True) for part in value]
+        return sorted(parts) if field == "tags" else parts
+    if isinstance(value, dict):
+        return {k: plain(k, v) for k, v in value.items() if v}
+    text = " ".join(unicodedata.normalize("NFC", str(value)).split())
+    return re.sub(r"[ -]", "", text) if field == "ISBN" else text
+
+
+def look_again(command, records, touched, sent):
+    """Reads the records of a change once more. Returns up to three parts of the report:
+
+    also_changed  what differs besides the touched fields. Zotero tidies a record whenever a program changes it:
+                  it may move a line of Extra to a field of its own.
+    not_as_sent   values that are not saved as they were sent. Zotero drops or changes a value that does not fit its
+                  field, the old one is gone too, and the answer is a success all the same.
+    not_confirmed the records that could not be read.
+    Never raises: the change was sent already, so the old values must be shown in any case.
+    """
+    found = {"also_changed": {}, "not_as_sent": {}, "not_confirmed": []}
+    for key, old in records.items():
+        try:
+            now = group_record(command, key, timeout=20)
+        except Problem:
+            found["not_confirmed"].append(key)
+            continue
+        other = {f: {"before": old.get(f), "now": now.get(f)} for f in sorted({*old, *now})
+                 if old.get(f) != now.get(f) and f not in (*touched, "version", "dateModified")} if old else {}
+        if other:
+            found["also_changed"][key] = other
+        wrong = {f: {"sent": v, "now": now.get(f)} for f, v in sent.get(key, {}).items()
+                 if f != "version" and plain(f, v) != plain(f, now.get(f))}
+        if wrong:
+            found["not_as_sent"][key] = wrong
+    return {name: part for name, part in found.items() if part}
 
 
 def note_html(text):
@@ -844,23 +986,60 @@ def note_html(text):
 def group_change_command(args):
     """One change in one group. Other people use a group and Zotero has no undo, so show the old values.
 
-    Merging and deleting are not among the jobs. The registered connections stay on the personal library.
+    Merging, deleting and the trash are not among the jobs. The registered connections stay on the
+    personal library, where only untag works through here.
     """
+    if args.tool == "item-fields":
+        raise Problem(SAME_EVERYWHERE)
     recorded = read_json(state_dir() / "state.json")
     if not recorded.get("writes") or recorded.get("writer") != PY:
         raise Problem("the setup does not let Pyzotero change my libraries")
-    jobs = group_jobs("write")
+    jobs = {**group_jobs("write"), "untag": UNTAG}
     if args.tool not in jobs:
         raise Problem(f"the changes in a group are: {', '.join(jobs)}")
-    number, name = find_group(args.name, full_name=True)
-    reading = [args.exe or pyzotero_exe(), "--group", number]
-    before, tool, arguments = prepare_change(reading, args.tool, read_arguments(args.arguments))
+    reading, name = [args.exe or pyzotero_exe()], "personal"
+    if args.name.casefold() != name:
+        number, name = find_group(args.name, full_name=True)
+        reading += ["--group", number]
+    elif name in map(str.casefold, group_libraries().values()):
+        raise Problem("a group has the name personal too. Use its number for the group; "
+                      "in the owner's own library, take the tag off in Zotero")
+    elif args.tool != "untag":
+        raise Problem("in my personal library this command only has untag. The session's own Zotero tools do the rest")
+    given = read_arguments(args.arguments)
+    try:
+        before, tool, arguments, records = prepare_change(reading, args.tool, given)
+    except (AttributeError, KeyError, TypeError):
+        raise Problem("nothing was changed: Pyzotero describes the record in a form that this script does not know. "
+                      "Its version may be new: run zotero_env.py status") from None
     report = {"group": name, "before": before, "answer": "none: look before repeating"}
     try:
-        report["answer"] = as_json(list_tools([*reading, "--enable-writes"], timeout=90, call=(tool, arguments)))
+        answer = report["answer"] = as_json(list_tools([*reading, "--enable-writes"], timeout=90, call=(tool, arguments)))
+        # A call that failed may still have changed something: relate writes to one record after the other.
+        failed = not (answer and isinstance(answer, dict)) or "error" in answer
+        touched, sent = OLD_VALUES.get(args.tool, ()), {}
+        if failed:
+            touched = ()
+        elif args.tool == "create":  # nothing to compare with, only what was sent
+            records = {str(answer.get("created")): None}
+            sent = {key: {"itemType": arguments["item_type"], "creators": arguments.get("creators", []),
+                          **arguments.get("fields", {})} for key in records}
+        elif tool == UNTAG["tool"]:
+            touched, sent = arguments["fields"], {arguments["key"]: arguments["fields"]}
+        found = look_again(reading, records, touched, sent)
+        if failed and "also_changed" in found:
+            found["differs_now"] = found.pop("also_changed")
+        report.update(found)
     finally:  # a lost answer must not hide the old values
         print(json.dumps(report, indent=2, ensure_ascii=False))
-    stop_on_error(report["answer"], jobs[args.tool])
+    stop_on_error(answer, jobs[args.tool])
+    if "not_as_sent" in report:
+        raise Problem("the change was made, but not every value is saved as it was sent. Compare them in not_as_sent: was "
+                      "something lost, or is it the same in another form? The old values are in before. Do not send "
+                      "the same again")
+    if "not_confirmed" in report:
+        raise Problem("the change was answered as made, but nobody has seen it: the records in not_confirmed could not be "
+                      "read again. Read them before anything else, and do not send the same again")
     return 0
 
 
@@ -898,7 +1077,7 @@ def main():
     p.add_argument("--exe", help="full path of pyzotero-mcp, if it is not found")
     p.set_defaults(run=group_command)
     p = sub.add_parser("group-change")
-    p.add_argument("name", help="full name or number")
+    p.add_argument("name", help="full name or number; personal for untag in my own library")
     p.add_argument("tool", metavar="job")
     p.add_argument("arguments", help="JSON, or - for standard input")
     p.add_argument("--exe", help="full path of pyzotero-mcp, if it is not found")

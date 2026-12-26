@@ -7,7 +7,7 @@
 The library is a JSON file: {"collections": [], "items": [], "faults": []}.
 An item's "fulltext" is the text of its one PDF; "indexed": false means that
 Zotero has not read that PDF yet. Answers have the shape and the gaps of the
-real server (Pyzotero 1.18.0, Zotero 11), checked on 2026-12-23: compare them
+real server (Pyzotero 1.18.0, Zotero 11), checked on 2026-12-26: compare them
 again after an update, or these tests pass while the real library fails.
 Every call is added to FILE.calls, one JSON line each.
 
@@ -16,6 +16,8 @@ A fault is {"tool": NAME, "call": N, "kind": KIND}; N counts calls to that tool.
   busy         a short slowdown; the next call works
   refused      the daily limit is used up; this and later calls fail
   human-edit   a person adds the tag "added by hand" to the item just before
+  half-done    set_related saves the link on the first record only, and fails
+  outer-error, plain-text, empty, null, list, nothing    the change is saved, but the answer is not in the usual form
 """
 
 import argparse
@@ -26,10 +28,19 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 PROVIDERS = json.loads((HERE / "providers.json").read_text(encoding="utf-8"))
-LISTS = {"collections", "tags", "creators", "identifiers", "keys", "duplicate_keys"}
+LISTS = {"collections", "tags", "creators", "identifiers", "keys", "duplicate_keys", "link", "unlink"}
 OBJECTS = {"fields"}
 NUMBERS = {"limit", "offset", "year", "min_citations"}
 FLAGS = {"fulltext", "attach_pdf", "is_html", "confirm", "check_library", "open_access"}
+
+
+# As in the real importer; other types become an article here.
+BIBTEX_TYPES = {"book": "book", "techreport": "report", "report": "report"}
+CSL_TYPES = {"book": "book", "report": "report"}
+
+
+def names(tags):
+    return [t["tag"] if isinstance(t, dict) else t for t in tags or []]
 
 
 def schema(args):
@@ -48,6 +59,10 @@ def schema(args):
     return {"type": "object", "properties": fields, "required": needed}
 
 
+class OuterError:
+    """Stands for an error of the connection itself, outside the tool's answer."""
+
+
 class Library:
     def __init__(self, path):
         self.path = Path(path)
@@ -59,9 +74,38 @@ class Library:
 
     def item(self, key):
         for item in self.data["items"]:
-            if item["key"] == key:
+            if item["key"] == key.upper():      # like Pyzotero, which reads a key in small letters too
                 return item
         raise ValueError(f"Item {key} does not exist")
+
+    def tidy(self, item):
+        """What Zotero 11 does by itself when a program changes a record: a line of Extra may become a field."""
+        kept = []
+        for line in (item.get("extra") or "").splitlines():
+            field, _, value = line.partition(": ")
+            field = {"DOI": "DOI", "Place": "place"}.get(field)
+            if field and value and not item.get(field):
+                item[field] = value
+            else:
+                kept.append(line)
+        if "extra" in item:
+            item["extra"] = "\n".join(kept)
+
+    @staticmethod
+    def kept(kind, fields):
+        """What Zotero 11 saves of the fields: what does not fit is dropped without an error, the old value too.
+
+        Simpler than Zotero: of the dates that it converts, only the common forms are accepted here.
+        """
+        fields = dict(fields)
+        if fields.get("accessDate") and not re.fullmatch(r"\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)?)?", str(fields["accessDate"])):
+            fields["accessDate"] = ""
+        if kind not in ("note", "attachment"):
+            fields.pop("note", None)
+        if kind not in ("note", "attachment", "annotation"):
+            fields.pop("parentItem", None)
+        fields.pop("key", None)
+        return fields
 
     def new_key(self, letter):
         return f"{letter}{len(self.data['items']) + len(self.data['collections']) + 1:07d}"
@@ -83,12 +127,14 @@ class Library:
 
     def match(self, record):
         doi = (record.get("DOI") or "").lower()
+        isbn, year = re.sub("[^0-9X]", "", record.get("ISBN") or ""), record.get("date", "")[:4]
         for item in self.data["items"]:
             if doi and (item.get("DOI") or "").lower() == doi:
                 return item
-            if not doi and record.get("title", "").casefold() == item.get("title", "").casefold() and \
-                    record.get("date", "")[:4] == item.get("date", "")[:4]:
-                return item
+            if not doi and record.get("title") and record["title"].casefold() == item.get("title", "").casefold():
+                other, then = re.sub("[^0-9X]", "", item.get("ISBN") or ""), item.get("date", "")[:4]
+                if isbn == other if isbn and other else not year or not then or year == then:
+                    return item
         return None
 
     def add(self, records, a):
@@ -101,10 +147,12 @@ class Library:
                 found["tags"] = sorted({*found.get("tags", []), *(a.get("tags") or [])})
                 results.append({"title": found["title"], "key": found["key"], "status": "filed"})
             elif found:
-                results.append({"title": found["title"], "key": found["key"], "status": "exists"})
+                # Like the real one: the new entry's title and type, next to the key of the old record.
+                results.append({"title": record.get("title", ""), "itemType": record.get("itemType", ""),
+                                "key": found["key"], "status": "exists"})
             else:
                 item = {"key": self.new_key("N"), "itemType": "journalArticle", **record,
-                        "collections": targets, "tags": a.get("tags") or []}
+                        "collections": targets, "tags": [*record.get("tags", []), *(a.get("tags") or [])]}
                 self.data["items"].append(item)
                 results.append({"title": item.get("title", ""), "key": item["key"], "status": "created"})
         return self.summary(results)
@@ -128,7 +176,7 @@ class Library:
             key = self.collection(a["collection"])
             rows = [i for i in rows if key in i.get("collections", [])]
         for tag in filter(None, (a.get("tag") or "").split(",")):
-            rows = [i for i in rows if tag.strip() in i.get("tags", [])]
+            rows = [i for i in rows if tag.strip() in names(i.get("tags"))]
         start, limit = a.get("offset") or 0, a.get("limit") or 50
         page = rows[start:start + limit]
         keep = {"key": "key", "itemType": "itemType", "title": "title", "creators": "creators", "date": "date",
@@ -137,7 +185,8 @@ class Library:
 
     def full(self, item):
         hidden = ("fulltext", "indexed", "annotations")
-        return {"key": item["key"], "data": {"version": 0, **{k: v for k, v in item.items() if k not in hidden}}}
+        data = {"version": 0, **{k: v for k, v in item.items() if k not in hidden}}
+        return {"key": item["key"], "data": {**data, "tags": [t if isinstance(t, dict) else {"tag": t} for t in item.get("tags", [])]}}
 
     def pdf_of(self, item):
         return {"key": "P" + item["key"][1:], "itemType": "attachment", "title": "Full Text PDF",
@@ -149,18 +198,19 @@ class Library:
     def get_children(self, a):
         parent = self.item(a["key"])
         rows = [self.pdf_of(parent)] if parent.get("fulltext") else []
-        return [self.full(i) for i in rows + [i for i in self.data["items"] if i.get("parentItem") == a["key"]]]
+        rows += [i for i in self.data["items"] if i.get("parentItem") == a["key"]]
+        return [self.full(i) for i in rows[:100]]           # the real one, too, says nothing about the rest
 
     def list_collections(self, a):
         def row(c):
             return {"id": c["key"], "name": c["name"], "parent": c.get("parent"),
                     "items": sum(c["key"] in i.get("collections", []) for i in self.data["items"])}
-        return [row(c) for c in self.data["collections"]]
+        return [row(c) for c in self.data["collections"][:a.get("limit") or 100]]
 
     def list_tags(self, a):
         if a.get("collection"):
             raise ValueError("Code: 404. Response: No endpoint found")
-        return sorted({t for i in self.data["items"] for t in i.get("tags", [])})
+        return sorted({t for i in self.data["items"] for t in names(i.get("tags"))})[:100]
 
     def get_fulltext(self, a):
         for item in self.data["items"]:
@@ -209,23 +259,32 @@ class Library:
         if a.get("format") == "csljson":
             rows = json.loads(text)
             rows = rows if isinstance(rows, list) else [rows]
-            records = [{"title": r.get("title", ""), "DOI": r.get("DOI", ""),
+            # Like the real one, "keyword" is lost and nothing says so.
+            records = [{"title": r.get("title", ""), "DOI": r.get("DOI", ""), "creators": [
+                {"creatorType": "author", "firstName": w.get("given", ""), "lastName": w.get("family", "")}
+                for w in r.get("author", [])],
+                        "itemType": CSL_TYPES.get(r.get("type"), "journalArticle"),
                         "date": str((r.get("issued", {}).get("date-parts") or [[""]])[0][0])} for r in rows]
         else:
             records = []
             for entry in re.split(r"(?=^\s*@)", text, flags=re.M):
-                head = re.match(r"\s*@(\w+)\s*{\s*([^,\s]+)", entry)
+                head = re.match(r"\s*@(\w+)\s*{\s*([^,\s]*)\s*,", entry)
                 if head:
                     f = {k.lower(): v for k, v in re.findall(r"(\w+)\s*=\s*[{\"]+([^}\"]*)", entry)}
                     records.append({"title": f.get("title", ""), "date": f.get("year", f.get("date", "")),
                                     "DOI": f.get("doi", ""), "ISBN": f.get("isbn", ""), "creators": f.get("author", ""),
-                                    "itemType": "book" if head[1].lower() == "book" else "journalArticle",
+                                    "itemType": BIBTEX_TYPES.get(head[1].lower(), "journalArticle"),
                                     "publicationTitle": f.get("journal", ""), "pages": f.get("pages", "").replace("--", "-"),
+                                    "tags": [k.strip() for k in re.split("[,;]", f.get("keywords", "")) if k.strip()],
                                     "citationKey": head[2]})
         return self.add(records, a)
 
+    def list_item_fields(self, a):
+        return {"itemType": a["item_type"], "fields": ["title", "date", "extra"], "creatorTypes": ["author"]}
+
     def create_item(self, a):
-        made = self.add([{**(a.get("fields") or {}), "itemType": a["item_type"], "creators": a.get("creators", [])}],
+        fields = {"itemType": a["item_type"], **(a.get("fields") or {})}    # a type in the fields wins, as in the real one
+        made = self.add([{**self.kept(fields["itemType"], fields), **({"creators": a["creators"]} if a.get("creators") else {})}],
                         {**a, "if_exists": "create"})
         return {"created": made["items"][0]["key"], "itemType": a["item_type"]}
 
@@ -233,13 +292,25 @@ class Library:
         item = self.item(a["key"])
         if a["fields"].get("version", item.get("version", 0)) != item.get("version", 0):
             raise ValueError("Code: 412. Response: item version mismatch")
-        item.update({**a["fields"], "version": item.get("version", 0) + 1})
+        item.update({**self.kept(item["itemType"], a["fields"]), "version": item.get("version", 0) + 1})
+        # A tag keeps its kind, as in the real one: {"tag": ..., "type": 1} is an automatic tag.
+        item["tags"] = [t if isinstance(t, dict) and t.get("type") else names([t])[0] for t in item.get("tags", [])]
+        self.tidy(item)
+        if a["fields"].get("parentItem") and item["itemType"] in ("note", "attachment"):    # the new parent takes its place
+            parent = self.item(a["fields"]["parentItem"])
+            parent["collections"] = sorted({*parent.get("collections", []), *item.get("collections", [])})
+            item["collections"] = []
+        for file in self.data["items"]:   # Zotero renames the title of a file when it is the file name
+            if file.get("parentItem") == a["key"] and file.get("filename") and file["filename"] == file.get("title") and \
+                    set(a["fields"]) - {"tags", "collections", "version"}:
+                file["title"] = "PDF"
         return {"updated": a["key"], "fields": sorted(a["fields"])}
 
     def add_tags(self, a):
         item = self.item(a["key"])
-        item["tags"] = sorted({*item.get("tags", []), *a["tags"]})
-        return {"updated": a["key"], "tags": item["tags"]}
+        item["tags"] = [*item.get("tags", []), *(t for t in dict.fromkeys(a["tags"]) if t not in names(item.get("tags")))]
+        self.tidy(item)
+        return {"updated": a["key"], "tags": names(item["tags"])}
 
     def create_collection(self, a):
         row = {"key": self.new_key("C"), "name": a["name"]}
@@ -249,10 +320,15 @@ class Library:
         return {"created": row["key"]}
 
     def set_related(self, a):
-        for other in a.get("link") or []:
-            for one, two in ((a["key"], other), (other, a["key"])):
-                self.item(one).setdefault("relations", []).append(two)
-        return {"key": a["key"]}
+        link, unlink = a.get("link") or [], a.get("unlink") or []
+        if a["key"] in link + unlink or not link + unlink:
+            raise ValueError("An item cannot be related to itself" if link + unlink else "Give items to link or to unlink")
+        for others, linked in ((link, True), (unlink, False)):
+            for one, two in [pair for other in others for pair in ((a["key"], other), (other, a["key"]))]:
+                rows = self.item(one).setdefault("relations", [])
+                if (two in rows) != linked:
+                    (rows.append if linked else rows.remove)(two)
+        return {"key": a["key"], "related": self.item(a["key"])["relations"]}
 
     def add_to_collection(self, a):
         item = self.item(a["item_key"])
@@ -289,9 +365,13 @@ class Library:
             return {"error": "Daily limit reached. Try again after 00:00 UTC."}
         if fault == "human-edit":
             item = self.item(a.get("key") or a.get("item_key"))
-            item["tags"] = sorted({*item.get("tags", []), "added by hand"})
+            item["tags"] = [*item.get("tags", []), "added by hand"]
             item["version"] = item.get("version", 0) + 1
             self.save()
+        if fault == "half-done":
+            self.item(a["key"]).setdefault("relations", []).extend(a.get("link") or [])
+            self.save()
+            return {"error": "Code: 412. Response: item version mismatch"}
         method = getattr(self, name, None)
         if method is None:
             return {"error": f"{name} is not part of the pretend library"}
@@ -300,7 +380,8 @@ class Library:
         except (ValueError, KeyError) as error:
             return {"error": str(error)}
         self.save()
-        return {"error": "The request timed out."} if fault == "lost-reply" else answer
+        odd = {"outer-error": OuterError, "plain-text": "Something went wrong", "empty": "", "null": None, "list": [answer], "nothing": {}}
+        return {"error": "The request timed out."} if fault == "lost-reply" else odd.get(fault, answer)
 
 
 def main():
@@ -342,7 +423,11 @@ def main():
                 result = {"error": f"{name} is not available"}
             else:
                 result = library.call(name, ask["params"].get("arguments") or {})
-            answer = {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]}
+            if result is OuterError:
+                print(json.dumps({"jsonrpc": "2.0", "id": ask["id"], "error": {"code": -32603, "message": "it broke"}}), flush=True)
+                continue
+            answer = {"content": [{"type": "text", "text": result if isinstance(result, str) else
+                                   json.dumps(result, ensure_ascii=False)}]}
             lacking = [n for t in tools if t["name"] == name for n in t["inputSchema"]["required"]
                        if n not in (ask["params"].get("arguments") or {})]
             if lacking:  # the real server refuses these in plain text, with only a flag

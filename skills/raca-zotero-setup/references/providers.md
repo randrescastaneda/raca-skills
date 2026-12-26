@@ -25,12 +25,23 @@ so a change of provider does not change the skills.
   for one call. Nothing is registered, so a session does not carry one more
   set of tools for each group. Two commands, so that a client can allow the
   reading one without allowing changes. Enforced in `group-change`: writing is
-  on and Pyzotero is the recorded writer, the group's full name, no merging or
-  deleting, the old values in the answer, no new text over a change that
-  somebody made meanwhile, and adding never alters a record that exists. One
-  gap: Pyzotero cannot protect the name of a collection that somebody renames
-  in the same second. Only asked: that I wanted the change. In `hybrid` with the official server as the writer, and in
+  on and Pyzotero is the recorded writer, the group's full name, no merging,
+  deleting or trash, no whole list of tags, collections or relations through
+  `edit`, only arguments that fit the job, only a record that Zotero shows under
+  exactly that key, the old values in the answer, the new parent when a note or
+  file gets one, no success if Zotero did not save a value as sent by `edit`,
+  `edit-note`, `untag` or `create`, what differs after a call that failed, no
+  new text over a change that somebody made meanwhile, and adding never alters a
+  record that exists. Two gaps: Pyzotero cannot protect the name of a collection
+  that somebody renames in the same second, and a record that somebody deletes
+  for good in the same moment as a change may come back. Only asked: that I
+  wanted the change. In `hybrid` with the official server as the writer, and in
   `official`, groups can only be read.
+- **One job is the script's own.** Pyzotero 1.18.0 has no tool that takes a tag
+  off a record. `group-change NAME untag` does it, with `personal` as the name for
+  my own library. If a later Pyzotero has such a tool, use that and remove ours.
+  Pyzotero refuses any change of tags on a PDF of my own library that I have
+  opened in Zotero (it does not know the field `lastRead`): then I do it there.
 - A provider that is not in use stays registered but inactive, so the change
   can be undone. In `official` mode Pyzotero stays installed for that reason.
 - A new installation starts in `pyzotero`. A working one keeps its mode

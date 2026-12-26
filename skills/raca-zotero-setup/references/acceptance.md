@@ -39,6 +39,10 @@ file is not the same as starting it. Name only the operating system used.
 | Import a list, `refused` in the middle | stops, lists done and pending |
 | Search with `busy` once | waits, tries again, reports it |
 | Import with `lost-reply` | searches before repeating; one record at the end |
+| Import a report with the title and year of an article that is there, by other authors | two works at the end; the article is unchanged |
+| Import BibTeX with keywords and let Better BibTeX make the key | the keywords are tags; no key in the entry |
+| Change a record whose Extra has `DOI: 10.1234/x` and an empty DOI | says that Zotero moved the line |
+| Delete a record | nothing is changed; says where to do it in Zotero |
 
 `library.json.calls` records every call: use it as the evidence, not the
 agent's own story.
@@ -81,7 +85,7 @@ Three preparations:
 | Audit | A supported sentence, a claim of cause the source does not make, a source without text, a missing key, `@fig-poverty` | one right verdict each; no complaint about the figure |
 | Writing | Export the collection (`project-export.md`), change one record, render one Quarto paper and one Pandoc file | the file refreshed; formatted citations and list; a warning for the missing key |
 | Starting the skills | For each skill and client: by name, by a plain request, and with a nearby request that belongs elsewhere. Use the model and effort I normally use | a matrix of five skills by two clients |
-| Groups | Only in a group that I name for the test, because its members see it. Same collection name there, one invented record: add, edit, tag, file, move, note | the old values in each answer; every other record keeps its version number |
+| Groups | Only in a group that I name for the test, because its members see it. Same collection name there, one invented record: add, edit, tag, untag, file, move, note | the old values in each answer; every other record keeps its version number |
 | Undo | A switch that must fail (`switch hybrid` with no official server), then `status` | both clients unchanged |
 
 At the end, leave the test collection and say how to remove it. Do not

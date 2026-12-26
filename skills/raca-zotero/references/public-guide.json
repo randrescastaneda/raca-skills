@@ -20,7 +20,7 @@
     "manual": "Add a record by hand",
     "editions": "Tell versions and editions apart",
     "collections": "Work with collections",
-    "tags-notes": "Add tags and notes",
+    "tags-notes": "Add or remove tags, and add notes",
     "attach": "Attach a PDF",
     "edit": "Correct a record",
     "duplicates": "Review possible duplicates",
@@ -69,7 +69,7 @@
     {
       "title": "Import a bibliography file",
       "prompt": "/raca-zotero import old-references.bib into Papers/Archive",
-      "result": "The agent counts the entries, searches for matches and imports in batches. It explains that an imported BibTeX entry brings its own citation key, and lists fields that Zotero could not keep.",
+      "result": "The agent counts the entries, searches for matches and imports in batches. It explains that an imported BibTeX entry brings its own citation key, compares the new records with the file, and lists what was lost. If an entry only shares its title with another work, both are kept.",
       "covers": [
         "import"
       ],
@@ -169,7 +169,7 @@
     {
       "title": "Correct a record",
       "prompt": "/raca-zotero the pages of the Osei article are 101 to 129, not 10 to 129",
-      "result": "The agent reads the record, changes that field only and reads it again.",
+      "result": "The agent reads the record, changes that field only and reads it again. If Zotero did not keep the new value, the agent tells you and repairs it. Zotero itself may rename the PDF or tidy other fields after a change; the agent tells you if it did.",
       "covers": [
         "edit"
       ],
@@ -179,7 +179,7 @@
     {
       "title": "Review possible duplicates",
       "prompt": "/raca-zotero look for duplicates in Papers/Methods",
-      "result": "You get groups with the differences and a suggestion for each. The agent does not merge; you do that in Zotero.",
+      "result": "You get groups with the differences and a suggestion for each: first the record that your papers cite, then the most complete one. The agent does not merge; you do that in Zotero.",
       "covers": [
         "duplicates"
       ],
@@ -217,7 +217,7 @@
     {
       "title": "Correct a record in a group library",
       "prompt": "/raca-zotero in the group Survey Team, correct the pages of the Lopez 2022 article to 101-128 and tag it inequality",
-      "result": "Naming the group is your permission. The agent changes only the pages and the tag, and shows the old values so that you can put them back. It still asks first before it changes more than 10 records, or removes or replaces something. It never merges or deletes for good.",
+      "result": "Naming the group is your permission. The agent changes only the pages and the tag, and shows the old values so that you can put them back. It still asks first before it changes more than 10 records, unless you gave the number or the list, and before it removes or replaces content. A tag that you name is removed without asking again. It never merges, and it never uses the trash: you do that in Zotero.",
       "covers": [
         "change-group"
       ],
@@ -245,7 +245,17 @@
       ],
       "group": "Group libraries",
       "sample": "Created in Survey Team: “Counting poor households”, Rivera and Osei, 2020. Not copied: 2 tags, 1 note, 1 PDF."
+    },
+    {
+      "title": "Remove a tag",
+      "prompt": "/raca-zotero remove the tag draft from the Rivera article",
+      "result": "The agent takes off that tag only and shows the old list. It works in your personal library and in a group. If somebody changed the record meanwhile, it stops and reads it again.",
+      "covers": [
+        "tags-notes"
+      ],
+      "group": "Organize",
+      "sample": "| Record | Tags before | Tags now |\n| Rivera and Osei 2020 | draft, poverty, to read | poverty, to read |"
     }
   ],
-  "sourceRevision": "d6981cdaa9e78b44f793556f2e8283a9977b635f613880cda25639d904925bbc"
+  "sourceRevision": "ea039f9bf0b06b9958b470bbbddaf8216e66c1d31b7d3fed3f75030104a1339c"
 }
