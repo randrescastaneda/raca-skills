@@ -13,28 +13,40 @@ permissions:
   contents: read
 
 concurrency:
-  group: skill-catalog-${{ github.event_name == 'release' && 'refs/heads/main' || github.ref }}
+  group: skill-catalog-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # The page shows the latest tag, so a release must build it again. GitHub Pages ignores a delivery
+  # from a release event when the push already delivered that commit, and still reports success
+  # (actions/deploy-pages issue 383). A run started by hand on main is served, so start one.
+  refresh:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           fetch-depth: 0
-          # A newly published release refreshes the catalog for main, even for a backport.
-          ref: ${{ github.event_name == 'release' && 'main' || github.sha }}
       - run: bash check.sh
       - name: Upload public site
-        if: github.event_name == 'release' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request')
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'release' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request')
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
