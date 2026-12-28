@@ -33,6 +33,10 @@ to stop. Test the check by asking what wrong result would still pass it. A
 check that compares a paper with a saved table, for example, passes when
 both are old; it must rebuild the table first.
 
+Use `cycle.md` to show the roadmap, levels and checks from the real work.
+Show how the first task would run and what it could cost. Keep setup,
+task approval and scheduling separate. Only explicit standing terms can authorize future launches without a task decision.
+
 ## 2. Propose the agreement
 
 Fill in the text below. Take each line from the owner's instructions, the
@@ -78,8 +82,12 @@ say so and stop. Helpers skip this section and follow their brief.
   deleting what cannot be brought back. The yes counts once, in the
   conversation where the owner gives it. A run that a timer started never does
   these; it prepares and asks.
-- **Helpers:** follow `raca-dispatch` (its `SKILL.md`) and the owner's model
-  preferences. Show the plan and start without waiting. At most 3 at a time.
+- **Approval:** per task, following `cycle.md` beside `session.md`. Prepare
+  proposals locally. Wait for approval before execution, including solo
+  work. A planning helper needs its own prior approval.
+- **Helpers:** use `raca-dispatch` and the owner's model preferences.
+  Only named assignments within the approved counts. At most 3 at a time.
+  No paid overflow. Retries and follow-ups must be named and counted in advance.
 - **Limits:** 4 working sessions a day (<time zone>); one task each;
   3 review rounds; 2 sessions without progress; a claim is old after
   3 hours without a sign of activity.
@@ -88,6 +96,12 @@ say so and stop. Helpers skip this section and follow their brief.
 ```
 
 What to know about the defaults:
+- Offer per stage for tighter control or per project for bounded unattended
+  work. Replace the approval and helper lines together to match the choice.
+  For project approval, explicitly name what can start without waiting,
+  eligible tasks, models, effort, review rules and total starts by provider
+  per task and period. Retain all stricter rules. Ask about any exception.
+  Include any owner limits and reset times. Never silently update an old agreement.
 - "Helpers" is the owner's standing permission to use `raca-dispatch` here
   without typing its name. Ask for it plainly. Without it, the coordinator
   works alone or waits.

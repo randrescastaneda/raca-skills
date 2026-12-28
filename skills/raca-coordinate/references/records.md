@@ -52,10 +52,11 @@ Rules: AGENTS.md, "Working without the owner". Task list: <file>. Log: <folder>.
 | main | everything | first complete draft |
 
 ## Ready, in this order
-1. [main] <task>. Done means: <check>. Uses: <approval or none>. Tried: 0.
+1. [main] <ID, level, next stage>. Proof: <check/link>. Uses: <decision>. Tried: 0.
+   Starts by provider: <reserved/approved, including reviews>.
 
 ## Held
-- [main] <task>. Waits for: Q3 | review by <who, possible from when> | <date or event>. Tried: 1.
+- [main] <ID, stage, same counts and evidence as Ready>. Waits for: Q3 | review by <who, possible from when> | <date or event>. Tried: 1.
 
 ## Running jobs
 - <job>, started <UTC>, how to see if it still runs: <command>, output: <path>.
@@ -98,8 +99,8 @@ Undo: <how, or "cannot be undone">. Blocks: <items, or nothing>.
 - **Fix the text before the owner sees it:**
   `coordinate.sh ask <project> <state file> Q3`. From then on an answer
   counts for that text only, and the guard refuses it if the question in the
-  state file has changed. If the facts change, close the question ("replaced
-  by Q8") and ask a new one. No line inside a question starts with `#`,
+  state file has changed. If facts change, retire the old question and any decision
+  under `cycle.md` before asking its replacement. No line inside a question starts with `#`,
   because the text ends there.
 - One decision per question, in plain words, so that "Q3 A, Q4 no" is a
   complete answer.
@@ -113,6 +114,8 @@ One short file per session in the log, `<UTC start>-<workstream>.md`, about
 
 ```markdown
 # <task>   (<UTC start>, <workstream>, <app and model>, status: running | done | blocked)
+Cycle: <task/revision, decision, stages verified, skips and reasons, next stage>
+Cost: <starts by provider, usage including coordinator or unknown, remaining limits>
 Result: <one or two sentences>
 Decisions: <for each that matters: problem, root cause, choice, evidence, effect, how to undo>
 Checks: <command or test, and what it gave>. Not run: <which, why>

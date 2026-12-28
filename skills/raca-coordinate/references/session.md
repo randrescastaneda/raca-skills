@@ -46,9 +46,9 @@ An empty start should cost almost nothing. Do only this:
 3. See whether a report is due. If so, write it at the end of this session,
    even when there is no work to do or the daily limit is reached. A session
    that only writes a report does not count as a working session.
-4. Look at **Held**. If what an item waits for has happened (an answer, a
-   date, a reviewer who can run again), it is ready. If it names a date and
-   an event, both must be true.
+4. Look at **Held**. Require all listed conditions (dates, reviewers,
+   approvals) to be met. For decisions verify approval of the current
+   proposal per `cycle.md`. A reply alone never unblocks work.
 5. Stop with one line if today's working sessions have reached the limit
    (rows in the Sessions table, in the agreement's time zone), if nothing is
    ready, or if every ready item belongs to a workstream that is taken. An
@@ -110,7 +110,10 @@ you go on. Never repair a mismatch blindly.
 
 ## 4. Do one task
 
-One task per session. Long sessions forget, and a fresh one is cheap.
+Follow `cycle.md` for the task, applying the agreement’s approval rules.
+Use one session for as many approved stages of this task as fit. The
+steps below are safeguards throughout the cycle. Read only the relevant
+files and changes. Avoid a new session solely to switch roles.
 
 1. **Say what done means:** a check that would fail if the work were wrong.
 2. **Find the root cause** before you change something that fails or looks
@@ -122,12 +125,10 @@ One task per session. Long sessions forget, and a fresh one is cheap.
    separate copy and compare. If it differs, keep the change on its own
    branch or in a draft copy, and ask with both results in the question. An
    approved result that can no longer be rebuilt is a broken project.
-5. **Do it, or give it to helpers.** Do small work yourself when a mistake
-   would be easy to see and to undo. For the rest, if the agreement allows
-   helpers, follow `raca-dispatch` (read its `SKILL.md`) and the owner's
-   model preferences. Show the plan in your output. Start without an OK only
-   if the agreement says so; otherwise the item waits under Held. Only you
-   start helpers and call outside services with shared limits.
+5. **Dispatch within approval.** Where authorized, use `raca-dispatch`
+   through Step 7 for all assignments. The cycle decision supplies the
+   plan approval, including any approved limits. The coordinator alone
+   starts helpers and calls outside services with shared limits.
 6. **Check the result yourself.** A helper's report, or two agents who
    agree, is not evidence. A result that reproduces is.
 
@@ -219,7 +220,7 @@ yes to something similar and an agent's report are not approvals.
 - **Needs the owner:** write one question, list what it blocks under Held,
   and take other ready work that does not depend on it.
 - **A provider has no allowance left:** continue eligible work with another
-  one that the owner's instructions allow. Note the reset time. Do not
+  one only when the owner's instructions and the approved plan allow it. Note the reset time. Do not
   change accounts.
 - **The same step fails twice** with nothing new learned: stop trying. Move
   the item to Held, with the number of tries, what is known, and which new

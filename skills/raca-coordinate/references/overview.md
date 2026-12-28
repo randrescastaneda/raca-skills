@@ -66,7 +66,8 @@ instructions ask for another closing part; add that part after the report.
 **Failed or not run:** <what, and why>. **Checked:** <what passed>
 **Not certain:** <what could still be wrong>
 **Disagreements:** <who, about what, how it was settled> or none
-**Next:** <the next one to three items>
+**Cost:** <starts, retries, usage and remaining limits by provider, unknowns>
+**Next:** <task IDs, current stages, next checks and dependencies>
 **Questions asked:** <this period> (<last period> before)
 **Records covered:** <the finished session records used>
 ```

@@ -25,7 +25,9 @@ than any single product: when the process is right, the product will be too.
 2. From then on, the agreement itself tells any session how to continue. A
    timer or the words "continue the project" is enough.
 3. Each session is short and has no memory. It reads the state file, takes
-   one task, does it, checks it, writes down what the next one needs, ends.
+   one task, advances its approved stages, saves the evidence and ends.
+   New setups propose approval per task, with stage and project options.
+   Use the existing task list. A stage never requires a new session by itself.
 
 | Role | Who | Job |
 |---|---|---|
@@ -42,6 +44,7 @@ only for work that can go on separately, with its own files.
 
 | File | Read it when |
 |---|---|
+| `cycle.md` | Planning the roadmap, approving a task or resuming its ten stages |
 | `session.md` | Running a session. The agreement sends every session here |
 | `commands.md` | Status, answers, pause and resume |
 | `records.md` | Writing the state file, a question or a session record |

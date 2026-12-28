@@ -2,8 +2,8 @@
   "title": "Coordinate",
   "category": "Workflow",
   "icon": "loop",
-  "summary": "Let short agent sessions move a project forward within limits you approve, with one report for you.",
-  "intro": "Long projects often need their owner to carry messages from one agent session to the next. This skill moves that memory into the project's files. Setup reads the project and proposes an agreement: what agents may decide alone, what needs an independent check, and what is always yours. Nothing is written before you approve the exact text. After that, a timer or the words \"continue the project\" starts a session. It has no memory of earlier ones, so it reads a one-page state file, claims one task so that no other session takes it, checks that the records are true, does the work, verifies it, and writes down what the next session needs. Routine decisions are made and recorded. Decisions about methods, reported numbers, interpretation, scope or publishing become numbered questions, and other work goes on while they wait. In a project with several workstreams, a session sometimes takes the role of super-coordinator: it settles conflicts between them and writes the report. The skill never starts a schedule by itself. A small script gives a task to one session only, and gives out no work when the agreement is not word for word the text you approved. The other rules are text, not locks, so setup also suggests real protections for harm that cannot be undone. Pushing, merging, releasing and deleting for good are asked every time. No agreement can allow these in advance, and your yes counts only in the conversation where you give it.",
+  "summary": "Plan a project and carry each task through an approved cycle with evidence and limits.",
+  "intro": "Setup proposes a roadmap and one approval per task. Choose approval by stage for close supervision or agree to specific limits for unattended work. Existing agreements keep their permissions. Every task has a level (light, standard or high-risk) and ten stages. Investigate, plan and define success. Execute, test, review and validate against the original goal. Verify documentation, rerun affected work and record what comes next. One worker can cover several stages. A failure reopens the work that caused it. A required review must wait if no eligible reviewer can run. The coordinator uses the existing task list, shows assignments and limits, and records evidence and remaining calls for the next session. The guard checks the agreement and keeps decisions. Spending limits depend on agents following the instructions. Only the owner confirms completion. Scheduling needs separate approval. Publishing or deleting for good needs permission each time in the same conversation.",
   "activation": "Type the name for setup, timers, changes and removal. In a project that is already set up, plain words such as \"continue the project\" also work, because the approved agreement in the project's own instructions tells the agent what to read.",
   "options": {
     "setup": "Set up an existing project",
@@ -19,14 +19,19 @@
     "overlap": "Two sessions want the same work",
     "provider": "One AI provider is unavailable",
     "change": "Change what agents may do",
-    "remove": "Take the setup out"
+    "remove": "Take the setup out",
+    "cycle": "Plan light, standard and high-risk tasks",
+    "task": "Approve a task or revise its plan",
+    "stage": "Approve each stage separately",
+    "project": "Allow bounded work across a project",
+    "repair": "Reopen failed stages and preserve spending limits"
   },
   "examples": [
     {
       "title": "Set up an existing project",
       "prompt": "/raca-coordinate setup",
       "group": "Set up",
-      "result": "The agent reads the instructions, plans and history without changing anything. It shows where each kind of information lives, one contradiction it found, and the full text of the agreement with the source of each line. After your yes, it adds one marked section to AGENTS.md, creates the state file and offers a first session by hand.",
+      "result": "The coordinator reads the project without editing, proposes a roadmap with checks and dependencies, and shows the exact agreement with approval per task. Only after approval does it add the agreement and prepare the records.",
       "reply": "| Information | Its home now | Gap |\n| Objective | README.md | no check that proves it |\n| Task list | TODO.md | none |\n| Decisions | notes/decisions.md | none |\n| Publishing rules | AGENTS.md | none |\n\nQ: What would prove that the paper is finished? I suggest: every table is rebuilt from the raw data by one command, and the text cites no missing table.",
       "then": "Yes to that check. The agreement text is fine, write it.",
       "sample": "Added one section to AGENTS.md, recorded it as the text you approved, and created NEXT.md with four tasks from TODO.md. No schedule was created. Say \"continue the project\" to try one session.",
@@ -38,7 +43,7 @@
       "title": "Start a coordinator",
       "prompt": "/raca-coordinate start",
       "group": "Work",
-      "result": "A session reads the state file, claims the first ready task, finds the root cause, fixes it, runs the check, records its decision and releases the claim. In a project with an agreement, \"continue the project\" does the same.",
+      "result": "For an already approved task, the session verifies the decision, checks the starting point, carries out the remaining stages and records the evidence. Without approval it presents the plan and waits.",
       "sample": "Done: the cleaning script no longer drops households without a region code. Root cause: a join kept only matched rows. The row count now equals the raw file, 4,812. Decision recorded. Next: summary table.",
       "covers": [
         "start"
@@ -48,7 +53,7 @@
       "title": "Resume after a session that stopped halfway",
       "prompt": "/raca-coordinate continue",
       "group": "Work",
-      "result": "The task is still claimed by a session from this morning. The agent finds no activity in the app, no running job and no file change for five hours, which is past the limit in the agreement. It takes the claim over, reads the draft record and the uncommitted file, checks both, and finishes the work instead of starting again.",
+      "result": "The task is still claimed by a session from this morning. The agent finds no activity in the app, no running job and no file change for five hours, which is past the limit in the agreement. It takes the claim over, reads the draft record and the uncommitted file, checks both, confirms the current approval and calls remaining, and finishes the work instead of starting again.",
       "sample": "Taken over from the session of 07:00. It had written the function but not the test. I kept its work, added the test, and it passes.",
       "covers": [
         "resume-work"
@@ -101,7 +106,7 @@
       "prompt": "/raca-coordinate timer",
       "group": "Set up",
       "result": "The agent checks what the app offers and proposes the interval, model, folder and permissions, with the most it can use in a day. It creates the schedule only after your yes. The timer's text only points to the project's files, so it never needs rewriting. In T3 Code, type this in a session opened in the project with the model you want, because the timer copies that session's model and folder.",
-      "reply": "Every 3 hours, with Sonnet at high effort, in the main project folder. It may edit files and commit there, not push. At most 4 working sessions a day. It works only while this computer is awake and the app is open. Create it?",
+      "reply": "Every 3 hours can start 8 sessions in a normal day, including idle runs. At most 4 working sessions, no helpers in this agreement. Token use unknown. Sonnet at high effort in the main project folder can edit and commit locally. Idle starts use allowance. Turn off with /raca-coordinate timer off. Create this timer?",
       "then": "Yes, every 3 hours.",
       "sample": "Created. Next start: 15:00. Say \"pause the project\" to stop new work.",
       "covers": [
@@ -172,7 +177,59 @@
       "covers": [
         "remove"
       ]
+    },
+    {
+      "title": "See the cycle before work starts",
+      "prompt": "/raca-coordinate setup for the survey tables. Show dependencies and checks.",
+      "group": "Plan the work",
+      "result": "The roadmap uses the current task list. Each task gets the full cycle with reasons for any omissions. Setup gives no task approval.",
+      "sample": "T1 light, repair heading and inspect the rendered page. No code changed, so no program tests. T2 standard, add import checks. T3 high-risk, rebuild the weighted table after T2, with fresh review and a separate hand calculation.",
+      "covers": [
+        "cycle"
+      ]
+    },
+    {
+      "title": "Revise one assignment",
+      "prompt": "/raca-coordinate start",
+      "group": "Plan the work",
+      "result": "The coordinator asks for one decision on the whole task. A planning helper would need separate approval first. Changes replace the old question.",
+      "sample": "Q8 replaces Q7 for T2. Keep testing local. One Sol call for the importer and examples, no retries. Check missing and duplicate IDs, compare row counts and rerun the example. The old plan no longer applies.",
+      "covers": [
+        "task"
+      ],
+      "reply": "Q7 proposes a separate worker for test cases. Approve or revise?",
+      "then": "Revise Q7. Keep tests local."
+    },
+    {
+      "title": "Approve one stage at a time",
+      "prompt": "/raca-coordinate change to approval per stage for the migration",
+      "group": "Plan the work",
+      "result": "The coordinator shows the entire revised agreement before changing anything. Each stage requires its own decision.",
+      "sample": "The proposed first decision covers investigation only. Editing and helper calls remain on hold.",
+      "covers": [
+        "stage"
+      ]
+    },
+    {
+      "title": "Bound unattended work",
+      "prompt": "/raca-coordinate setup with project approval for guide corrections only",
+      "group": "Plan the work",
+      "result": "The agreement spells out what may proceed, models, checks and limits. Work outside these limits waits.",
+      "sample": "Proposed scope covers spelling and broken links only. One named documentation helper per task, two calls per day across the project, no retries. Changing a method still needs a decision.",
+      "covers": [
+        "project"
+      ]
+    },
+    {
+      "title": "A validation failure reopens planning",
+      "prompt": "/raca-coordinate continue",
+      "group": "Plan the work",
+      "result": "Checks passed, but the calculation counted households instead of people. The plan must change. Existing attempts still count and any changed text needs review again.",
+      "sample": "T3 held at planning. The approved worker and reviewer calls were used. The revised plan must include another review. No extra call started.",
+      "covers": [
+        "repair"
+      ]
     }
   ],
-  "sourceRevision": "788d2db7cb379a55b82870ca8dfa2a9bccb7705d24e185e70fd040848bd005c1"
+  "sourceRevision": "fc31086e34f9d29271543ee9cde7e1239c5dbd460ad9128a9077de0a08a182af"
 }

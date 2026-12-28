@@ -8,7 +8,7 @@ work on a task; at most, a yes to one action is carried out.
 Change nothing. Run `coordinate.sh status`, read the state file and the last
 session record and, if the app can show it, the timer. Compare them with the
 project itself. Say in a few lines: running or paused; who works on what,
-and whether that session is really active; the next three items; open
+and whether that session is really active; the next three tasks with stages, checks and remaining starts; open
 questions; and anything that does not match. Repair it only if the owner
 asks.
 
@@ -24,6 +24,13 @@ question first ("Q8. May ...?"), run `ask`, show them the whole text it
 prints, and wait for the yes to that text. Release your claims whenever you
 wait for the owner. Meanwhile others go on working, and the owner may answer
 elsewhere: after a wait, read again what you rely on before you act.
+
+For a cycle proposal, check the task revision and any limits in `cycle.md`.
+Only approval of the fixed proposal unblocks it. On refusal keep it held.
+For any replacement follow the steps in `cycle.md`.
+For owner edits, record the owner's actual words against the original decision
+before closing it as replaced. Ask a new numbered question with the full
+revision. Record corrections and withdrawals against the original too. Stop work relying on a withdrawn decision.
 
 **Kind: decision.** Record the owner's exact words:
 
@@ -43,7 +50,7 @@ coordinate.sh answer <project> <state file> Q3 "<the owner's words>"
 - The owner may correct or take back a decision at any time, also when the
   question is already in the log: run `answer` again with the new words. The
   last answer counts. Say what was already done with the old one.
-- Add a line to Approvals and move what it unblocks from Held to Ready.
+- Add a line to Approvals and move only what it unblocks from Held to Ready.
 
 **Kind: one action.** A no closes the question. A yes ("Q7 go") counts once,
 here and now. Hold `records` from the first step to the last: while you hold

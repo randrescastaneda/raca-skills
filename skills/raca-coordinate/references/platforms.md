@@ -33,8 +33,12 @@ for one session. The owner may be away: do not wait for an answer in chat.
 ## Before a timer is created or changed
 
 A timer spends allowance without anyone watching. Show the owner: the
-interval, model and effort, the folder, the permission mode, the most it
-can use per day (sessions times helpers), and how to stop it. If the app's tool
+interval, model and effort, folder, permissions and how to stop it.
+Count every scheduled wake-up per day, including idle and report runs,
+separately from the working-session limit. Show total permitted helper
+starts including retries and reviews. Simultaneous helpers do not bound
+daily starts. Show unknown costs as unknown. Prefer manual continuation
+while waiting on decisions. Propose slowing or stopping idle timers. If the app's tool
 cannot set one of these, say where the value comes from. Create the timer
 only after a clear yes to those values. A timed run never pushes, merges,
 publishes or deletes for good. Where the app can withhold those rights, do so:
