@@ -25,7 +25,7 @@ prints, and wait for the yes to that text. Release your claims whenever you
 wait for the owner. Meanwhile others go on working, and the owner may answer
 elsewhere: after a wait, read again what you rely on before you act.
 
-For a cycle proposal, check the task revision and any limits in `cycle.md`.
+For a cycle **decision**, check the task revision and any limits in `cycle.md`.
 Only approval of the fixed proposal unblocks it. On refusal keep it held.
 For any replacement follow the steps in `cycle.md`.
 For owner edits, record the owner's actual words against the original decision
@@ -52,7 +52,9 @@ coordinate.sh answer <project> <state file> Q3 "<the owner's words>"
   last answer counts. Say what was already done with the old one.
 - Add a line to Approvals and move only what it unblocks from Held to Ready.
 
-**Kind: one action.** A no closes the question. A yes ("Q7 go") counts once,
+**Kind: one action.** A no closes the question. For a shipping refusal,
+record "not published" and keep publication-dependent work held.
+A yes ("Q7 go") counts once,
 here and now. Hold `records` from the first step to the last: while you hold
 it, no other session can close the question, and the guard accepts no new
 agreement.
@@ -60,22 +62,28 @@ agreement.
 1. Check that the question is still open in the state file, and run
    `coordinate.sh ask` for it again. If it is refused, the question has
    changed since it was asked, and the yes does not count.
-2. Take the claim of the workstream it belongs to. If another session works
-   there, or the project is paused, say so and stop.
+2. Claim each affected workstream once, covering all members of a grouped
+   release. If any is busy or the project is paused, release
+   claims taken here, say so and stop.
 3. Look whether the action has already happened, and look again at every fact
-   the question names: the commits, the address, the files, the checks. If
-   one differs, close this question, write a new one, run `ask` for it and
-   show it whole. Start again at step 1 when the owner answers it here.
+   the question names, including every task revision, current decisions,
+   commits, destination, files and checks. For shipping repeat the outgoing
+   checks in `session.md` section 5. If anything differs, close the stale
+   question. Verify completed steps and hold missing checks. Only when
+   ready, ask about remaining work under a new number using `ask`.
+   Show it whole. Start again at step 1 when the owner answers it here.
 4. Write in a session record what you are about to do. Run
-   `coordinate.sh touch` for both claims at once before the action. If one is
+   `coordinate.sh touch` for each claim just before the action. If one is
    refused, do not start. Do that action and nothing else; for a push or a
-   release, with `raca-ship`. If it has several steps, run `touch` again
-   before each one, and start no further step after a refusal.
+   release, with `raca-ship`. Before each step repeat `touch` and check
+   the approved scope. Stop on refusal or an unexpected change. Any new
+   push, merge or release outside the exact plan needs a fresh question.
 5. Once any part of the action has started, always finish this step, also
    after a refused `touch` and during a pause: otherwise somebody may do it
    twice. Look at the result, for example on GitHub. Write down the owner's
    words and what happened, and move the question to the log. This is a
-   record of what was done. It allows nothing.
+   record of what was done. It allows nothing. For shipping, update each
+   affected item with the evidence and next stage per `cycle.md`.
 
 If nothing was done in this conversation, for whatever reason, the yes has
 ended. Say so. If the question is still right as it stands, leave it open; the

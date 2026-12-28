@@ -28,6 +28,10 @@ than any single product: when the process is right, the product will be too.
    one task, advances its approved stages, saves the evidence and ends.
    New setups propose approval per task, with stage and project options.
    Use the existing task list. A stage never requires a new session by itself.
+4. Plan whether each result stays local, ships alone or joins a named
+   release. After checks, stage 10 uses `raca-ship` for a release that is
+   due. Publishing always needs a separate, one-time approval. Stage 11
+   records what was actually delivered and what remains open.
 
 | Role | Who | Job |
 |---|---|---|
@@ -44,7 +48,7 @@ only for work that can go on separately, with its own files.
 
 | File | Read it when |
 |---|---|
-| `cycle.md` | Planning the roadmap, approving a task or resuming its ten stages |
+| `cycle.md` | Planning the roadmap, approving a task or resuming its eleven stages |
 | `session.md` | Running a session. The agreement sends every session here |
 | `commands.md` | Status, answers, pause and resume |
 | `records.md` | Writing the state file, a question or a session record |

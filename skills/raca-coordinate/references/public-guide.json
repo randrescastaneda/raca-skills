@@ -3,7 +3,7 @@
   "category": "Workflow",
   "icon": "loop",
   "summary": "Plan a project and carry each task through an approved cycle with evidence and limits.",
-  "intro": "Setup proposes a roadmap and one approval per task. Choose approval by stage for close supervision or agree to specific limits for unattended work. Existing agreements keep their permissions. Every task has a level (light, standard or high-risk) and ten stages. Investigate, plan and define success. Execute, test, review and validate against the original goal. Verify documentation, rerun affected work and record what comes next. One worker can cover several stages. A failure reopens the work that caused it. A required review must wait if no eligible reviewer can run. The coordinator uses the existing task list, shows assignments and limits, and records evidence and remaining calls for the next session. The guard checks the agreement and keeps decisions. Spending limits depend on agents following the instructions. Only the owner confirms completion. Scheduling needs separate approval. Publishing or deleting for good needs permission each time in the same conversation.",
+  "intro": "Setup proposes a roadmap and one approval per task. Choose approval by stage for close supervision or agree to specific limits for unattended work. Existing agreements keep their permissions. Every task has a level (light, standard or high-risk) and eleven stages. Investigate, plan and define success. Execute, test, review and validate against the original goal. Verify documentation and rerun affected work. Stage 10 follows the shipping choice made during planning. Keep the result local, ship it alone or group it with other tasks. When a release is due, the coordinator uses raca-ship to show one exact plan for a separate approval. Stage 11 checks what was delivered and records what comes next. One worker can cover several stages. A failure reopens the work that caused it. A required review must wait if no eligible reviewer can run. The coordinator uses the existing task list, shows assignments and limits, and records evidence and remaining calls for the next session. The guard checks the agreement and keeps decisions. Spending limits depend on agents following the instructions. Only the owner confirms completion. Scheduling needs separate approval. Publishing or deleting for good needs permission each time in the same conversation.",
   "activation": "Type the name for setup, timers, changes and removal. In a project that is already set up, plain words such as \"continue the project\" also work, because the approved agreement in the project's own instructions tells the agent what to read.",
   "options": {
     "setup": "Set up an existing project",
@@ -24,7 +24,13 @@
     "task": "Approve a task or revise its plan",
     "stage": "Approve each stage separately",
     "project": "Allow bounded work across a project",
-    "repair": "Reopen failed stages and preserve spending limits"
+    "repair": "Reopen failed stages and preserve spending limits",
+    "local-only": "Keep a verified result local",
+    "ship-alone": "Prepare an individual release with raca-ship",
+    "ship-group": "Combine related tasks in one release",
+    "ship-decline": "Decline an offer and continue independent work",
+    "ship-partial": "Resume safely after a partial publication",
+    "mixed-history": "Separate changes that would ship together by accident"
   },
   "examples": [
     {
@@ -229,7 +235,67 @@
       "covers": [
         "repair"
       ]
+    },
+    {
+      "title": "Keep a working note local",
+      "prompt": "/raca-coordinate setup for a local investigation. Keep the findings off GitHub.",
+      "group": "Shipping and closure",
+      "result": "The proposed roadmap marks the investigation local only. After approval and checks, the coordinator can close it with evidence and no release offer.",
+      "sample": "Proposed local result for T1 — a checked explanation of the discrepancy. Verify the arithmetic against the five-row example. Exclude the note from future releases.",
+      "covers": [
+        "local-only"
+      ]
+    },
+    {
+      "title": "Ship one verified change",
+      "prompt": "/raca-coordinate continue",
+      "group": "Shipping and closure",
+      "result": "T2 is due to ship alone. After checks the coordinator uses raca-ship to show the full plan, including the destination, changes, risks and what cannot be undone. Only a separate go allows that exact plan in the answering conversation.",
+      "sample": "Q7 is awaiting approval. T2 passed its checks. Nothing has been published. After approval, stage 11 verifies the release against the planned version.",
+      "covers": [
+        "ship-alone"
+      ]
+    },
+    {
+      "title": "Ship related changes together",
+      "prompt": "/raca-coordinate status",
+      "group": "Shipping and closure",
+      "result": "The import fix and its examples share one release item. Local work can use the checked importer. Publication waits for both tasks, a combined check and a single shipping proposal.",
+      "sample": "T3 ready for the September release. T4 still needs an example check. No separate offer for T3.",
+      "covers": [
+        "ship-group"
+      ]
+    },
+    {
+      "title": "Decline a shipping plan",
+      "prompt": "/raca-coordinate answer Q7 no",
+      "group": "Shipping and closure",
+      "result": "The coordinator closes the offer and records the refusal. It keeps tasks that require publication on hold and leaves independent work available.",
+      "sample": "Q7 declined. The change remains local. The announcement waits. The next data check is ready.",
+      "covers": [
+        "ship-decline"
+      ]
+    },
+    {
+      "title": "Recover after an interrupted release",
+      "prompt": "/raca-coordinate continue",
+      "group": "Shipping and closure",
+      "result": "The coordinator checks what actually reached GitHub. A previous go cannot authorize a retry. Only the remaining steps can appear in a new proposal after the checks pass.",
+      "sample": "The branch reached GitHub. The release is missing. No repeat push. The remaining release needs a new one-time approval.",
+      "covers": [
+        "ship-partial"
+      ]
+    },
+    {
+      "title": "Separate a release from a declined change",
+      "prompt": "/raca-coordinate continue",
+      "group": "Shipping and closure",
+      "result": "The coordinator checks which commits would reach the destination. If main contains an earlier declined change, it holds the affected release and asks how to separate the work. The original commits stay intact.",
+      "sample": "T5 would also publish T2, which was declined. Proposed remedy — rebuild T5 alone from the published version on a separate branch, then repeat its tests and review. Approval to separate the work would still leave publishing pending.",
+      "covers": [
+        "mixed-history"
+      ]
     }
   ],
-  "sourceRevision": "fc31086e34f9d29271543ee9cde7e1239c5dbd460ad9128a9077de0a08a182af"
+  "sourceRevision": "52e2765095954a0a05c61d00671808ea0141da0b7b451d64d3e71f82b70b42bb"
 }

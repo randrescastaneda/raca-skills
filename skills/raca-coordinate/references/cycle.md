@@ -4,14 +4,17 @@
 
 At setup, show a short roadmap in the proposal. Link each objective to a
 result that would prove it, then to tasks in the existing list. For each
-task show its ID, outcome, prerequisites, owner, level and exceptions to
-the cycle below. Show what can run together. Mark unknowns as open.
+task show its ID, outcome, prerequisites, owner, level, shipping choice
+and exceptions to the cycle below. Show what can run together. Mark unknowns as open.
 Save only after setup approval. If no plan exists, use the task list.
 A roadmap is an order of work. It gives no permission to execute.
 
 Only detail the next ready task. Reuse the current session and records.
 Verify the last evidence before resuming at the first unfinished stage.
 One task can span sessions. Several stages can share a session or worker.
+For older records follow the stage name. A previous "10 Close and learn"
+means stage 11. Never reopen finished tasks to offer publication. Confirm
+the shipping choice for unfinished work if the existing plan is silent.
 
 ## Choose the level by what could go wrong
 
@@ -32,7 +35,7 @@ dispatch. Reassess when a fact changes. Project checks always apply.
 | Stage | Evidence needed to advance |
 |---|---|
 | 1 Investigate | Reproduce the issue or establish the starting point. Identify the cause, prior decisions and affected outputs. |
-| 2 Plan | Choose the smallest solution, its limits, dependencies and how to undo it. Resolve decisions reserved for the owner. |
+| 2 Plan | Choose the smallest solution, dependencies, limits and undo. Propose local only, ship alone or a named group. Resolve decisions reserved for the owner. |
 | 3 Define success | Set expected results before editing. Name a plausible wrong result each check would catch. Obtain approval below. |
 | 4 Execute | Implement and draft affected documentation together. Only parallelize independent assignments with separate files. |
 | 5 Test | Check the intended case, boundary cases and behavior that should stay unchanged. For a repair, show the check catches the old error when feasible. |
@@ -40,9 +43,10 @@ dispatch. Reassess when a fact changes. Project checks always apply.
 | 7 Validate | Check the original objective against a separate example, calculation or real use. Passing the program's own tests alone cannot establish this. |
 | 8 Document | Verify the reviewed drafts cover behavior, examples, limitations and decisions. Any later edit reopens affected checks, review and validation before closure. |
 | 9 Re-run | Check the combined result, including documented examples and affected outputs. Apply session section 4 for approved results. |
-| 10 Close and learn | Link the proof, remaining uncertainty and cost. Update the task, unlock dependencies, revise priorities and name the next check. |
+| 10 Prepare and ship | Follow the shipping choice below. When due, prepare the `raca-ship` plan and wait for a separate one-time decision. |
+| 11 Close and learn | Verify the planned outcome. Link the proof, remaining uncertainty and cost. Update the roadmap and task list, unlock only satisfied dependencies and name the next check. |
 
-Account for all ten stages by level plus exceptions. Give one reason for
+Account for all eleven stages by level plus exceptions. Give one reason for
 each inapplicable step. A missing required check means Held, never skipped.
 For a failure, return to its cause (objective → owner, assumption → plan,
 implementation → execute). Reopen affected tasks. Repeat affected checks,
@@ -50,6 +54,66 @@ required reviews and validation on the corrected version. Keep accumulated
 attempts and costs. Apply session section 7 and dispatch limits together.
 No unresolved required finding may pass. Only the owner confirms the
 project objective. The next eligible session takes the next ready task.
+
+## Shipping choice (stages 2, 10 and 11)
+
+Include the choice and reason in the task proposal. Follow the project's
+release rules and the owner's instructions. Ask if the intended destination
+is unclear. No task, stage or project approval authorizes publication.
+
+Before editing, plan where each change will live. For Git, start each
+independent release from the intended published base on its own branch
+(a separate line of saved changes). Group members can share that branch.
+Follow `records.md` for separate working copies. Keep the project's normal
+publishing route. A project requiring work on main can use main for one
+release at a time if its outgoing history is clean. Finish or isolate that
+release before adding unrelated work. If the agreement or app prevents
+isolation, hold the affected edits and ask. Recheck the base and combined
+result before shipping, especially after another release lands.
+
+- **Local only** (including work outside Git). Verify the local result and
+  record its location. Close locally without a shipping offer. Keep it
+  out of any history destined for publication, including project records.
+- **Ship alone.** After stage 9 passes, prepare one offer for this task.
+- **Group.** Name the member tasks and one release item in the existing
+  list. Each verified member can close locally as "ready for group" with
+  a link to that item. Keep the release open. When all members are ready,
+  recheck their current versions, combined result and required reviews.
+  Prepare one offer covering the whole group. A changed member reopens
+  its affected checks and invalidates the previous group proposal.
+
+For either offer, the coordinator follows `raca-ship` Steps 1–2 and
+`session.md` sections 5–6. Check every outgoing change, including earlier
+commits. Hold if unrelated or local-only work would go out. If the skill
+is unavailable or a required check is missing, record the blocker.
+If preparation requires edits, return to the affected stages and recheck.
+Prepare the exact plan after any permitted local commits (session section 8).
+Use one numbered `Kind: one action` question for that plan, including the
+tasks, destination, risks, undo limits and verification. Reuse an unchanged
+open question. A timer can prepare it. Only the owner's explicit go for
+that question (for example, "Q7 go") starts the approved steps through
+`commands.md` in the answering conversation. Never store that go as a task
+decision.
+
+Hold only the shipping item and work that depends on publication. Continue
+independent work under the session limits. A refusal closes the offer.
+Do not ask again for the same release unless the owner reopens it.
+For a changed or partial action, verify what happened before proposing
+any remaining work under a new number. Never reuse a previous go.
+
+**Mixed history or a declined release on main.** Keep the originals.
+Ask for a separate planning decision to rebuild the intended change on
+a clean branch from the published base, or combine eligible releases if
+the owner wants both. Exclude declined and local-only work. Never undo
+or rewrite history to get around a refusal. If the changes depend on
+each other, hold until the dependency is resolved. Recheck the resulting
+scope, tests and reviews. The decision grants no publication rights.
+
+After shipping, verify the result against the approved plan with `raca-ship`
+Step 6. Record the exact version and evidence for every member. An open
+pull request proves submission only. Keep any required merge or release
+pending until verified. Never mark a refused, partial or unverified
+publication complete. Local proof can unblock local work.
 
 ## One proposal, one decision
 

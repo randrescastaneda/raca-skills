@@ -239,18 +239,30 @@ shortened by the app:
 
 1. Finish the session record.
 2. Take `records`, read the state file again, and update the lines about
-   your work and the task list. Run `coordinate.sh ask` for each new question
-   (`records.md`), before the owner sees it. If the report is due, release
-   `records`, write the report with `overview.md`, now that it can show these
-   questions, and take `records` again.
+   your work and the task list. Defer the final stage 10 shipping question
+   until after step 3. Run `coordinate.sh ask` for each other new question
+   (`records.md`) before the owner sees it. If a report is due and no
+   shipping offer is due, release `records`, write the report with
+   `overview.md` and take `records` again.
 3. While you hold `records`, commit, if the agreement and the app allow
    it: the records from the main folder, and task files from the
    working copy they are in. Name the files: `git add -- <new files>`, then
    `git commit -m "<what and why>" -- <all your files>`. A plain commit also
    takes what another session has prepared. Leave out files that git
-   ignores. If you cannot commit, list the files under "Not committed" in
+   ignores and local-only material on a branch intended for publication.
+   Keep independent releases separate as planned in `cycle.md`. If a
+   commit would mix them, leave it uncommitted and follow the recovery
+   instructions there.
+   If you cannot commit, list the files under "Not committed" in
    the record.
-4. Release `records`, then your other claims.
+4. If a shipping offer is due, release `records` while preparing it with
+   `cycle.md`. Retake `records`, reread the state and recheck the exact
+   outgoing work. Reuse any matching open question. If ready, save the
+   question with `coordinate.sh ask` before showing it. Otherwise mark
+   the item Held with the reason.
+   Leave later record edits out of the proposed commits. Release `records`
+   and write any due report with `overview.md`. If no offer was due, just
+   release `records`. Release the other claims before waiting for an answer.
 5. End with a short summary in the form the owner's instructions ask for:
    what is different now, what they need to do, the new questions in full. If
    you wrote the report, its text is the summary. Send at most one notification,

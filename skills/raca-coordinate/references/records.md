@@ -115,6 +115,7 @@ One short file per session in the log, `<UTC start>-<workstream>.md`, about
 ```markdown
 # <task>   (<UTC start>, <workstream>, <app and model>, status: running | done | blocked)
 Cycle: <task/revision, decision, stages verified, skips and reasons, next stage>
+Shipping: <local, alone or group ID>. <status, question number if any, evidence and outstanding work>
 Cost: <starts by provider, usage including coordinator or unknown, remaining limits>
 Result: <one or two sentences>
 Decisions: <for each that matters: problem, root cause, choice, evidence, effect, how to undo>
