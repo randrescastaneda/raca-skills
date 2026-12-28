@@ -24,7 +24,7 @@ version numbers on purpose, so a new release needs no edit here.
   name in a class on your own.
 - Use the top class (Fable, Astra) only when a tested routing row or my
   model preferences say so, or after the large class failed for lack of
-  knowledge. Top-class models use the most of the usage limit; explain
+  knowledge. A specific owner choice in the plan also qualifies. Top-class models use the most of the usage limit; explain
   the need first.
 - GitHub Copilot and other providers have no column here. Use them only
   as `preferences.md` says.
@@ -93,14 +93,17 @@ replace their pick.
 
 The fresh hidden-error reviewer (SKILL.md Step 5) is the large class at
 its `high` level, from the provider that did **not** do the work: Opus
-for Codex work, the Codex large class for Claude work. If you did the
+for Codex work, the Codex large class for Claude work. For Copilot,
+identify the model maker. For Google or Microsoft work, prefer a fresh
+eligible reviewer from a different maker according to owner preferences.
+For OpenAI or Anthropic work apply the same pairing as above, regardless
+of which service ran it. If you did the
 part yourself, the reviewer comes from the other provider than yours.
 
 Name the reviewer in the plan. `preferences.md` says when to suggest a
 reviewer from a third company instead, and my preferences or reply may
 choose one.
 
-If that provider is unavailable, use a fresh large-class reviewer from
+If that provider is unavailable and the plan and owner permit it, use a fresh large-class reviewer from
 the same provider and write "same provider" in the log note. In Claude
-Code alone this is the usual case: `opus` at `high`. Hold the part only
-when no fresh large-class reviewer can run at all.
+Code alone this is the usual case: `opus` at `high`. Hold the part if no approved eligible reviewer can run.

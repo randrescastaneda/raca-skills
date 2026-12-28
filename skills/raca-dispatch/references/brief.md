@@ -4,11 +4,19 @@ The executor remembers nothing of our conversation. The brief is all it
 gets. A good brief lets a small model at low effort do the work; a vague
 one makes even a strong model guess.
 
+Send the goal, decisions and narrow file or section pointers needed to
+start safely. Include relevant rules unavailable to the helper. Avoid
+whole chats, broad logs, repeated project descriptions and unrelated
+files. Preserve required evidence, including the full change when the
+reviewer cannot otherwise see it. Give reviewers the original question
+and evidence without the author's conclusion. No nested helpers.
+
 Fill every part. Write "none" rather than leaving one out. Aim for one
 screen; point to files instead of copying them.
 
 ```
-Part: <short name>
+Part: <task ID, stages, role, one bounded result>
+Limits: <approved calls, stopping point, what to return if unfinished>
 Work folder: <full path>. Read and change files only there.
 
 Goal: <one or two sentences: what must be true at the end, and why>
@@ -30,7 +38,7 @@ you need is in this brief.
 Out of scope: <things that look related but must not be touched>
 
 Stop and report instead of guessing when:
-- a check fails twice after a fix;
+- a check fails twice, or sooner if no approved repair remains;
 - a step needs a file, package or decision not in this brief;
 - something in the project contradicts this brief.
 
@@ -47,7 +55,7 @@ What makes it work:
 - **Outside calls stay with the coordinator.** Services such as ClickUp
   have limits shared by every agent and app on the account. Ten helpers
   that each read the same tasks spend ten times the calls. Read once,
-  put what the helper needs in the brief, and allow a call only when the
-  part cannot work without it.
+  put what the helper needs in the brief, and keep shared-limit calls with the
+  coordinator even for reviews.
 - **A stop rule.** A stopped executor costs little. A wrong guess costs a
   review, a redo, and a step up the ladder.

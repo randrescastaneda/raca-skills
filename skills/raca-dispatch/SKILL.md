@@ -9,33 +9,19 @@ disable-model-invocation: true
 I am an economist, not a software engineer. Use simple words, and say why
 before each step.
 
-I like big work split among helpers: it keeps the main session's context
-clean, and each part can run on the right model. You are the
-**coordinator**. You plan, write the briefs, and review. The helpers are
-**executors**: they follow a brief and make few decisions of their own.
-
-The idea: a detailed brief moves the thinking to you, so the executor
-needs little of it. A cheap model at low effort can then do the work. You
-step up only when your review finds a problem. Two dials, two questions:
-- **Model** answers "does it know enough?"
-- **Effort** answers "will it try hard enough?" (more checking, more files
-  read, more verification).
-
-Change effort before model, one step at a time.
+The coordinator owns the plan, evidence and verdict. Helpers can plan,
+execute, test, review, validate or document within a brief. Use only the
+references needed for the current decision. Keep a single approval plan.
 
 ## Step 1: Decide whether to dispatch at all
 
-A helper is not free. In Claude Code each one spends about 65,000 to 70,000
-tokens loading its instructions before it does any work, on any model.
-Dispatch a part only if at least one holds:
-- it is bigger than that start-up cost (many files, long reading, long
-  output);
-- it keeps a lot of reading out of your context;
-- it can run in parallel with other parts.
-
-Split work into parts that change different files. Do small parts yourself,
-but first check the cost of a mistake (R in Step 3). For R = 2 keep the
-brief, checks and required fresh reviewer even when doing the work yourself.
+For each role, consider the cost of a mistake (R in Step 3) and the cost
+of the whole task (`references/roles.md`). Prefer a local check or the
+current worker for small, related steps. Start a helper only for needed
+expertise, independence, or a clear saving in reading or time worth the
+extra cost. Parallelism alone is insufficient. Keep the brief, checks
+and fresh reviewer for R = 2 even on solo work. Split concurrent edits
+by file. Helpers never start helpers.
 
 ## Step 2: Write a tight brief per part
 
@@ -71,7 +57,8 @@ provider (Claude or Codex). Always use a model's newest version, looked
 up live, unless I name another. When this session can start helpers from
 both, as in T3 Code, choose the provider there too: by default the worker
 comes from the provider that is not you, so your own review in Step 5 is
-a second company's look at the work, at no extra cost.
+a second company's look at the work. For Copilot candidates, apply
+`references/roles.md` and `references/preferences.md`.
 
 Then apply my model preferences, if I have any
 (`references/preferences.md`). They can replace the pick, but not the
@@ -83,18 +70,18 @@ Check availability first (`references/platforms.md`), including the
 reviewer for R = 2. If that review cannot run, flag the part and hold it
 until a fresh reviewer is available.
 
-Then show me the plan and **wait for my reply** before starting any
-helper. I want to know in advance which model does what, and to change
-it if I disagree. Skip the wait only if I said so for this task or my
-preferences say so, or if no helper will start at all (say so in a line).
+Show the plan before starting. Wait for approval unless explicitly
+waived for this work. For a coordinated task use its approval procedure,
+including solo tasks and planning helpers. Otherwise a solo task with
+no helper needs just a line. Do not ask twice for the same approval.
 
 Open with two lines: the coordinator (your model and effort) and the
 providers that can start helpers now; then the exact version behind each
 model name in the plan (`Versions: sol = <full id>`). Then one table:
 
-| Part | Worker | Effort | Why (one line) | Review | Flag |
+| Part and stages | Worker | Effort | Why | Check | Review | Flag |
 
-- Worker: `provider:model` (`codex:astra`), or "you".
+- Worker: `provider:model` or "coordinator". Group compatible stages.
 - Effort: the rung and the level sent (`default; medium`).
 - Review: who checks the part: you, plus the fresh reviewer for R = 2.
 - Flag: empty when nothing needs my attention. Otherwise
@@ -102,20 +89,21 @@ model name in the plan (`Versions: sol = <full id>`). Then one table:
   `untested` (a model outside `references/models.md`), a version flag
   from that file, or `same provider` (no second company checks the part).
 
-Under the table, give one line per design choice you settled in a
-brief, so I can object before work starts. End with how to answer: `go`,
-or a change such as `part 2: astra high` (`references/preferences.md`).
+List open choices, risks, undo and the reason for each design decision.
+For standalone work, end with how to answer (`go` or a change such as
+`part 2: astra high`, see `references/preferences.md`).
 
-After my OK, start the helpers as `references/platforms.md` says for
-this agent. Start independent parts at once. Record each helper's
-tokens, time and tool calls as soon as it finishes; in Claude Code they
-appear only in the finish notice.
+Show costs and limits from `references/roles.md`, including reserved
+reviews. After approval launch only ready assignments within those
+limits using `references/platforms.md`. Record tokens, time and tool
+calls at completion (unknown if missing). Claude Code can show them
+only in the finish notice.
 
 ## Step 5: Review against the brief
 
 Run the brief's checks. Check the list of changed files against the brief.
-After a fix, repeat the checks and any required review. Read changes only
-where a check or the helper's report points. Rereading everything would
+After a fix, repeat the checks and any required review. Inspect the affected logic and any
+assumptions a check could miss. Follow evidence into dependencies. Rereading everything would
 cost what the helper saved.
 
 **High-risk parts get a second look.** If a part's R score (cost of a
@@ -129,7 +117,7 @@ results>. Look for an error that would pass every test and still give a
 wrong result. Report what you find, or that you
 found nothing." Log it as its own line in `.dispatch/log.tsv`
 (`references/routing.md`); it feeds the verdict below but is not itself
-a try of the part. If it cannot finish, hold the verdict and say why.
+a try of the part. It still consumes one approved call. If it cannot finish, hold the verdict and say why.
 
 Judge each part. A Fail takes priority over a Fix.
 - **Pass:** all checks pass, nothing outside the allowed files changed,
@@ -141,11 +129,11 @@ Judge each part. A Fail takes priority over a Fix.
 
 ## Step 6: Step up only on failure
 
-Follow the ladder in `references/routing.md`: first the same model one
-effort level up, then the next model at its default effort. At most two
-steps. If the brief itself was the problem (the helper stopped because
-something did not match), fix the brief first and retry at the same
-level. If two steps fail, do the part yourself or ask me.
+Diagnose the failure before spending more. Repair a wrong brief first.
+Repeat affected checks and reviews after a fix. The ladder in
+`references/routing.md` limits escalation, never grants permission.
+Use only approved attempts and settings within `references/roles.md`.
+Otherwise hold and propose the smallest useful next step.
 
 ## Step 7: Log and learn
 
@@ -171,16 +159,9 @@ before it can become a routing row.
 
 ## How it starts
 
-Only when I type `/raca-dispatch` in Claude Code or `$raca-dispatch` in
-Codex, followed by the task to split, or alone. It is on trial. It runs
-only on request until a comparison shows it
-saves tokens or time.
-
-After the trial, if it earns its place, the plan is **one rule in my
-global CLAUDE.md** pointing to this skill ("when splitting work among
-sub-agents, use raca-dispatch"), not a setting repeated in every
-project. Until then, this file's own `disable-model-invocation: true`
-stays, and typing its name is the only way in.
+Manual activation only. A project agreement or explicit standing
+instruction may direct a coordinator to follow this procedure without
+changing that setting. The skill remains on trial.
 
 ## Typed with no task
 
@@ -192,8 +173,9 @@ OK.
 ## Report
 
 After the review, tell me in a few lines: what each helper did, which
-provider did and reviewed it, the verdict, any step-ups, and total helper
-tokens. If the two providers disagreed, say on what and how the evidence
+provider did and reviewed it, the verdict, any step-ups, and usage by provider
+(including coordinator, reviews and retries, with unknowns explicit).
+If providers disagreed, say on what and how the evidence
 settled it; agreement alone does not prove the work is right. Mention
 any routing change you suggest. If I changed the plan in a way I have
 changed it before, offer to save that as a model preference

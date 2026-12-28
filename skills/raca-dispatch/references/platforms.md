@@ -3,7 +3,8 @@
 Check which models and settings this session can actually use before
 dispatch. For each part, use a helper or command below only if it can
 select that model. Never pass a Claude model to a Codex command. If
-neither route can run it, do the part yourself as below. For the required
+neither route can run it, report that and follow approved alternatives
+only. The host's rules win. Never bypass them with another program. For the required
 R = 2 review, check for its fresh reviewer first (`models.md`). If a model does not
 accept an effort level, run it at its default and write "default (not
 supported)" in the log. Never guess token counts; write "unknown".
@@ -78,6 +79,10 @@ win where they differ from this section.
   brief, and `target` = the provider (`providerInstanceId`), the full
   `model` id from the live list, and `options` with the effort. Claude calls the effort option `effort`;
   Codex calls it `reasoningEffort`. Use `role: review` for a reviewer.
+- Use the current plan's live catalog for all rows. Only query again
+  when required or stale. Prefer a short follow-up for a permitted
+  continuation if it avoids reloading the same files. Never reuse an
+  author or previous reviewer where a fresh review is required.
 - A GitHub Copilot helper (only as `preferences.md` allows):
   `delegate_task` with Copilot's `providerInstanceId` from the live list,
   the exact model id (never `auto`), and its effort option
@@ -107,6 +112,5 @@ win where they differ from this section.
 Check whether the agent can start sub-tasks on a chosen model (for
 example a mode tied to a model) and whether it reports their tokens. If
 yes, use that. If it has a shell and a CLI agent is installed, use the
-command-line route above. If neither, do the parts yourself in order, and
-say that dispatching was not available. Hold high-risk parts if the
+command-line route above. If neither, report the limitation and proceed alone only if approved. Hold high-risk parts if the
 required reviewer is unavailable.

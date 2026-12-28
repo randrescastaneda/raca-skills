@@ -2,6 +2,11 @@
 
 ## Score the part (after the brief)
 
+Score roles separately before grouping them (roles.md). A shared worker
+must meet the strongest requirement in the group. Do not bundle work
+that needs an independent reviewer. Use the task's highest risk for
+coverage, without raising every routine assignment to the same model.
+
 Give each item 0, 1 or 2.
 
 | Item | 0 | 1 | 2 |
@@ -17,8 +22,7 @@ Give each item 0, 1 or 2.
 shown here):
 - 0 to 1: small (`haiku`)
 - 2: mid (`sonnet`)
-- 3 to 4: large (`opus`). Use the top class (`fable`) only if the routing
-  table says so, or after the large class fails on knowledge.
+- 3 to 4: large (`opus`). Apply the top-class limits in `models.md`.
 
 **Effort** depends on how much work and checking it needs (S + C + R).
 Without a tested row in the routing table, effort never starts below the
@@ -49,9 +53,10 @@ kind of work that says `low`.
    lacked the knowledge. Use the actual settings available in
    `platforms.md`.
 
-At most two steps per part. If effort is already high or the next setting
+Within approved calls only, at most two steps per part. For an unmapped
+model never invent a next class. Propose a named reassignment. If effort is already high or the next setting
 would repeat the actual run, go to the model step. When no step remains,
-do the part yourself or ask the owner. Keep the R = 2 review.
+hold or finish locally only if authorized within limits. Keep the R = 2 review.
 
 ## The log
 
@@ -68,6 +73,11 @@ date	project_part	kind	D	K	S	C	R	model	effort	tokens	seconds	verdict	step	note
 table uses. `step` is 0 for the first try, 1 and 2 for ladder steps.
 `verdict` is pass, fix or fail. Mark unscored fields on a tested row as
 `unknown`. Record tool calls in `note` when available.
+Use the task ID and part consistently across sessions. Include roles and
+attempt number in the note, after any review prefix. Tie retries to the
+original assignment. Count combined work once. A reviewer who discovers
+a defect has not failed as an executor. Exclude review rows from executor
+statistics even when older logs use a review label in `kind`.
 
 `model` is the provider and the exact version that ran, by its full id:
 `claude:<full id>`, `codex:<full id>`, `copilot:<full id>`. The log is

@@ -86,7 +86,9 @@ it. I decide.
 
 ## My replies to the plan
 
-I may reply in short form:
+For coordinated work the project's decision procedure wins. A row
+edit is a proposed revision there. Never use a short reply to bypass
+a required decision, launch cap or review. For standalone dispatch:
 - `go`: start as shown.
 - `<part>: <model> [effort]`: change one row, such as `tests: astra high`.
   Add a version (`tests: opus <version>`) to use one that is not the
@@ -99,7 +101,7 @@ I may reply in short form:
 
 Apply the changes and show only the changed rows. Then start, unless a
 change raised a warning the plan did not already show: it removes a
-required review, uses a model outside the map in `models.md` (such as a
+required review, exceeds the approved calls or cost, uses a model outside the map in `models.md` (such as a
 Copilot model), goes below the scored class, or goes to the top class.
 In that case say why and wait for `go` again.
 
@@ -114,8 +116,10 @@ it only on my OK, in the file I name.
 
 T3 Code can also start helpers from GitHub Copilot, which offers models
 from several companies. `models.md` has no column for them, so the skill
-never picks one by itself. Use one when my preferences or my reply name
-it, or suggest one as a third-company reviewer. Mark it untested until
+has no tested default for them. When preferences allow Copilot, propose
+a named candidate for a suitable role (roles.md). A plan may also suggest
+one as a third-company reviewer. Start only with approval covering that
+exact model and role, including any explicit standing permission. Mark it untested until
 `raca-model-fit` has tested it. Name the exact model, in its newest
 version unless I name another; never use a provider's automatic choice
 (`auto`). For a second look at the work,

@@ -78,7 +78,7 @@ for e in json.load(open(sys.argv[1], encoding="utf-8"))["examples"]:
   [ -z "$hits" ] || fail "$n: private detail found (personal path, work email, or secret):"$'\n'"$hits"
 
   # Rule 10: a version written in a skill goes stale at the next release.
-  hits="$(grep -rnIiEo '\b((opus|sonnet|haiku|fable|sol|terra|luna|astra)[ -]v?[0-9]+([.-][0-9]+)*|(gpt|gemini|grok)[ -][0-9][a-z0-9.-]*)\b' "$d" | head -5)"
+  hits="$(grep -rnIiEo '\b((opus|sonnet|haiku|fable|sol|terra|luna|astra|gemini[ -](neon|carbon|hydrogen))[ -]v?[0-9]+([.-][0-9]+)*|(gpt|gemini|grok|mai[ -]code)[ -][0-9][a-z0-9.-]*)\b' "$d" | head -5)"
   [ -z "$hits" ] || fail "$n: model version number found; write the model name alone (AGENTS.md, rule 10):"$'\n'"$hits"
 done
 
